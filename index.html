@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pflanzenpflege</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F7F2E9;
+    --card:#FFFEFB;
+    --border:#E4D9C5;
+    --ink:#2E2B24;
+    --ink-soft:#6B6455;
+    --petrol:#1F5C5C;
+    --petrol-soft:#DCEAE8;
+    --rust:#A85C32;
+    --rust-soft:#F3E1D3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:32px 20px 80px;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--petrol);
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:38px;
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .sub{color:var(--ink-soft);font-size:15px;max-width:520px;line-height:1.5;margin:0;}
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center;}
+  button{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    font-weight:500;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--ink);
+    padding:10px 16px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  button:hover{border-color:var(--petrol);}
+  button:active{transform:scale(0.98);}
+  button.primary{background:var(--petrol);color:#fff;border-color:var(--petrol);}
+  button.primary:hover{background:#194b4b;}
+  button:focus-visible{outline:2px solid var(--petrol);outline-offset:2px;}
+  .status-pill{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    padding:9px 14px;
+    border-radius:10px;
+    background:var(--petrol-soft);
+    color:var(--petrol);
+  }
+  .status-pill.off{background:var(--border);color:var(--ink-soft);}
+
+  .note{font-size:12.5px;color:var(--ink-soft);margin-top:10px;line-height:1.5;max-width:560px;}
+
+  details.add{
+    margin:32px 0;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    overflow:hidden;
+  }
+  .add summary{
+    list-style:none;
+    cursor:pointer;
+    padding:16px 20px;
+    font-family:'Fraunces',serif;
+    font-size:17px;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .add summary::-webkit-details-marker{display:none;}
+  .add summary::before{content:"+";font-family:'IBM Plex Mono',monospace;color:var(--petrol);font-size:18px;}
+  .add[open] summary::before{content:"–";}
+  .add-form{padding:0 20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:560px){ .add-form{grid-template-columns:1fr;} }
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field input{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:9px 11px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--ink);
+  }
+  .field input:focus-visible{outline:2px solid var(--petrol);outline-offset:1px;}
+  .add-form .submit-row{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:2px;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(270px,1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px;
+    display:flex;
+    gap:14px;
+  }
+  .ring-wrap{position:relative;width:64px;height:64px;flex-shrink:0;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:var(--border);stroke-width:6;}
+  .ring-fg{fill:none;stroke-width:6;stroke-linecap:round;}
+  .ring-label{
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    font-weight:500;
+  }
+
+  .plant-img{
+    width:72px;height:72px;flex-shrink:0;
+    border-radius:12px;
+    background:var(--petrol-soft);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .plant-img svg{width:60px;height:60px;}
+  .plant-img img{width:100%;height:100%;object-fit:cover;display:block;}
+  .ring-mini{
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:10px;
+  }
+  .ring-mini .bar{
+    flex:1;height:6px;border-radius:3px;background:var(--border);
+    overflow:hidden;
+  }
+  .ring-mini .bar span{
+    display:block;height:100%;border-radius:3px;
+  }
+  .ring-mini .days{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;color:var(--ink-soft);white-space:nowrap;
+  }
+  .card-body{flex:1;min-width:0;}
+  .card-body h3{
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 3px;
+  }
+  .meta{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;}
+  .due-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    padding:3px 8px;
+    border-radius:6px;
+    margin-bottom:12px;
+  }
+  .due-tag.ok{background:var(--petrol-soft);color:var(--petrol);}
+  .due-tag.due{background:var(--rust-soft);color:var(--rust);}
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .card-actions button{padding:7px 11px;font-size:12.5px;}
+  .delete-btn{color:var(--ink-soft);border-color:transparent;background:transparent;}
+  .delete-btn:hover{color:var(--rust);border-color:var(--rust-soft);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Gießplan</div>
+    <h1>Pflanzenpflege</h1>
+    <p class="sub">Deine 12 Pflanzen aus der Lieferung sind bereits eingetragen. Der Ring zeigt den Gießzyklus – volle Farbe heißt: Zeit zum Gießen.</p>
+    <div class="actions">
+      <button class="primary" id="notifBtn">Benachrichtigungen aktivieren</button>
+      <button id="exportAllBtn">Für Apple Kalender exportieren (.ics)</button>
+      <span class="status-pill off" id="notifStatus">Benachrichtigungen aus</span>
+    </div>
+    <p class="note">Browser-Benachrichtigungen funktionieren nur bei geöffnetem Tab. Für zuverlässige Erinnerungen: .ics-Datei exportieren und in Apple Kalender öffnen – die Termine wiederholen sich automatisch im jeweiligen Gießintervall.</p>
+  </header>
+
+  <details class="add">
+    <summary>Neue Pflanze hinzufügen</summary>
+    <div class="add-form">
+      <div class="field">
+        <label for="pName">Name</label>
+        <input id="pName" type="text" placeholder="z. B. Monstera Wohnzimmer">
+      </div>
+      <div class="field">
+        <label for="pInterval">Gießintervall (Tage)</label>
+        <input id="pInterval" type="number" min="1" placeholder="7">
+      </div>
+      <div class="field">
+        <label for="pLast">Zuletzt gegossen</label>
+        <input id="pLast" type="date">
+      </div>
+      <div class="field">
+        <label for="pNote">Standort / Notiz (optional)</label>
+        <input id="pNote" type="text" placeholder="z. B. Fensterbank, hell">
+      </div>
+      <div class="submit-row">
+        <button class="primary" id="addBtn">Pflanze speichern</button>
+      </div>
+    </div>
+  </details>
+
+  <div id="grid" class="grid"></div>
+  <p class="note" style="margin-top:36px;">Pflanzenfotos: Wikimedia Commons (Creative-Commons-Lizenzen).</p>
+</div>
+
+<script>
+'use strict';
+
+var STORAGE_KEY = 'plants_v2';
+var notifTimer = null;
+
+function todayISO(){
+  var d = new Date();
+  var m = String(d.getMonth()+1).padStart(2,'0');
+  var day = String(d.getDate()).padStart(2,'0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+
+
+// ---- Echte Fotos (Wikimedia Commons, CC-lizenziert) ----
+var WM = 'https://commons.wikimedia.org/wiki/Special:FilePath/';
+var PLANT_PHOTOS = {
+  palm:        WM + 'Chamaedorea%20elegans%20Mart.JPG?width=300',
+  monstera:    WM + 'Monstera%20deliciosa3.jpg?width=300',
+  fern:        WM + 'Asplenium%20nidus01.JPG?width=300',
+  pachira:     WM + 'Braided%20Money%20Tree%20Plant%20(Pachira%20aquatica).jpg?width=300',
+  pothos:      WM + 'Epipremnum%20aureum%20(Marble%20Queen)%20houseplant.png?width=300',
+  pilea:       WM + 'Pilea%20peperomioides%20Chinese%20money%20plant.jpg?width=300',
+  aloe:        WM + 'A%20potted%20aloe%20vera%20plant.jpg?width=300',
+  sansevieria_cyl:  WM + 'Sansevieria%20cylindrica%20-%20Botanischer%20Garten%20der%20Universit%C3%A4t%20W%C3%BCrzburg.JPG?width=300',
+  sansevieria: WM + "Sansevieria%20trifasciata%20'Hahnii'%20kz03.jpg?width=300",
+  sansevieria_gelb: WM + 'Sansevieria%20trifasciata%20cv%20GoldenHahnii%20pm.jpg?width=300',
+  echeveria:   WM + 'Echeveria-elegans-rose.jpg?width=300'
+};
+
+// ---- Pflanzen-Illustrationen (SVG, Fallback) ----
+var PLANT_SVGS = {
+  palm: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#1F5C5C" stroke-width="2.2" stroke-linecap="round"><path d="M30 52 V30"/><path d="M30 30 C22 24 14 24 8 28 C16 18 26 20 30 28"/><path d="M30 30 C38 24 46 24 52 28 C44 18 34 20 30 28"/><path d="M30 26 C26 16 18 12 10 14 C20 6 30 12 30 24"/><path d="M30 26 C34 16 42 12 50 14 C40 6 30 12 30 24"/><path d="M30 24 C30 12 30 8 30 6"/></g><path d="M22 52 h16 l-2 6 h-12 z" fill="#A85C32"/></svg>',
+  monstera: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M30 52 V28" stroke="#1F5C5C" stroke-width="2.2" fill="none"/><path d="M30 30 C14 30 8 18 12 8 C24 6 34 14 30 30 Z" fill="#1F5C5C"/><path d="M17 14 L26 24 M14 20 L24 27" stroke="#F7F2E9" stroke-width="2.4" stroke-linecap="round"/><path d="M30 32 C44 30 52 20 48 10 C38 8 28 18 30 32 Z" fill="#2E7069"/><path d="M44 15 L34 24 M46 21 L36 27" stroke="#F7F2E9" stroke-width="2.4" stroke-linecap="round"/><path d="M22 52 h16 l-2 6 h-12 z" fill="#A85C32"/></svg>',
+  fern: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#1F5C5C" stroke-width="2.4" stroke-linecap="round"><path d="M30 52 C30 36 30 24 30 12"/><path d="M30 44 C22 42 16 36 15 28"/><path d="M30 44 C38 42 44 36 45 28"/><path d="M30 34 C23 32 19 27 18 20"/><path d="M30 34 C37 32 41 27 42 20"/><path d="M30 24 C25 22 22 18 22 13"/><path d="M30 24 C35 22 38 18 38 13"/></g><path d="M22 52 h16 l-2 6 h-12 z" fill="#A85C32"/></svg>',
+  pachira: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M27 52 C25 42 27 34 30 30 C33 34 35 42 33 52" fill="none" stroke="#8A6240" stroke-width="2.6" stroke-linecap="round"/><path d="M28 46 C30 44 32 44 34 46 M26 40 C28 38 32 38 34 40" stroke="#8A6240" stroke-width="1.6" fill="none"/><circle cx="30" cy="18" r="11" fill="#1F5C5C"/><circle cx="19" cy="24" r="7" fill="#2E7069"/><circle cx="41" cy="24" r="7" fill="#2E7069"/><path d="M22 52 h16 l-2 6 h-12 z" fill="#A85C32"/></svg>',
+  pothos: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M30 30 C20 34 14 42 14 52 M30 30 C40 34 46 42 46 52 M30 30 V52" fill="none" stroke="#1F5C5C" stroke-width="2" stroke-linecap="round"/><path d="M14 50 C10 46 10 42 14 40 C18 42 18 46 14 50 Z" fill="#2E7069"/><path d="M46 50 C42 46 42 42 46 40 C50 42 50 46 46 50 Z" fill="#2E7069"/><path d="M30 46 C26 42 26 38 30 36 C34 38 34 42 30 46 Z" fill="#1F5C5C"/><path d="M30 30 C24 24 24 16 30 10 C36 16 36 24 30 30 Z" fill="#1F5C5C"/><path d="M30 14 V28" stroke="#C2E1F6" stroke-width="1.6"/><path d="M22 52 h16 l-2 6 h-12 z" fill="#A85C32"/></svg>',
+  pilea: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g stroke="#1F5C5C" stroke-width="1.8" fill="none"><path d="M30 52 V36"/><path d="M30 40 L18 32 M30 40 L42 32 M30 44 L20 44 M30 44 L40 44 M30 36 L24 24 M30 36 L36 24"/></g><circle cx="18" cy="30" r="6" fill="#1F5C5C"/><circle cx="42" cy="30" r="6" fill="#1F5C5C"/><circle cx="20" cy="44" r="5" fill="#2E7069"/><circle cx="40" cy="44" r="5" fill="#2E7069"/><circle cx="24" cy="21" r="6" fill="#2E7069"/><circle cx="36" cy="21" r="6" fill="#1F5C5C"/><path d="M22 52 h16 l-2 6 h-12 z" fill="#A85C32"/></svg>',
+  aloe: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M30 50 C28 38 28 26 30 14 C32 26 32 38 30 50 Z" fill="#1F5C5C"/><path d="M26 50 C20 42 16 32 16 22 C24 30 27 40 27 50 Z" fill="#2E7069"/><path d="M34 50 C40 42 44 32 44 22 C36 30 33 40 33 50 Z" fill="#2E7069"/><path d="M22 50 C16 46 11 40 9 32 C17 38 21 44 22 50 Z" fill="#1F5C5C"/><path d="M38 50 C44 46 49 40 51 32 C43 38 39 44 38 50 Z" fill="#1F5C5C"/><path d="M20 50 h20 l-2 8 h-16 z" fill="#A85C32"/></svg>',
+  sansevieria: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M28 50 C26 36 27 20 30 8 C33 20 34 36 32 50 Z" fill="#1F5C5C"/><path d="M21 50 C19 40 20 28 24 16 C26 28 25 40 24 50 Z" fill="#2E7069"/><path d="M39 50 C41 40 40 28 36 16 C34 28 35 40 36 50 Z" fill="#2E7069"/><path d="M15 50 C14 43 15 35 18 26 C20 35 19 44 18 50 Z" fill="#1F5C5C"/><path d="M45 50 C46 43 45 35 42 26 C40 35 41 44 42 50 Z" fill="#1F5C5C"/><path d="M18 50 h24 l-2 8 h-20 z" fill="#A85C32"/></svg>',
+  echeveria: '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g transform="translate(30 34)"><path d="M0 0 C-14 -2 -20 6 -18 14 C-8 16 -2 10 0 0 Z" fill="#2E7069"/><path d="M0 0 C14 -2 20 6 18 14 C8 16 2 10 0 0 Z" fill="#2E7069"/><path d="M0 0 C-12 -8 -12 -18 -4 -20 C2 -14 2 -6 0 0 Z" fill="#1F5C5C"/><path d="M0 0 C12 -8 12 -18 4 -20 C-2 -14 -2 -6 0 0 Z" fill="#1F5C5C"/><path d="M0 2 C-4 -6 0 -12 0 -12 C0 -12 4 -6 0 2 Z" fill="#7EABD2"/></g><path d="M18 48 h24 l-2 8 h-20 z" fill="#A85C32"/></svg>'
+};
+
+var DEFAULT_PLANTS = [
+  {name:'Chamaedorea elegans (Bergpalme)', intervalDays:7,  kind:'palm', note:'Topf 10,5-12cm, Höhe 25-30cm'},
+  {name:'Monstera deliciosa',              intervalDays:7,  kind:'monstera', note:'Topf 16-17cm, Höhe 60-70cm'},
+  {name:'Asplenium nidus Crispy Wave',     intervalDays:5,  kind:'fern', note:'Topf 10,5-12cm, Höhe 20-25cm'},
+  {name:'Pachira aquatica',                intervalDays:10, kind:'pachira', note:'viele Stämme, Topf 16-17cm, Höhe 50-60cm'},
+  {name:'Epipremnum aureum Marble Queen',  intervalDays:7,  kind:'pothos', note:'Topf 10,5-12cm, Höhe 20-25cm'},
+  {name:'Pilea peperomioides',             intervalDays:7,  kind:'pilea', note:'Topf 12cm, Höhe 20-25cm'},
+  {name:'Aloe Tiki Tahi',                  intervalDays:14, kind:'aloe', note:'Topf 8-9cm, Höhe 10-15cm'},
+  {name:'Sansevieria Cylindrica',          intervalDays:21, kind:'sansevieria_cyl', note:'Topf 8-9cm, Höhe 15-20cm'},
+  {name:'Aloe Cosmo',                      intervalDays:14, kind:'aloe', note:'Topf 8-9cm, Höhe 10-15cm'},
+  {name:'Sansevieria Hanni Grün',          intervalDays:21, kind:'sansevieria', note:'Topf 8-9cm, Höhe 15-20cm'},
+  {name:'Sansevieria Hanni Gelb',          intervalDays:21, kind:'sansevieria_gelb', note:'gelber Rand, Topf 8-9cm, Höhe 15-20cm'},
+  {name:'Echeveria Silber-Rosette',        intervalDays:14, kind:'echeveria', note:'Topf 8-9cm, Höhe 10-15cm'}
+].map(function(p, i){
+  return {
+    id: 'seed_' + i,
+    name: p.name,
+    intervalDays: p.intervalDays,
+    lastWatered: todayISO(),
+    note: p.note,
+    kind: p.kind
+  };
+});
+
+var plants = DEFAULT_PLANTS.slice();
+
+
+function svgFor(kind){
+  var base = kind;
+  if(kind === 'sansevieria_cyl' || kind === 'sansevieria_gelb'){ base = 'sansevieria'; }
+  return PLANT_SVGS[base] || PLANT_SVGS.monstera;
+}
+
+// ---- Storage (optional, app funktioniert auch ohne) ----
+function hasStorage(){
+  return typeof window.storage !== 'undefined' && window.storage && typeof window.storage.get === 'function';
+}
+
+async function loadPlants(){
+  if(hasStorage()){
+    try{
+      var res = await window.storage.get(STORAGE_KEY, false);
+      if(res && res.value){
+        var saved = JSON.parse(res.value);
+        if(Array.isArray(saved) && saved.length > 0){
+          plants = saved;
+        }
+      }
+    }catch(e){
+      /* Kein gespeicherter Stand vorhanden – Standardpflanzen verwenden */
+    }
+  }
+  render();
+}
+
+async function savePlants(){
+  if(!hasStorage()) return;
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(plants), false);
+  }catch(e){
+    console.error('Speichern fehlgeschlagen', e);
+  }
+}
+
+// ---- Helpers ----
+function daysBetween(a,b){
+  var da = new Date(a + 'T00:00:00');
+  var db = new Date(b + 'T00:00:00');
+  return Math.round((db - da) / 86400000);
+}
+
+function nextWaterDate(plant){
+  var d = new Date(plant.lastWatered + 'T00:00:00');
+  d.setDate(d.getDate() + plant.intervalDays);
+  var m = String(d.getMonth()+1).padStart(2,'0');
+  var day = String(d.getDate()).padStart(2,'0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+function formatDate(iso){
+  var d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit', year:'numeric'});
+}
+
+function escapeHtml(s){
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ---- Rendering ----
+function render(){
+  var grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  var sorted = plants.slice().sort(function(a,b){
+    return daysBetween(todayISO(), nextWaterDate(a)) - daysBetween(todayISO(), nextWaterDate(b));
+  });
+
+  sorted.forEach(function(plant){
+    var next = nextWaterDate(plant);
+    var daysLeft = daysBetween(todayISO(), next);
+    var elapsed = plant.intervalDays - daysLeft;
+    var progress = Math.min(1, Math.max(0, elapsed / plant.intervalDays));
+    var overdue = daysLeft <= 0;
+
+    var ringColor = overdue ? '#A85C32' : '#1F5C5C';
+
+    var photo = PLANT_PHOTOS[plant.kind];
+    var imgHtml;
+    if(photo){
+      imgHtml = '<img src="' + photo + '" alt="' + escapeHtml(plant.name) + '" loading="lazy" referrerpolicy="no-referrer">';
+    } else {
+      imgHtml = svgFor(plant.kind);
+    }
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="plant-img" data-kind="' + (plant.kind || '') + '">' + imgHtml + '</div>' +
+      '<div class="card-body">' +
+        '<h3>' + escapeHtml(plant.name) + '</h3>' +
+        '<p class="meta">alle ' + plant.intervalDays + ' Tage' + (plant.note ? ' · ' + escapeHtml(plant.note) : '') + '</p>' +
+        '<div class="ring-mini">' +
+          '<div class="bar"><span style="width:' + Math.round(progress*100) + '%;background:' + ringColor + ';"></span></div>' +
+          '<span class="days">' + (overdue ? 'fällig' : Math.max(0,daysLeft) + ' T') + '</span>' +
+        '</div>' +
+        '<span class="due-tag ' + (overdue ? 'due' : 'ok') + '">' + (overdue ? 'Gießen fällig' : 'Nächstes Gießen: ' + formatDate(next)) + '</span>' +
+        '<div class="card-actions">' +
+          '<button class="water-btn" data-id="' + plant.id + '">Gegossen ✓</button>' +
+          '<button class="delete-btn" data-id="' + plant.id + '">Entfernen</button>' +
+        '</div>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+
+  Array.prototype.forEach.call(grid.querySelectorAll('.plant-img img'), function(img){
+    img.addEventListener('error', function(){
+      var holder = img.parentElement;
+      holder.innerHTML = svgFor(holder.getAttribute('data-kind'));
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll('.water-btn'), function(b){
+    b.addEventListener('click', onWater);
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll('.delete-btn'), function(b){
+    b.addEventListener('click', onDelete);
+  });
+}
+
+function onWater(e){
+  var id = e.target.getAttribute('data-id');
+  var plant = plants.find(function(p){ return p.id === id; });
+  if(plant){
+    plant.lastWatered = todayISO();
+    delete plant.notifiedFor;
+    savePlants();
+    render();
+  }
+}
+
+function onDelete(e){
+  var id = e.target.getAttribute('data-id');
+  plants = plants.filter(function(p){ return p.id !== id; });
+  savePlants();
+  render();
+}
+
+document.getElementById('addBtn').addEventListener('click', function(){
+  var name = document.getElementById('pName').value.trim();
+  var interval = parseInt(document.getElementById('pInterval').value, 10);
+  var last = document.getElementById('pLast').value || todayISO();
+  var note = document.getElementById('pNote').value.trim();
+
+  if(!name || !interval || interval < 1){
+    alert('Bitte einen Namen und ein gültiges Gießintervall (in Tagen) angeben.');
+    return;
+  }
+
+  plants.push({
+    id: 'plant_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+    name: name, intervalDays: interval, lastWatered: last, note: note
+  });
+  savePlants();
+  render();
+
+  document.getElementById('pName').value = '';
+  document.getElementById('pInterval').value = '';
+  document.getElementById('pLast').value = '';
+  document.getElementById('pNote').value = '';
+});
+
+// ---- ICS Export ----
+function icsEscape(s){
+  return String(s).replace(/([,;\\])/g, '\\$1');
+}
+
+function buildIcsEvent(plant){
+  var next = nextWaterDate(plant).replace(/-/g,'');
+  var stamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  var lines = [
+    'BEGIN:VEVENT',
+    'UID:' + plant.id + '@pflanzenpflege',
+    'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + next,
+    'RRULE:FREQ=DAILY;INTERVAL=' + plant.intervalDays,
+    'SUMMARY:' + icsEscape('Gießen: ' + plant.name)
+  ];
+  if(plant.note){ lines.push('DESCRIPTION:' + icsEscape(plant.note)); }
+  lines.push(
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:' + icsEscape('Gießen: ' + plant.name),
+    'TRIGGER:PT9H',
+    'END:VALARM',
+    'END:VEVENT'
+  );
+  return lines.join('\r\n');
+}
+
+document.getElementById('exportAllBtn').addEventListener('click', function(){
+  if(plants.length === 0){
+    alert('Keine Pflanzen vorhanden.');
+    return;
+  }
+  var ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Pflanzenpflege//DE',
+    'CALSCALE:GREGORIAN',
+    plants.map(buildIcsEvent).join('\r\n'),
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  var blob = new Blob([ics], {type:'text/calendar;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'giessplan.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+// ---- Benachrichtigungen ----
+function updateNotifUI(){
+  var status = document.getElementById('notifStatus');
+  var btn = document.getElementById('notifBtn');
+  if('Notification' in window && Notification.permission === 'granted' && notifTimer){
+    status.textContent = 'Benachrichtigungen an';
+    status.classList.remove('off');
+    btn.textContent = 'Benachrichtigungen pausieren';
+  } else {
+    status.textContent = 'Benachrichtigungen aus';
+    status.classList.add('off');
+    btn.textContent = 'Benachrichtigungen aktivieren';
+  }
+}
+
+function checkDuePlants(){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  var today = todayISO();
+  var changed = false;
+  plants.forEach(function(plant){
+    var daysLeft = daysBetween(today, nextWaterDate(plant));
+    if(daysLeft <= 0 && plant.notifiedFor !== today){
+      try{
+        new Notification('Zeit zum Gießen 🌿', { body: plant.name + ' braucht Wasser.' });
+      }catch(e){ /* Benachrichtigung nicht möglich */ }
+      plant.notifiedFor = today;
+      changed = true;
+    }
+  });
+  if(changed){ savePlants(); }
+}
+
+document.getElementById('notifBtn').addEventListener('click', function(){
+  if(!('Notification' in window)){
+    alert('Dieser Browser unterstützt keine Benachrichtigungen.');
+    return;
+  }
+  if(notifTimer){
+    clearInterval(notifTimer);
+    notifTimer = null;
+    updateNotifUI();
+    return;
+  }
+  Notification.requestPermission().then(function(perm){
+    if(perm === 'granted'){
+      checkDuePlants();
+      notifTimer = setInterval(checkDuePlants, 5*60*1000);
+    } else {
+      alert('Benachrichtigungen wurden im Browser nicht erlaubt.');
+    }
+    updateNotifUI();
+  });
+});
+
+// ---- Start ----
+render();          // sofort mit Standardpflanzen anzeigen
+loadPlants();      // danach ggf. gespeicherten Stand laden
+updateNotifUI();
+</script>
+</body>
+</html>
