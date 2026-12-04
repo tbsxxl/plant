@@ -200,9 +200,56 @@ $('#print').addEventListener('click', () => print());
 $('#greset').addEventListener('click', () => { cur.done = {}; persist(); guide(); toast('Häkchen zurückgesetzt'); });
 $('#guide').addEventListener('change', e => { const id = e.target.dataset.step; if (!id) return; cur.done[id] = e.target.checked; if (!e.target.checked) delete cur.done[id]; persist(); progress(); });
 
+/* ---------- Mal-Modus: ein Schritt nach dem anderen ---------- */
+const mm = {list:[], i:0, lock:null, tick:0};
+const hm = ms => { const m = Math.max(0, Math.round(ms/60000)), h = Math.floor(m/60); return h ? `${h} h ${m%60} min` : `${m} min`; };
+const when = t => new Date(t).toLocaleString('de-DE', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+function mmOpen() {
+  const G = buildGuide(cur); mm.list = [];
+  G.steps.forEach((s, si) => s.items.forEach(it => mm.list.push({...it, sec:s.title, secN:si + 1, meta:s.meta})));
+  mm.i = Math.max(0, mm.list.findIndex(x => !cur.done[x.id]));
+  $('#mm').hidden = false; document.body.style.overflow = 'hidden';
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { mm.lock = l; }).catch(() => {}); } catch (e) {}
+  clearInterval(mm.tick); mm.tick = setInterval(mmTimer, 15000); mmShow(); $('#mmNext').focus();
+}
+function mmClose() { $('#mm').hidden = true; document.body.style.overflow = ''; clearInterval(mm.tick); try { mm.lock && mm.lock.release(); } catch (e) {} mm.lock = null; if (view === 'guide') guide(); }
+function mmShow() {
+  const st = mm.list[mm.i], n = mm.list.length, ok = mm.list.filter(x => cur.done[x.id]).length;
+  $('#mmSec').textContent = `${st.secN}. ${st.sec} · ${st.meta}`; $('#mmCount').textContent = `Schritt ${mm.i + 1} von ${n}`;
+  $('#mmBar').style.width = Math.round(ok/n*100) + '%'; $('#mmTxt').innerHTML = st.html; $('#mmDone').hidden = !cur.done[st.id];
+  $('#mmPrev').disabled = mm.i === 0; $('#mmNext').textContent = mm.i === n - 1 ? 'Fertig 🎉' : 'Erledigt – weiter →';
+  /* Plan mit Markierung */
+  const c = $('#mmCv'), W = 1000, k = W/cur.w; c.width = W; c.height = Math.round(cur.h*k); const x = c.getContext('2d');
+  render(x, cur, W, {grid:true, labels:true, u:W/600, cap:1000});
+  const idx = st.ref ? labels(cur).indexOf(st.ref) : -1;
+  if (idx >= 0) { const b = bbox(cur.items[idx]), p = 1.2, r = [(b[0]-p)*k, (b[1]-p)*k, (b[2]+2*p)*k, (b[3]+2*p)*k];
+    x.save(); x.fillStyle = 'rgba(10,8,6,.55)'; x.beginPath(); x.rect(0, 0, W, c.height); x.rect(r[0], r[1], r[2], r[3]); x.fill('evenodd');
+    x.strokeStyle = '#ff4d12'; x.lineWidth = 5; x.setLineDash([16, 10]); x.strokeRect(r[0], r[1], r[2], r[3]); x.restore();
+    $('#mmCap').textContent = st.ref + ' ist markiert · Raster 10 cm'; }
+  else $('#mmCap').textContent = 'Plan mit 10-cm-Raster';
+  c.style.aspectRatio = cur.w + '/' + cur.h; mmTimer();
+}
+function mmTimer() {
+  const st = mm.list[mm.i], el = $('#mmTimer'); if (!st || !st.timer) { el.innerHTML = ''; return; }
+  cur.timers = cur.timers || {}; const end = cur.timers[st.id], now = Date.now();
+  if (!end) el.innerHTML = `<span>⏱ Trockenzeit <b>${st.timer} h</b></span><button class="act primary" data-tm="start">Timer starten</button>`;
+  else if (end > now) el.innerHTML = `<span>⏱ Noch</span><span class="big">${hm(end - now)}</span><span>– trocken ab <b>${when(end)}</b></span><button class="act" data-tm="stop">Timer stoppen</button>`;
+  else el.innerHTML = `<span>✓ Trockenzeit vorbei seit <b>${when(end)}</b> – kurz mit dem Fingernagel prüfen, dann weiter.</span><button class="act" data-tm="stop">Zurücksetzen</button>`;
+}
+$('#mmStart').addEventListener('click', mmOpen);
+$('#mmX').addEventListener('click', mmClose);
+$('#mmPrev').addEventListener('click', () => { if (mm.i > 0) { mm.i--; mmShow(); } });
+$('#mmSkip').addEventListener('click', () => { if (mm.i < mm.list.length - 1) { mm.i++; mmShow(); } });
+$('#mmNext').addEventListener('click', () => { const st = mm.list[mm.i]; cur.done[st.id] = true; persist();
+  if (mm.i >= mm.list.length - 1) { mmClose(); toast('Fertig! Glückwunsch zum Bild 🎉'); return; } mm.i++; mmShow(); $('#mm .mm-body').scrollTop = 0; });
+$('#mmTimer').addEventListener('click', e => { const b = e.target.closest('[data-tm]'); if (!b) return; const st = mm.list[mm.i]; cur.timers = cur.timers || {};
+  if (b.dataset.tm === 'start') { cur.timers[st.id] = Date.now() + st.timer*3600000; toast('Timer läuft – du kannst die Seite schließen'); } else delete cur.timers[st.id];
+  persist(); mmTimer(); });
+
 /* ---------- Tastatur ---------- */
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea')) return;
+  if (!$('#mm').hidden) { if (e.key === 'Escape') mmClose(); else if (e.key === 'ArrowRight') $('#mmNext').click(); else if (e.key === 'ArrowLeft') $('#mmPrev').click(); return; }
   if (e.key === 'Escape') { $('#ov').classList.remove('open'); if (sel != null) { sel = null; drawSoon(); panel(); } return; }
   if (view !== 'design') return;
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();

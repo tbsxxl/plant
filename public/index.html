@@ -114,7 +114,8 @@
     <button class="act" id="back">← Zurück zum Entwurf</button>
     <span class="sep"></span>
     <button class="act" id="greset">Häkchen zurücksetzen</button>
-    <button class="act primary" id="print">Drucken / PDF</button>
+    <button class="act" id="print">Drucken / PDF</button>
+    <button class="act primary" id="mmStart">▶ Mal-Modus</button>
   </div>
   <article class="guide" id="guide"></article>
 </div>
@@ -122,6 +123,18 @@
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Entwurf als Bild">
   <figure><img id="ovimg" alt="Entwurf als Bild"><figcaption>Am Handy: lange auf das Bild drücken, um es zu sichern oder zu teilen.</figcaption>
     <div class="row center"><a class="act primary" id="ovdl" download="impasto-entwurf.jpg">Herunterladen</a><button class="act" id="ovx">Schließen</button></div></figure>
+</div>
+<div class="mm" id="mm" role="dialog" aria-modal="true" aria-label="Mal-Modus" hidden>
+  <header class="mm-top">
+    <div class="mm-where"><small id="mmSec"></small><b id="mmCount"></b></div>
+    <div class="g-bar mm-bar"><i id="mmBar"></i></div>
+    <button class="icon" id="mmX" aria-label="Mal-Modus schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="mm-body">
+    <figure class="mm-plan"><canvas id="mmCv" aria-label="Plan, aktueller Teil markiert"></canvas><figcaption id="mmCap"></figcaption></figure>
+    <div class="mm-text"><p class="mm-done" id="mmDone" hidden>✓ schon erledigt</p><div id="mmTxt"></div><div class="mm-timer" id="mmTimer"></div></div>
+  </div>
+  <footer class="mm-foot"><button class="act" id="mmPrev">← Zurück</button><button class="act" id="mmSkip">Überspringen</button><button class="act primary" id="mmNext">Erledigt – weiter →</button></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

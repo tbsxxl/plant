@@ -72,7 +72,7 @@ function buildGuide(d) {
   const widths = [...new Set(strokes.map(s => bladeFor(s.it.w)))].filter(w => !w.startsWith('breiter'));
   const brushes = [...new Set(figs.map(o => brushFor(o.it.h)))];
 
-  const steps = []; const add = (sec, id, html) => sec.items.push({id, html});
+  const steps = []; const add = (sec, id, html, ex) => sec.items.push({id, html, ...(ex || {})});
   const sec = (id, title, meta) => { const s = {id, title, meta, items:[]}; steps.push(s); return s; };
 
   /* 1 Vorbereitung */
@@ -88,13 +88,13 @@ function buildGuide(d) {
   add(s, 'base-2', '<b>Farbprobe:</b> Ein Klecks auf Papier trocknen lassen – Paste wird beim Trocknen etwas dunkler. Bei Bedarf nachtönen. Etwas Rest im Glas mit Deckel aufheben (für Ausbesserungen).');
   add(s, 'base-3', `<b>Auftragen:</b> Mit dem breiten Spachtel in senkrechten Bahnen von oben nach unten, jede Bahn ca. 3–6 cm breit. Ziel-Dicke <b>${A.th} mm</b>. Die Bahnen dürfen sich leicht überlappen – die kleinen Grate dazwischen sind gewollt und geben später das Licht-Relief.`);
   add(s, 'base-4', '<b>Nicht glattstreichen!</b> Jede Bahn nur einmal ziehen. Kanten der Leinwand mit dem Spachtel umfahren.');
-  add(s, 'base-5', `<b>Trocknen lassen: mindestens ${baseH} h</b> liegend, staubfrei, nicht in der Sonne oder auf der Heizung (sonst Risse). Test: Fingernagel an einer dicken Stelle – keine Delle mehr.`);
+  add(s, 'base-5', `<b>Trocknen lassen: mindestens ${baseH} h</b> liegend, staubfrei, nicht in der Sonne oder auf der Heizung (sonst Risse). Test: Fingernagel an einer dicken Stelle – keine Delle mehr.`, {timer:baseH});
 
   /* 3 Anzeichnen */
   s = sec('mark', 'Plan übertragen', `Tag ${dayStrokes} · ca. 20 Min.`);
   add(s, 'mark-1', '<b>Hilfsraster:</b> Mit Lineal und weichem Bleistift oder Pastellkreide alle 10 cm ganz leichte Punkte an den Rändern setzen (wie im Plan). Koordinaten in dieser Anleitung: <b>x | y</b> = cm von <b>links</b> | cm von <b>oben</b>.');
-  strokes.forEach(o => { const p = o.it.pts; add(s, 'mark-' + o.n, `<span class="tag s">${o.n}</span> Start <b>${pt(p[0])}</b> · Mitte <b>${pt(p[Math.floor(p.length/2)])}</b> · Ende <b>${pt(p[p.length-1])}</b> – drei Punkte setzen und dünn verbinden.`); });
-  figs.forEach(o => add(s, 'mark-' + o.n, `<span class="tag f">${o.n}</span> Fußpunkt <b>${pt([o.it.x, o.it.y])}</b> markieren (kleines Kreuz).`));
+  strokes.forEach(o => { const p = o.it.pts; add(s, 'mark-' + o.n, `<span class="tag s">${o.n}</span> Start <b>${pt(p[0])}</b> · Mitte <b>${pt(p[Math.floor(p.length/2)])}</b> · Ende <b>${pt(p[p.length-1])}</b> – drei Punkte setzen und dünn verbinden.`, {ref:o.n}); });
+  figs.forEach(o => add(s, 'mark-' + o.n, `<span class="tag f">${o.n}</span> Fußpunkt <b>${pt([o.it.x, o.it.y])}</b> markieren (kleines Kreuz).`, {ref:o.n}));
   if (!strokes.length && !figs.length) add(s, 'mark-0', 'Noch keine Striche oder Figuren im Entwurf – zuerst im Editor etwas anlegen.');
 
   /* 4 Striche */
@@ -107,8 +107,8 @@ function buildGuide(d) {
       const wait = prev.filter(q => q.it.color !== st.color).map(q => q.n);
       add(s, 'st-' + o.n, `<span class="tag s">${o.n}</span> <b>${esc(colorName(st.color))}</b> <span class="dot" style="--c:${esc(st.color)}"></span> · <b>${f1(st.w)} cm</b> breit · <b>${f1(L)} cm</b> lang · ${bendText(p)}, ${dirText(p[0], p[p.length-1])}.
         <br>Werkzeug: ${bladeFor(st.w)}${st.w > 12 ? ' – breiter als die Klinge: in zwei Bahnen direkt nebeneinander ziehen' : ''}. Paste: ca. <b>${ml(Math.max(15, am))}</b>${st.color !== d.bg ? `, eingefärbt mit ca. ${ml(Math.max(3, am*.12))} Farbe` : ''}.
-        ${wait.length ? `<br><span class="warn">Berührt ${wait.join(', ')} in anderer Farbe: ${wait.join(', ')} vorher 2–4 h anziehen lassen, sonst verschmieren die Farben.</span>` : prev.length ? `<br>Berührt ${prev.map(q => q.n).join(', ')} in gleicher Farbe – darf nass in nass gezogen werden.` : ''}`); });
-    add(s, 'st-dry', `<b>Trocknen lassen: mindestens ${strokeH} h.</b> Dicke Lippen bleiben innen länger weich – vor dem Bemalen vorsichtig mit dem Fingernagel testen.`);
+        ${wait.length ? `<br><span class="warn">Berührt ${wait.join(', ')} in anderer Farbe: ${wait.join(', ')} vorher 2–4 h anziehen lassen, sonst verschmieren die Farben.</span>` : prev.length ? `<br>Berührt ${prev.map(q => q.n).join(', ')} in gleicher Farbe – darf nass in nass gezogen werden.` : ''}`, {ref:o.n, timer:wait.length ? 3 : 0}); });
+    add(s, 'st-dry', `<b>Trocknen lassen: mindestens ${strokeH} h.</b> Dicke Lippen bleiben innen länger weich – vor dem Bemalen vorsichtig mit dem Fingernagel testen.`, {timer:strokeH});
   }
 
   /* 5 Figuren */
@@ -119,13 +119,13 @@ function buildGuide(d) {
     figs.forEach(o => { const f = o.it, nm = (TYPES.find(t => t[0] === f.type) || [0, f.type])[1];
       add(s, 'fg-' + o.n, `<span class="tag f">${o.n}</span> <b>${esc(nm)}</b>, <b>${f1(f.h)} cm</b> hoch, Farbe <b>${esc(colorName(f.color))}</b> <span class="dot" style="--c:${esc(f.color)}"></span>, Fuß bei <b>${pt([f.x, f.y])}</b>${f.flip ? ', <b>gespiegelt</b> (schaut nach links)' : ''}.
         <br>${FIG_TIPS[f.type] || ''}<br>Pinsel: ${brushFor(f.h)}. Kopf ≈ ${f1(Math.max(.2, f.h/7))} cm.
-        ${f.rope ? `<br><b>Seil:</b> senkrecht vom Kopf bis zur Oberkante bei x = ${f1(half(f.x))} cm – Leinenfaden mit Acrylbinder einkleben oder mit dem Liner in Beige malen.` : ''}`); });
+        ${f.rope ? `<br><b>Seil:</b> senkrecht vom Kopf bis zur Oberkante bei x = ${f1(half(f.x))} cm – Leinenfaden mit Acrylbinder einkleben oder mit dem Liner in Beige malen.` : ''}`, {ref:o.n}); });
   }
 
   /* 6 Abschluss */
   s = sec('finish', 'Abschluss', `Tag ${dayVarnish} · ca. 20 Min.`);
   add(s, 'fin-1', '<b>Kontrolle:</b> Bild aufstellen, 3 m Abstand – stimmen Figurgrößen und Kontraste? Kleine Ausbesserungen mit der aufgehobenen Restpaste.');
-  add(s, 'fin-2', '<b>Firnis:</b> frühestens 24 h nach der letzten Farbe. Seidenmatter Acrylfirnis mit weichem Pinsel dünn auftragen, auch in die Rillen. Schützt vor Staub und Vergilben.');
+  add(s, 'fin-2', '<b>Firnis:</b> frühestens 24 h nach der letzten Farbe. Seidenmatter Acrylfirnis mit weichem Pinsel dünn auftragen, auch in die Rillen. Schützt vor Staub und Vergilben.', {timer:24});
   add(s, 'fin-3', '<b>Signieren</b> (unten rechts, klein), Seitenkanten ggf. in Grundfarbe streichen, Aufhänger anbringen.');
   add(s, 'fin-4', '<b>Foto:</b> bei Streiflicht von links schräg fotografieren – so sieht man das Relief am besten.');
 

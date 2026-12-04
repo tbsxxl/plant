@@ -77,6 +77,17 @@ Die Anleitung wird für jeden Entwurf neu berechnet:
 
 Jeder Schritt hat ein Häkchen; der Fortschritt wird pro Entwurf gespeichert.
 
+### ▶ Mal-Modus – beim Malen neben die Leinwand legen
+
+In der Anleitung oben auf **▶ Mal-Modus** tippen:
+- Es kommt **immer nur ein Schritt** in großer Schrift – gut lesbar mit Farbe an den Händen.
+- Auf dem Plan ist der Strich oder die Figur, um die es gerade geht, **orange markiert**, der Rest abgedunkelt.
+- Bei Trockenzeiten: **Timer starten** – die App zeigt, wie lange es noch dauert und ab wann die Schicht trocken ist
+  (auch wenn du die Seite zwischendurch schließt).
+- **Erledigt – weiter** hakt den Schritt ab. Zurück und Überspringen gehen auch, mit der Tastatur über ← / →.
+- Der Bildschirm bleibt an, solange der Mal-Modus offen ist.
+- Beim nächsten Öffnen geht es beim ersten noch offenen Schritt weiter.
+
 ---
 
 ## Kurz-Technik: so gelingt der Spachtelstrich
@@ -97,8 +108,9 @@ Die App läuft als Cloudflare Worker **plant** unter **https://plant.tobis.worke
 **Automatisch (empfohlen):** Im Cloudflare-Dashboard → *Workers & Pages* → Worker **plant** →
 *Settings* → *Build* → *Git repository* mit `tbsxxl/plant` verbinden.
 - Production branch: `main` (oder der Branch, auf dem du arbeitest)
-- Build command: leer lassen
+- Build command: leer lassen (oder `npm run build`)
 - Deploy command: `npx wrangler deploy`
+- Root directory: leer lassen bzw. `/`
 
 Danach geht jede Änderung im Repo nach etwa einer Minute automatisch online.
 
@@ -109,6 +121,7 @@ Danach geht jede Änderung im Repo nach etwa einer Minute automatisch online.
 ```
 plant/
 ├── wrangler.jsonc      Cloudflare-Einstellungen (Worker „plant“, liefert public/ aus)
+├── package.json        npm-Skripte: build (nichts zu tun), dev, deploy
 └── public/
     ├── index.html      Seitenaufbau
     ├── css/app.css     Gestaltung, Hell/Dunkel, Druckansicht

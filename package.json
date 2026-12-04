@@ -1,0 +1,13 @@
+{
+  "name": "plant",
+  "private": true,
+  "description": "Impasto-Skizzenbuch – statische Web-App, ausgeliefert als Cloudflare Worker",
+  "scripts": {
+    "build": "echo \"Kein Build nötig – statische Dateien in public/\"",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
