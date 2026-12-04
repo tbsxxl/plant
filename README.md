@@ -10,7 +10,7 @@ Läuft komplett im Browser, ohne Installation, ohne Anmeldung. Entwürfe bleiben
 
 ## Schnellstart (2 Minuten)
 
-1. `index.html` öffnen (Doppelklick genügt) – oder die GitHub-Pages-Adresse (siehe unten).
+1. **https://plant.tobis.workers.dev** öffnen – oder lokal `public/index.html` per Doppelklick.
 2. Rechts unter **Leinwand** das Format deiner echten Leinwand wählen (z. B. 50 × 70) und die **Grundfarbe**.
 3. Werkzeug **Strich**: Spachtelbreite und Farbe wählen, dann mit Finger oder Maus über die Leinwand ziehen.
 4. Werkzeug **Figur**: Figur wählen, Höhe in cm einstellen, auf die Leinwand tippen (der Tipp-Punkt ist der Fuß).
@@ -89,25 +89,34 @@ Jeder Schritt hat ein Häkchen; der Fortschritt wird pro Entwurf gespeichert.
 
 ---
 
-## Online stellen mit GitHub Pages
+## Online: Cloudflare Workers
 
-1. Im Repository auf **Settings → Pages**.
-2. Unter *Build and deployment*: **Source = Deploy from a branch**, Branch wählen (z. B. `main`), Ordner `/ (root)`, **Save**.
-3. Nach 1–2 Minuten ist die App erreichbar unter
-   `https://<dein-name>.github.io/<repo>/`
-4. Auf dem Handy: Seite öffnen → „Zum Startbildschirm hinzufügen“ – dann startet sie wie eine App.
+Die App läuft als Cloudflare Worker **plant** unter **https://plant.tobis.workers.dev**.
+`wrangler.jsonc` sagt Cloudflare, dass nur der Ordner `public/` ausgeliefert wird.
+
+**Automatisch (empfohlen):** Im Cloudflare-Dashboard → *Workers & Pages* → Worker **plant** →
+*Settings* → *Build* → *Git repository* mit `tbsxxl/plant` verbinden.
+- Production branch: `main` (oder der Branch, auf dem du arbeitest)
+- Build command: leer lassen
+- Deploy command: `npx wrangler deploy`
+
+Danach geht jede Änderung im Repo nach etwa einer Minute automatisch online.
+
+**Von Hand:** Node.js installieren, im Repo-Ordner `npx wrangler login` und dann `npx wrangler deploy` ausführen.
 
 ## Aufbau
 
 ```
 plant/
-├── index.html      Seitenaufbau
-├── css/app.css     Gestaltung, Hell/Dunkel, Druckansicht
-└── js/
-    ├── data.js     Farben, Formate, Figurtypen, Beispiele, Hilfsfunktionen
-    ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern
-    ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
-    └── app.js      Bedienung, Speichern, Ansichten, Tastatur
+├── wrangler.jsonc      Cloudflare-Einstellungen (Worker „plant“, liefert public/ aus)
+└── public/
+    ├── index.html      Seitenaufbau
+    ├── css/app.css     Gestaltung, Hell/Dunkel, Druckansicht
+    └── js/
+        ├── data.js     Farben, Formate, Figurtypen, Beispiele, Hilfsfunktionen
+        ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern
+        ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
+        └── app.js      Bedienung, Speichern, Ansichten, Tastatur
 ```
 
 Keine Abhängigkeiten, kein Build-Schritt. Nur die Schriften kommen von Google Fonts
