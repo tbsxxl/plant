@@ -1,6 +1,114 @@
-# plant
+# Impasto-Skizzenbuch
 
-| App | Ordner | Beschreibung |
+Plane Spachtelbilder mit Strukturpaste, bevor die Paste auf die Leinwand kommt:
+Spachtelstriche mit echtem Licht-Relief, Miniaturfiguren, alles in Zentimetern –
+und daraus eine **genaue Schritt-für-Schritt-Anleitung** zum Nachmalen.
+
+Läuft komplett im Browser, ohne Installation, ohne Anmeldung. Entwürfe bleiben auf deinem Gerät.
+
+---
+
+## Schnellstart (2 Minuten)
+
+1. `index.html` öffnen (Doppelklick genügt) – oder die GitHub-Pages-Adresse (siehe unten).
+2. Rechts unter **Leinwand** das Format deiner echten Leinwand wählen (z. B. 50 × 70) und die **Grundfarbe**.
+3. Werkzeug **Strich**: Spachtelbreite und Farbe wählen, dann mit Finger oder Maus über die Leinwand ziehen.
+4. Werkzeug **Figur**: Figur wählen, Höhe in cm einstellen, auf die Leinwand tippen (der Tipp-Punkt ist der Fuß).
+5. Oben auf **Anleitung** tippen → Einkaufsliste, Zeitplan, alle Schritte zum Abhaken.
+6. **Drucken / PDF** → mit „Skalierung 100 %“ drucken, dann hast du die Figuren in Originalgröße zum Abpausen.
+
+---
+
+## Die App im Detail
+
+### Werkzeuge (Leiste über der Leinwand)
+
+| Knopf | Taste | Was passiert |
 |---|---|---|
-| Pflanzenpflege | [`index.html`](index.html) | Gieß- und Pflegeplan für Zimmerpflanzen |
-| Impasto-Skizzenbuch | [`impasto/`](impasto/) | Spachtelbilder planen + genaue Mal-Anleitung – [Anleitung lesen](impasto/README.md) |
+| **Strich** | `S` | Ziehen = neuer Spachtelstrich. Wo du anfängst, ist später der Startpunkt mit dem Spachtel. |
+| **Figur** | `F` | Tippen setzt die gewählte Figur. Danach ist sie direkt ausgewählt. |
+| **Auswählen** | `V` | Strich/Figur antippen und verschieben. Pfeiltasten schieben 0,5 cm (mit Shift 2 cm). |
+| ↶ / ↷ | `Strg+Z` / `Strg+Y` | Rückgängig / Wiederholen |
+| **Raster** | `R` | 10-cm-Raster mit Beschriftung einblenden |
+| **Nummern** | `N` | Zeigt S1, S2 … (Striche, mit Pfeil = Zugrichtung) und F1, F2 … (Figuren) – dieselben Nummern wie in der Anleitung |
+| **Bild** | – | Großes Bild zum Herunterladen oder Teilen |
+| – | `Entf` | Gewähltes Element löschen |
+
+### Ausgewählter Strich
+Breite, Farbe (auch eigene Farbe), **Richtung umkehren** (ändert Start und Ende in der Anleitung),
+Kopieren, Nach vorn, Entfernen. Oben stehen Länge und benötigte Paste.
+
+### Ausgewählte Figur
+Höhe (1–25 cm), Farbe, Seil bis zur Oberkante, Spiegeln, Kopieren, Nach vorn, Entfernen.
+Die große Vorschau zeigt, wie die Figur später aussehen soll.
+
+### Leinwand
+Feste Formate oder **eigenes Format** (10–200 cm). Beim Formatwechsel werden Striche und Figuren
+mitskaliert. „Struktur neu mischen“ würfelt die Bahnen der Grundschicht neu.
+
+### Material
+Dicke der Grundschicht (2–8 mm). Daraus wird gerechnet:
+- Grundschicht = Breite × Höhe × Dicke
+- Striche = Länge × Breite × ca. 5 mm Höhe
+- plus 20 % Reserve; Paste wiegt etwa 1,5–1,7 kg pro Liter.
+
+### Entwürfe
+Neuer Entwurf, Duplizieren, Löschen (zweimal tippen). **Sichern** lädt eine `.json`-Datei mit allen
+Entwürfen herunter, **Laden** liest sie wieder ein – so kommst du auf ein anderes Gerät.
+
+---
+
+## Was in der Anleitung steht
+
+Die Anleitung wird für jeden Entwurf neu berechnet:
+
+1. **Zeitplan** – an welchem Tag welcher Arbeitsschritt dran ist (inkl. Trockenzeiten).
+2. **Einkaufsliste** – Leinwand, Paste (gerundet auf kaufbare 250-ml-Schritte), Acrylfarben je Farbe
+   mit Menge, Spachtel passend zu deinen Strichbreiten, Pinselgrößen passend zu deinen Figurhöhen.
+3. **Vorbereitung** – Abdecken, Grundieren, Abkleben.
+4. **Grundschicht** – Paste einfärben (Mischverhältnis + ml), Bahnen ziehen, Trockenzeit.
+5. **Plan übertragen** – für jeden Strich Start-, Mitte- und Endpunkt in cm
+   (`x | y` = cm von links | cm von oben), für jede Figur der Fußpunkt.
+6. **Spachtelstriche** – je Strich: Farbe, Breite, Länge, Form, Zugrichtung, Werkzeug, Paste in ml.
+   Berühren sich zwei Striche in verschiedenen Farben, steht dabei, welcher erst antrocknen muss.
+7. **Figuren malen** – je Figur: Höhe, Position, Farbe, Blickrichtung, Mal-Reihenfolge, Pinsel, Kopfgröße, Seil.
+8. **Abschluss** – Kontrolle, Firnis, Signatur, Foto bei Streiflicht.
+9. **Figuren in Originalgröße** – zum Abpausen (5-cm-Prüfbalken zum Kontrollieren des Drucks).
+
+Jeder Schritt hat ein Häkchen; der Fortschritt wird pro Entwurf gespeichert.
+
+---
+
+## Kurz-Technik: so gelingt der Spachtelstrich
+
+- Paste **großzügig** auf die Unterseite der Klinge laden.
+- Am Start mit Druck aufsetzen, **in einem Zug** ziehen, am Ende langsam anheben → dicke Lippe.
+- **Nicht nachbessern.** Lieber abkratzen und neu ziehen, solange es nass ist.
+- Vorher 2–3 Probestriche auf Pappe in gleicher Breite.
+- Trocknen: nicht in die Sonne, nicht auf die Heizung (Risse). Dicke Stellen brauchen 2–3 Tage.
+
+---
+
+## Online stellen mit GitHub Pages
+
+1. Im Repository auf **Settings → Pages**.
+2. Unter *Build and deployment*: **Source = Deploy from a branch**, Branch wählen (z. B. `main`), Ordner `/ (root)`, **Save**.
+3. Nach 1–2 Minuten ist die App erreichbar unter
+   `https://<dein-name>.github.io/<repo>/`
+4. Auf dem Handy: Seite öffnen → „Zum Startbildschirm hinzufügen“ – dann startet sie wie eine App.
+
+## Aufbau
+
+```
+plant/
+├── index.html      Seitenaufbau
+├── css/app.css     Gestaltung, Hell/Dunkel, Druckansicht
+└── js/
+    ├── data.js     Farben, Formate, Figurtypen, Beispiele, Hilfsfunktionen
+    ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern
+    ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
+    └── app.js      Bedienung, Speichern, Ansichten, Tastatur
+```
+
+Keine Abhängigkeiten, kein Build-Schritt. Nur die Schriften kommen von Google Fonts
+(ohne Internet wird automatisch eine Systemschrift genutzt).
