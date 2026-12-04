@@ -1,0 +1,225 @@
+/* Impasto-Skizzenbuch – Bedienung, Speichern, Ansichten */
+'use strict';
+{
+let drafts = [], cur = null, tool = 'strich', figType = 'maler', figSize = 5, figColor = '#23407a', strokeColor = W8, strokeW = 4;
+let sel = null, hist = [], future = [], grid = false, showLab = false, sliding = false, drag = null, live = null, saveT = 0, delArm = 0, raf = 0, view = 'design';
+
+function blank() { return {id:uid(), name:'Entwurf ' + (drafts.length + 1), notes:'', w:cur ? cur.w : 50, h:cur ? cur.h : 70, bg:cur ? cur.bg : '#ff4d12', seed:rnd(), thick:3, items:[], done:{}}; }
+function load() {
+  try { drafts = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { drafts = []; } if (!Array.isArray(drafts)) drafts = [];
+  let v = 0; try { v = +localStorage.getItem(EXKEY) || 0; } catch (e) {}
+  let id = null; try { id = localStorage.getItem(KEY + '-cur'); } catch (e) {}
+  if (v < 4) { const ex = examples(), now = Date.now(); ex.forEach((d, i) => { const o = drafts.find(x => x.id === d.id); if (!o) { d.t = now - i*1000; drafts.push(d); } else o.t = now - i*1000; }); id = id || 'ex-union'; try { localStorage.setItem(EXKEY, '4'); } catch (e) {} }
+  if (!drafts.length) drafts = examples();
+  drafts.forEach(d => { d.done = d.done || {}; d.items = Array.isArray(d.items) ? d.items : []; });
+  cur = drafts.find(d => d.id === id) || drafts[0];
+}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(drafts)); localStorage.setItem(KEY + '-cur', cur.id); } catch (e) { toast('Speichern nicht möglich – Speicher voll?'); } }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+
+/* ---------- Leinwand ---------- */
+const cv = $('#cv'); let dpr = 1;
+function fit() {
+  if (view !== 'design') return;
+  const wrap = $('#wrap'), maxW = wrap.clientWidth, maxH = Math.max(320, innerHeight*.68); let w = maxW, h = w*cur.h/cur.w; if (h > maxH) { h = maxH; w = h*cur.w/cur.h; }
+  dpr = Math.min(2.5, devicePixelRatio || 1); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const nw = Math.round(w*dpr), nh = Math.round(h*dpr); if (cv.width !== nw || cv.height !== nh) { cv.width = nw; cv.height = nh; } draw();
+}
+function draw() { cancelAnimationFrame(raf); raf = 0; const x = cv.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height);
+  render(x, cur, cv.width, {cache:true, excl:drag && drag.excl != null ? drag.excl : null, live, u:dpr, grid, labels:showLab, sel}); }
+const drawSoon = () => { if (!raf) raf = requestAnimationFrame(draw); };
+function thumb(d) { const c = document.createElement('canvas'), W = 150; c.width = W; c.height = Math.round(W*d.h/d.w); render(c.getContext('2d'), d, W, {}); try { return c.toDataURL('image/jpeg', .75); } catch (e) { return ''; } }
+function pushHist() { hist.push(JSON.stringify(cur.items)); if (hist.length > 80) hist.shift(); future = []; undoState(); }
+function undoState() { $('#undo').disabled = !hist.length; $('#redo').disabled = !future.length; }
+function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { cur.thumb = thumb(cur); cur.t = Date.now(); persist(); list(); }, 500); }
+function changed(p) { drawSoon(); if (p !== false) panel(); mat(); saveSoon(); undoState(); }
+
+/* ---------- Seitenleiste ---------- */
+function sw(l, active, act) { return l.map(([n, c]) => `<button class="sw ${c === active ? 'on' : ''}" style="--c:${c}" data-act="${act}" data-v="${c}" aria-label="${n}" title="${n}"></button>`).join(''); }
+function panel() {
+  const it = sel != null ? cur.items[sel] : null, lab = labels(cur); let h = '';
+  if (it && it.k === 'f') { const nm = TYPES.find(t => t[0] === it.type)[1];
+    h = `<h2>${lab[sel]} · ${nm}</h2><canvas id="fprev" class="fprev" aria-label="Figur in groß"></canvas><p>So groß malst du sie später auf der echten Leinwand. Fuß bei ${f1(half(it.x))} | ${f1(half(it.y))} cm.</p>
+    <div class="lab">Höhe <span id="vv">${f1(it.h)} cm</span></div><input type="range" min="1" max="25" step="0.1" value="${it.h}" data-k="h">
+    <div class="lab">Farbe</div><div class="row">${sw(FIGC, it.color, 'fc')}</div>
+    <label class="chk"><input type="checkbox" data-act="rope" ${it.rope ? 'checked' : ''}> Seil bis zur Oberkante</label>
+    <div class="row"><button class="act" data-act="flip">Spiegeln</button><button class="act" data-act="copy">Kopieren</button><button class="act" data-act="front">Nach vorn</button><button class="act warn" data-act="rm">Entfernen</button></div>`; }
+  else if (it) { h = `<h2>${lab[sel]} · Spachtelstrich</h2><div class="stat"><span>Länge <b>${f1(len(it.pts))} cm</b></span><span>Paste <b>ca. ${Math.round(len(it.pts)*it.w*.6)} ml</b></span></div><p>Diesen Strich ziehst du später in einem Zug.</p>
+    <div class="lab">Breite <span id="vv">${f1(it.w)} cm</span></div><input type="range" min="1" max="14" step="0.5" value="${it.w}" data-k="w">
+    <div class="lab">Farbe</div><div class="row">${sw(PAINT, it.color, 'pc')}<input type="color" data-act="pcc" value="${esc(it.color)}" aria-label="Eigene Strichfarbe"></div>
+    <div class="row"><button class="act" data-act="rev">Richtung umkehren</button><button class="act" data-act="copy">Kopieren</button><button class="act" data-act="front">Nach vorn</button><button class="act warn" data-act="rm">Entfernen</button></div>`; }
+  else if (tool === 'strich') { h = `<h2>Spachtelstrich ziehen</h2><p>Zieh über die Leinwand. Nach dem Loslassen bekommt der Strich Relief, Grate und Licht. Wo du anfängst, ist später der Startpunkt mit dem Spachtel.</p>
+    <div class="lab">Spachtelbreite <span id="vv">${f1(strokeW)} cm</span></div><input type="range" min="1" max="14" step="0.5" value="${strokeW}" data-k="sw">
+    <div class="lab">Farbe</div><div class="row">${sw(PAINT, strokeColor, 'pc')}<input type="color" data-act="pcc" value="${esc(strokeColor)}" aria-label="Eigene Strichfarbe"></div>`; }
+  else if (tool === 'figur') { h = `<h2>Figur setzen</h2><p>Figur wählen und auf die Leinwand tippen. Der Punkt, auf den du tippst, ist ihr Fuß.</p>
+    <div class="figs">${TYPES.map(([t, n]) => `<button class="fb ${t === figType ? 'on' : ''}" data-act="ft" data-v="${t}"><canvas data-prev="${t}" width="112" height="112"></canvas>${n}</button>`).join('')}</div>
+    <div class="lab">Höhe neuer Figuren <span id="vv">${f1(figSize)} cm</span></div><input type="range" min="1" max="25" step="0.5" value="${figSize}" data-k="fs">
+    <div class="lab">Farbe</div><div class="row">${sw(FIGC, figColor, 'fc')}</div>`; }
+  else h = `<h2>Auswählen</h2><p>Tippe einen Strich oder eine Figur an, um sie zu verschieben, umzufärben, zu kopieren oder zu entfernen. Pfeiltasten schieben das Gewählte um 0,5 cm.</p>`;
+  const el = $('#ctx'); el.innerHTML = h;
+  const fp = $('#fprev'); if (fp && it) { const W = fp.clientWidth || 300, Hh = Math.round(W*.75), r2 = Math.min(2.5, devicePixelRatio || 1); fp.width = W*r2; fp.height = Hh*r2; const x = fp.getContext('2d'); x.fillStyle = cur.bg; x.fillRect(0,0,fp.width,fp.height);
+    const k2 = Hh*r2*.78/1.12, f2 = {...it, x:0, y:0, h:1, rope:false}; x.save(); x.translate(fp.width*(it.type === 'maler' ? (it.flip ? .66 : .34) : .5), Hh*r2*.92); drawFig(x, f2, k2); x.restore(); }
+  el.querySelectorAll('canvas[data-prev]').forEach(c => { const x = c.getContext('2d'); x.translate(56, 104); x.scale(.92, .92); paintFig(x, c.dataset.prev, figColor); });
+}
+function mat() {
+  const A = amounts(cur), figs = cur.items.filter(i => i.k === 'f');
+  $('#th').value = A.th; $('#thv').textContent = A.th + ' mm';
+  const hs = figs.map(f => f.h), fr = hs.length ? `${f1(Math.min(...hs))} bis ${f1(Math.max(...hs))} cm hoch` : 'noch keine';
+  $('#mat').innerHTML = `<div><span class="num">${f1(A.tot/1000)} l</span><small>Paste gesamt, etwa ${f1(A.tot/1000*1.6)} kg – kaufen: ${A.buy >= 1000 ? f1(A.buy/1000) + ' l' : A.buy + ' ml'}</small></div>
+  <div><span class="num">${Math.round(A.base)} ml</span><small>Grundschicht in ${esc(colorName(cur.bg))}</small></div>
+  <div><span class="num">${Math.round(A.sml)} ml</span><small>für ${A.strokes.length} Spachtelstrich${A.strokes.length === 1 ? '' : 'e'}</small></div>
+  <div><span class="num">${figs.length}</span><small>Figuren, ${fr}</small></div>`;
+}
+function side() {
+  $('#fmts').innerHTML = FMTS.map(([w, h], i) => `<button class="chip ${w === cur.w && h === cur.h ? 'on' : ''}" data-i="${i}">${w} × ${h}</button>`).join('');
+  $('#cw').value = cur.w; $('#ch').value = cur.h;
+  $('#bgs').innerHTML = sw(BGS, cur.bg, 'bg') + `<input type="color" id="bgc" value="${esc(cur.bg)}" aria-label="Eigene Grundfarbe">`;
+  $('#nm').value = cur.name; $('#nt').value = cur.notes || '';
+}
+function list() {
+  $('#list').innerHTML = [...drafts].sort((a, b) => (b.t || 0) - (a.t || 0)).map(d => `<button class="di ${d.id === cur.id ? 'on' : ''}" data-id="${esc(d.id)}"><span class="th">${d.thumb ? `<img src="${d.thumb}" alt="">` : ''}</span><b>${esc(d.name || 'Ohne Namen')}</b><small>${d.w} × ${d.h} cm</small></button>`).join('');
+}
+function setTool(t) { tool = t; sel = null; document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t)); cv.classList.toggle('move', t === 'wahl'); $('#hint').textContent = HINTS[t]; drawSoon(); panel(); }
+function openDraft(d) { cur = d; sel = null; hist = []; future = []; undoState(); side(); fit(); panel(); mat(); list(); persist(); if (view === 'guide') guide(); }
+function resize(w, h) {
+  w = Math.max(10, Math.min(200, Math.round(+w || cur.w))); h = Math.max(10, Math.min(200, Math.round(+h || cur.h)));
+  const sx = w/cur.w, sy = h/cur.h, sc = Math.sqrt(sx*sy);
+  cur.items.forEach(it => { if (it.k === 'f') { it.x *= sx; it.y *= sy; it.h *= sc; } else { it.pts = it.pts.map(p => [p[0]*sx, p[1]*sy]); it.w *= sc; } });
+  cur.w = w; cur.h = h; hist = []; future = []; undoState(); side(); fit(); panel(); mat(); saveSoon();
+}
+
+/* ---------- Ansichten ---------- */
+function setView(v) {
+  view = v; $('#view-design').hidden = v !== 'design'; $('#view-guide').hidden = v !== 'guide';
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
+  if (v === 'guide') guide(); else fit();
+  scrollTo({top:0});
+  try { history.replaceState(null, '', v === 'guide' ? '#anleitung' : '#'); } catch (e) {}
+}
+function guide() {
+  const el = $('#guide'); el.innerHTML = guideHTML(cur, cur.done || (cur.done = {}));
+  const pc = $('#gplan'), W = Math.min(1100, Math.round((el.clientWidth || 900)*1.4)); pc.width = W; pc.height = Math.round(W*cur.h/cur.w);
+  render(pc.getContext('2d'), cur, W, {grid:true, labels:true, u:W/700, cap:1100});
+  pc.style.width = '100%'; pc.style.maxWidth = Math.round(560*cur.w/Math.max(cur.w, cur.h)) + 'px';
+  const figs = cur.items.filter(i => i.k === 'f');
+  el.querySelectorAll('canvas[data-life]').forEach(c => { const f = figs[+c.dataset.life], s = 3, fc = figCanvas({...f, x:0, y:0}, s);
+    c.width = fc.width; c.height = fc.height; c.getContext('2d').drawImage(fc, 0, 0);
+    const cm = f.h/(100*s); c.style.width = (fc.width*cm) + 'cm'; c.style.height = (fc.height*cm) + 'cm'; });
+}
+function progress() {
+  const boxes = [...document.querySelectorAll('#guide [data-step]')], ok = boxes.filter(b => b.checked).length;
+  $('#gpct').textContent = `${ok} von ${boxes.length} Schritten erledigt`; $('.g-bar i').style.width = (boxes.length ? Math.round(ok/boxes.length*100) : 0) + '%';
+  if (ok === boxes.length && boxes.length) toast('Fertig! Glückwunsch zum Bild 🎉');
+}
+
+/* ---------- Ereignisse: Werkzeugleiste ---------- */
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+$('#undo').addEventListener('click', () => { if (!hist.length) return; future.push(JSON.stringify(cur.items)); cur.items = JSON.parse(hist.pop()); sel = null; changed(); });
+$('#redo').addEventListener('click', () => { if (!future.length) return; hist.push(JSON.stringify(cur.items)); cur.items = JSON.parse(future.pop()); sel = null; changed(); });
+$('#t-grid').addEventListener('click', e => { grid = !grid; e.currentTarget.setAttribute('aria-pressed', grid); drawSoon(); });
+$('#t-lab').addEventListener('click', e => { showLab = !showLab; e.currentTarget.setAttribute('aria-pressed', showLab); drawSoon(); });
+$('#show').addEventListener('click', () => { const c = document.createElement('canvas'), W = 1600; c.width = W; c.height = Math.round(W*cur.h/cur.w); render(c.getContext('2d'), cur, W, {cap:1600});
+  try { const url = c.toDataURL('image/jpeg', .92); $('#ovimg').src = url; $('#ovdl').href = url; $('#ovdl').download = (cur.name || 'impasto-entwurf').replace(/[^\wäöüÄÖÜß -]+/g, '').trim().replace(/\s+/g, '-') + '.jpg'; } catch (e) {}
+  $('#ov').classList.add('open'); $('#ovx').focus(); });
+$('#ovx').addEventListener('click', () => $('#ov').classList.remove('open'));
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') $('#ov').classList.remove('open'); });
+$('#theme').addEventListener('click', () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('impasto-theme', r.dataset.theme); } catch (e) {} });
+
+/* ---------- Ereignisse: Zeichnen ---------- */
+const toCm = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)/r.width*cur.w, (e.clientY - r.top)/r.height*cur.h]; };
+function hit(p) {
+  for (let i = cur.items.length - 1; i >= 0; i--) { const it = cur.items[i];
+    if (it.k === 'f') { const b = bbox(it); if (p[0] >= b[0] && p[0] <= b[0]+b[2] && p[1] >= b[1] && p[1] <= b[1]+b[3]) return i; }
+    else for (let j = 1; j < it.pts.length; j++) { const a = it.pts[j-1], b = it.pts[j], dx = b[0]-a[0], dy = b[1]-a[1], l2 = dx*dx + dy*dy || 1, t = Math.max(0, Math.min(1, ((p[0]-a[0])*dx + (p[1]-a[1])*dy)/l2)); if (Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy) < it.w/2 + .6) return i; } }
+  return null;
+}
+cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} const p = toCm(e);
+  if (tool === 'strich') { live = {k:'s', pts:[p], w:strokeW, color:strokeColor, seed:rnd()}; sel = null; drag = {mode:'draw'}; }
+  else if (tool === 'figur') { pushHist(); cur.items.push(F(figType, p[0], p[1], figSize, figColor, figType === 'maler')); setTool('wahl'); sel = cur.items.length - 1; changed(); }
+  else { sel = hit(p); drag = sel != null ? {mode:'move', last:p, moved:false, excl:null} : null; drawSoon(); panel(); } });
+cv.addEventListener('pointermove', e => { if (!drag) return; const p = toCm(e);
+  if (drag.mode === 'draw') { const l = live.pts[live.pts.length - 1]; if (Math.hypot(p[0]-l[0], p[1]-l[1]) > .4) { live.pts.push(p); drawSoon(); } }
+  else { const dx = p[0]-drag.last[0], dy = p[1]-drag.last[1], it = cur.items[sel]; if (!drag.moved) { pushHist(); drag.moved = true; if (it.k === 's') drag.excl = sel; }
+    if (it.k === 'f') { it.x += dx; it.y += dy; } else it.pts = it.pts.map(q => [q[0]+dx, q[1]+dy]); drag.last = p; drawSoon(); } });
+const end = () => { if (!drag) return; const dg = drag; drag = null;
+  if (dg.mode === 'draw') { if (live && live.pts.length > 1 && len(live.pts) > .8) { pushHist(); live.pts = chaikin(chaikin(live.pts)); cur.items.push(live); live = null; changed(); } else { live = null; drawSoon(); } }
+  else if (dg.moved) changed(); else drawSoon(); };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+/* ---------- Ereignisse: Kontext-Karte ---------- */
+const ctx = $('#ctx');
+ctx.addEventListener('input', e => { const t = e.target, k = t.dataset.k, it = sel != null ? cur.items[sel] : null;
+  if (t.dataset.act === 'pcc') { if (it) { if (!sliding) { pushHist(); sliding = true; } it.color = t.value; } else strokeColor = t.value; changed(false); return; }
+  if (!k) return; const v = +t.value;
+  if (k === 'sw') strokeW = v; else if (k === 'fs') figSize = v; else if (it) { if (!sliding) { pushHist(); sliding = true; } it[k] = v; }
+  const vv = $('#vv'); if (vv) vv.textContent = f1(v) + ' cm'; changed(false); });
+ctx.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.act === 'pcc') { sliding = false; panel(); } });
+ctx.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'pcc') return; const a = b.dataset.act, v = b.dataset.v, it = sel != null ? cur.items[sel] : null;
+  if (a === 'ft') { figType = v; panel(); return; }
+  if (a === 'pc') { if (it) { pushHist(); it.color = v; } else strokeColor = v; }
+  else if (a === 'fc') { if (it) { pushHist(); it.color = v; } else { figColor = v; } }
+  else if (!it) return;
+  else if (a === 'rope') { pushHist(); it.rope = b.checked; }
+  else if (a === 'flip') { pushHist(); it.flip = !it.flip; }
+  else if (a === 'rev') { pushHist(); it.pts = it.pts.slice().reverse(); toast('Zugrichtung umgekehrt'); }
+  else if (a === 'copy') { pushHist(); const c = JSON.parse(JSON.stringify(it)); if (c.k === 'f') { c.x += 2; c.y += 2; } else { c.pts = c.pts.map(p => [p[0]+2, p[1]+2]); c.seed = rnd(); } cur.items.push(c); sel = cur.items.length - 1; }
+  else if (a === 'front') { pushHist(); cur.items.splice(sel, 1); cur.items.push(it); sel = cur.items.length - 1; }
+  else if (a === 'rm') { pushHist(); cur.items.splice(sel, 1); sel = null; }
+  changed(); });
+
+/* ---------- Ereignisse: Leinwand, Material, Notizen ---------- */
+$('#fmts').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const [w, h] = FMTS[+b.dataset.i]; resize(w, h); });
+$('#cset').addEventListener('click', () => resize($('#cw').value, $('#ch').value));
+$('#bgs').addEventListener('click', e => { const b = e.target.closest('[data-act=bg]'); if (!b) return; cur.bg = b.dataset.v; side(); changed(); });
+$('#bgs').addEventListener('input', e => { if (e.target.id !== 'bgc') return; cur.bg = e.target.value; changed(false); });
+$('#bgs').addEventListener('change', e => { if (e.target.id === 'bgc') side(); });
+$('#seed').addEventListener('click', () => { cur.seed = rnd(); changed(false); });
+$('#nm').addEventListener('input', e => { cur.name = e.target.value; saveSoon(); });
+$('#nt').addEventListener('input', e => { cur.notes = e.target.value; saveSoon(); });
+$('#th').addEventListener('input', e => { cur.thick = +e.target.value; mat(); saveSoon(); });
+$('#toGuide').addEventListener('click', () => setView('guide'));
+
+/* ---------- Ereignisse: Entwürfe ---------- */
+$('#list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const d = drafts.find(x => x.id === b.dataset.id); if (d && d !== cur) openDraft(d); });
+$('#new').addEventListener('click', () => { const d = blank(); drafts.push(d); openDraft(d); saveSoon(); toast('Neuer Entwurf angelegt'); });
+$('#dup').addEventListener('click', () => { const d = JSON.parse(JSON.stringify(cur)); d.id = uid(); d.name = (cur.name || 'Entwurf') + ' (Kopie)'; d.t = Date.now(); d.done = {}; drafts.push(d); openDraft(d); saveSoon(); toast('Entwurf dupliziert'); });
+$('#del').addEventListener('click', e => { const b = e.currentTarget; if (Date.now() - delArm > 3000) { delArm = Date.now(); b.textContent = 'Wirklich löschen?'; setTimeout(() => { b.textContent = 'Löschen'; }, 3000); return; }
+  delArm = 0; b.textContent = 'Löschen'; drafts = drafts.filter(d => d.id !== cur.id); if (!drafts.length) drafts = [blank()]; openDraft(drafts[0]); persist(); toast('Entwurf gelöscht'); });
+$('#exp').addEventListener('click', () => { const data = JSON.stringify({app:'impasto-skizzenbuch', v:1, drafts:drafts.map(d => ({...d, thumb:undefined}))}, null, 1);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = 'impasto-entwuerfe-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Datei gespeichert'); });
+$('#imp').addEventListener('click', () => $('#impf').click());
+$('#impf').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const j = JSON.parse(await f.text()), arr = Array.isArray(j) ? j : j.drafts; if (!Array.isArray(arr)) throw 0; let n = 0;
+    arr.forEach(d => { if (!d || !Array.isArray(d.items) || !(d.w > 0) || !(d.h > 0)) return; d.done = d.done || {}; const i = drafts.findIndex(x => x.id === d.id); if (i >= 0) drafts[i] = d; else drafts.push(d); d.thumb = thumb(d); n++; });
+    persist(); list(); toast(n + ' Entwürfe geladen'); } catch (_) { toast('Die Datei konnte nicht gelesen werden'); } });
+
+/* ---------- Ereignisse: Anleitung ---------- */
+$('#back').addEventListener('click', () => setView('design'));
+$('#print').addEventListener('click', () => print());
+$('#greset').addEventListener('click', () => { cur.done = {}; persist(); guide(); toast('Häkchen zurückgesetzt'); });
+$('#guide').addEventListener('change', e => { const id = e.target.dataset.step; if (!id) return; cur.done[id] = e.target.checked; if (!e.target.checked) delete cur.done[id]; persist(); progress(); });
+
+/* ---------- Tastatur ---------- */
+addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  if (e.key === 'Escape') { $('#ov').classList.remove('open'); if (sel != null) { sel = null; drawSoon(); panel(); } return; }
+  if (view !== 'design') return;
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); $('#undo').click(); return; }
+  if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); $('#redo').click(); return; }
+  if (mod) return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && sel != null) { e.preventDefault(); pushHist(); cur.items.splice(sel, 1); sel = null; changed(); return; }
+  if (sel != null && e.key.startsWith('Arrow')) { e.preventDefault(); const st = e.shiftKey ? 2 : .5, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0, it = cur.items[sel];
+    pushHist(); if (it.k === 'f') { it.x += dx; it.y += dy; } else it.pts = it.pts.map(q => [q[0]+dx, q[1]+dy]); changed(); return; }
+  if (k === 's') setTool('strich'); else if (k === 'f') setTool('figur'); else if (k === 'v') setTool('wahl');
+  else if (k === 'r') $('#t-grid').click(); else if (k === 'n') $('#t-lab').click();
+});
+
+/* ---------- Start ---------- */
+try { const t = localStorage.getItem('impasto-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+new ResizeObserver(() => fit()).observe($('#wrap'));
+load(); setTool('strich'); openDraft(cur);
+if (location.hash === '#anleitung') setView('guide');
+setTimeout(() => { drafts.forEach(d => { if (!d.thumb) d.thumb = thumb(d); }); persist(); list(); }, 60);
+}

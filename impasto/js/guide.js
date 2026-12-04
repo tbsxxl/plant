@@ -1,0 +1,176 @@
+/* Impasto-Skizzenbuch – erzeugt aus einem Entwurf eine genaue Schritt-für-Schritt-Anleitung */
+'use strict';
+
+const FIG_TIPS = {
+  maler: 'Rücken zum Betrachter. Reihenfolge: Jeans-Beine (eins gestreckt, eins angewinkelt gegen die Paste gestemmt) → weißes Shirt → Weste in Figurfarbe → gelbe Gurte als X → Helm → Farbrolle am langen Stiel. Die Rolle zeigt immer auf den Strich, den der Maler „gerade malt“.',
+  watt: 'Gelbe Regenjacke als Rechteck mit runden Ecken, Hose in Figurfarbe, nackte Unterschenkel in Hautton, kleiner grauer Eimer in der Hand, gelber Südwester.',
+  kutter: 'Erst den Rumpf als Trapez in Figurfarbe, darauf eine weiße Linie und das weiße Steuerhaus mit zwei hellblauen Fenstern. Mast und Takelage zuletzt mit dem feinsten Pinsel in Dunkelbraun.',
+  surf: 'Weißes, ovales Brett zuerst. Darauf Beine leicht gegrätscht, Shorts in Figurfarbe, Arme weit ausgebreitet für die Balance.',
+  schwimmer: 'Nur Kopf, Schultern und ein Arm im Kraulzug sind sichtbar. Badekappe in Figurfarbe, dahinter zwei, drei weiße Wellenstriche.',
+  ski: 'Skier als schräge dunkle Linie, Knie gebeugt, Oberkörper nach vorn, Jacke in Figurfarbe, roter Helm, zwei dünne Stöcke.',
+  golfer: 'Pullover in Figurfarbe, dunkle Hose, Schläger als dünne dunkle Linie nach rechts unten, winziger weißer Ball am Schlägerkopf.',
+  kicker: 'Trikot in Figurfarbe, weiße Hose, Stutzen in Trikotfarbe, ein Bein weit nach hinten zum Schuss ausgeholt, dunkle Schuhe.',
+  torwart: 'Liegt fast waagerecht in der Luft (ca. 65° gekippt). Trikot in Figurfarbe, beide Arme gestreckt, weiße Handschuhe als Punkte.',
+  ball: 'Weißer Kreis, dann mit dem feinsten Pinsel ein schwarzes Fünfeck in die Mitte und angeschnittene Fünfecke am Rand.',
+  tor: 'Pfosten und Latte in Weiß mit dem Liner, das Netz als sehr dünne, halbtransparente Linien (Farbe mit Wasser verdünnen).',
+  fan: 'Trikot in Figurfarbe, dunkle Hose, beide Arme hoch, darüber ein rot-weiß gestreifter Schal (abwechselnd kleine Rechtecke).',
+  leuchtturm: 'Vier Ringe von unten nach oben, abwechselnd Figurfarbe und Gelb, nach oben schmaler. Darauf dunkles Geländer, hellgelbe Laterne, rotes Dach, dunkle Tür.'
+};
+const FIG_PAINTS = {
+  maler: ['Hautton','Jeansblau','Weiß','Gelb','Dunkelbraun'], watt: ['Hautton','Gelb','Grau'], kutter: ['Weiß','Hellblau','Gelb','Dunkelbraun'],
+  surf: ['Hautton','Weiß','Braun'], schwimmer: ['Hautton','Weiß'], ski: ['Hautton','Dunkelgrau','Rot'], golfer: ['Hautton','Dunkelgrau','Weiß'],
+  kicker: ['Hautton','Weiß','Dunkelbraun'], torwart: ['Hautton','Dunkelgrau','Weiß'], ball: ['Weiß','Schwarz'], tor: ['Weiß'],
+  fan: ['Hautton','Dunkelgrau','Rot','Weiß'], leuchtturm: ['Gelb','Dunkelbraun','Hellgelb']
+};
+
+function bladeFor(w) {
+  if (w <= 2) return 'kleines Malmesser (Tropfenform, ca. 2 cm)';
+  if (w <= 4.5) return 'Malmesser ca. 4–5 cm';
+  if (w <= 8.5) return 'Spachtel ca. 6–8 cm';
+  return 'breiter Spachtel / Glättkelle 10–12 cm';
+}
+function brushFor(h) {
+  if (h < 3) return 'Pinsel 5/0 bis 0, Liner 10/0';
+  if (h < 6) return 'Pinsel 0 bis 2, Liner 5/0';
+  return 'Pinsel 2 bis 4, Liner 0';
+}
+function dirText(a, b) {
+  const hx = b[0]-a[0], vy = b[1]-a[1], D = Math.hypot(hx, vy) || 1;
+  const v1 = Math.abs(vy) > .3*D ? (vy > 0 ? 'oben' : 'unten') : '', h1 = Math.abs(hx) > .3*D ? (hx > 0 ? 'links' : 'rechts') : '';
+  const v2 = v1 ? (v1 === 'oben' ? 'unten' : 'oben') : '', h2 = h1 ? (h1 === 'links' ? 'rechts' : 'links') : '';
+  return `von ${[v1,h1].filter(Boolean).join(' ')} nach ${[v2,h2].filter(Boolean).join(' ')}`;
+}
+function bendText(pts) {
+  const a = pts[0], b = pts[pts.length-1], dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx,dy) || 1;
+  let m = 0; pts.forEach(p => { const dev = ((p[0]-a[0])*dy - (p[1]-a[1])*dx)/L; if (Math.abs(dev) > Math.abs(m)) m = dev; });
+  const r = Math.abs(m)/L; return r < .05 ? 'fast gerade' : r < .15 ? 'leicht gebogen' : 'deutlich gebogen';
+}
+const pt = p => `${f1(half(p[0]))} | ${f1(half(p[1]))}`;
+const minDist = (A, B) => { let m = 1e9; for (const p of A) for (const q of B) { const d = Math.hypot(p[0]-q[0], p[1]-q[1]); if (d < m) m = d; } return m; };
+const ml = v => v >= 1000 ? f1(v/1000) + ' l' : Math.round(v) + ' ml';
+
+/* Mengen – identisch mit der Material-Karte im Editor */
+function amounts(d) {
+  const th = d.thick || 3, base = d.w*d.h*th/10*1.2;
+  const strokes = d.items.filter(i => i.k === 's').map(s => ({s, L:len(s.pts), ml:len(s.pts)*s.w*.5*1.2}));
+  const sml = strokes.reduce((a, s) => a + s.ml, 0), tot = base + sml;
+  return {th, base, strokes, sml, tot, buy:Math.max(250, Math.ceil(tot/250)*250)};
+}
+
+function buildGuide(d) {
+  const A = amounts(d), lab = labels(d), figs = d.items.map((it, i) => ({it, n:lab[i]})).filter(o => o.it.k === 'f');
+  const strokes = d.items.map((it, i) => ({it, n:lab[i]})).filter(o => o.it.k === 's');
+  const baseH = Math.max(24, A.th*8), strokeH = strokes.some(s => s.it.w >= 8) ? 72 : 48;
+  const dayStrokes = 1 + Math.ceil(baseH/24), dayFigs = dayStrokes + Math.ceil(strokeH/24), dayVarnish = dayFigs + 1;
+  const bgName = colorName(d.bg);
+
+  /* Farben gruppieren */
+  const pasteByColor = {}; pasteByColor[d.bg] = (pasteByColor[d.bg] || 0) + A.base;
+  A.strokes.forEach(o => { pasteByColor[o.s.color] = (pasteByColor[o.s.color] || 0) + o.ml; });
+  const figPaints = new Set(); figs.forEach(o => { figPaints.add(colorName(o.it.color)); (FIG_PAINTS[o.it.type] || []).forEach(p => figPaints.add(p)); });
+  if (figs.length) figPaints.add('Schwarz / Dunkelbraun (Schatten)');
+  const widths = [...new Set(strokes.map(s => bladeFor(s.it.w)))].filter(w => !w.startsWith('breiter'));
+  const brushes = [...new Set(figs.map(o => brushFor(o.it.h)))];
+
+  const steps = []; const add = (sec, id, html) => sec.items.push({id, html});
+  const sec = (id, title, meta) => { const s = {id, title, meta, items:[]}; steps.push(s); return s; };
+
+  /* 1 Vorbereitung */
+  let s = sec('prep', 'Vorbereitung', 'Tag 1 · ca. 30 Min.');
+  add(s, 'prep-1', `<b>Arbeitsplatz abdecken</b> (Folie oder Zeitung), Leinwand <b>${d.w} × ${d.h} cm</b> flach auf zwei Becher oder Klötze legen, damit die Ränder frei sind.`);
+  add(s, 'prep-2', '<b>Grundieren prüfen:</b> Fertige Leinwände sind meist schon grundiert. Rohe Leinwand vorher einmal mit Gesso streichen und 2 h trocknen lassen.');
+  add(s, 'prep-3', '<b>Seitenkanten</b> mit Malerkrepp abkleben, wenn sie sauber bleiben sollen – oder später in der Grundfarbe ummalen.');
+  add(s, 'prep-4', `<b>Ausdrucken:</b> diese Anleitung mit Plan und den Figuren in Originalgröße (Knopf „Drucken / PDF“ oben, Skalierung 100 %).`);
+
+  /* 2 Grundschicht */
+  s = sec('base', 'Grundschicht', `Tag 1 · ca. 45 Min. + ${baseH} h trocknen`);
+  add(s, 'base-1', `<b>${ml(A.base)} Strukturpaste</b> in einen Becher geben und mit Acrylfarbe <b>${esc(bgName)}</b> <span class="dot" style="--c:${esc(d.bg)}"></span> einfärben: ca. <b>${ml(Math.max(10, A.base*.12))}</b> Farbe (1 Teil Farbe auf 8 Teile Paste). Gründlich rühren, bis keine Schlieren mehr da sind.`);
+  add(s, 'base-2', '<b>Farbprobe:</b> Ein Klecks auf Papier trocknen lassen – Paste wird beim Trocknen etwas dunkler. Bei Bedarf nachtönen. Etwas Rest im Glas mit Deckel aufheben (für Ausbesserungen).');
+  add(s, 'base-3', `<b>Auftragen:</b> Mit dem breiten Spachtel in senkrechten Bahnen von oben nach unten, jede Bahn ca. 3–6 cm breit. Ziel-Dicke <b>${A.th} mm</b>. Die Bahnen dürfen sich leicht überlappen – die kleinen Grate dazwischen sind gewollt und geben später das Licht-Relief.`);
+  add(s, 'base-4', '<b>Nicht glattstreichen!</b> Jede Bahn nur einmal ziehen. Kanten der Leinwand mit dem Spachtel umfahren.');
+  add(s, 'base-5', `<b>Trocknen lassen: mindestens ${baseH} h</b> liegend, staubfrei, nicht in der Sonne oder auf der Heizung (sonst Risse). Test: Fingernagel an einer dicken Stelle – keine Delle mehr.`);
+
+  /* 3 Anzeichnen */
+  s = sec('mark', 'Plan übertragen', `Tag ${dayStrokes} · ca. 20 Min.`);
+  add(s, 'mark-1', '<b>Hilfsraster:</b> Mit Lineal und weichem Bleistift oder Pastellkreide alle 10 cm ganz leichte Punkte an den Rändern setzen (wie im Plan). Koordinaten in dieser Anleitung: <b>x | y</b> = cm von <b>links</b> | cm von <b>oben</b>.');
+  strokes.forEach(o => { const p = o.it.pts; add(s, 'mark-' + o.n, `<span class="tag s">${o.n}</span> Start <b>${pt(p[0])}</b> · Mitte <b>${pt(p[Math.floor(p.length/2)])}</b> · Ende <b>${pt(p[p.length-1])}</b> – drei Punkte setzen und dünn verbinden.`); });
+  figs.forEach(o => add(s, 'mark-' + o.n, `<span class="tag f">${o.n}</span> Fußpunkt <b>${pt([o.it.x, o.it.y])}</b> markieren (kleines Kreuz).`));
+  if (!strokes.length && !figs.length) add(s, 'mark-0', 'Noch keine Striche oder Figuren im Entwurf – zuerst im Editor etwas anlegen.');
+
+  /* 4 Striche */
+  if (strokes.length) {
+    s = sec('strokes', 'Spachtelstriche', `Tag ${dayStrokes} · ca. ${10 + strokes.length*10} Min. + ${strokeH} h trocknen`);
+    add(s, 'st-0', '<b>Technik für jeden Strich:</b> Paste großzügig auf die <i>Unterseite</i> der Klinge laden (mehr als man denkt). Am Startpunkt mit Druck aufsetzen, in <b>einem Zug</b> ohne Absetzen ziehen, am Ende die Klinge langsam anheben – so entsteht die dicke „Lippe“ am Strichende. Nicht nachbessern.');
+    add(s, 'st-00', '<b>Erst üben:</b> zwei, drei Probestriche auf Pappe in gleicher Breite und Länge.');
+    strokes.forEach((o, j) => { const st = o.it, p = st.pts, L = len(p), am = A.strokes[j].ml;
+      const prev = strokes.slice(0, j).filter(q => minDist(q.it.pts, p) < (q.it.w + st.w)/2);
+      const wait = prev.filter(q => q.it.color !== st.color).map(q => q.n);
+      add(s, 'st-' + o.n, `<span class="tag s">${o.n}</span> <b>${esc(colorName(st.color))}</b> <span class="dot" style="--c:${esc(st.color)}"></span> · <b>${f1(st.w)} cm</b> breit · <b>${f1(L)} cm</b> lang · ${bendText(p)}, ${dirText(p[0], p[p.length-1])}.
+        <br>Werkzeug: ${bladeFor(st.w)}${st.w > 12 ? ' – breiter als die Klinge: in zwei Bahnen direkt nebeneinander ziehen' : ''}. Paste: ca. <b>${ml(Math.max(15, am))}</b>${st.color !== d.bg ? `, eingefärbt mit ca. ${ml(Math.max(3, am*.12))} Farbe` : ''}.
+        ${wait.length ? `<br><span class="warn">Berührt ${wait.join(', ')} in anderer Farbe: ${wait.join(', ')} vorher 2–4 h anziehen lassen, sonst verschmieren die Farben.</span>` : prev.length ? `<br>Berührt ${prev.map(q => q.n).join(', ')} in gleicher Farbe – darf nass in nass gezogen werden.` : ''}`); });
+    add(s, 'st-dry', `<b>Trocknen lassen: mindestens ${strokeH} h.</b> Dicke Lippen bleiben innen länger weich – vor dem Bemalen vorsichtig mit dem Fingernagel testen.`);
+  }
+
+  /* 5 Figuren */
+  if (figs.length) {
+    s = sec('figs', 'Figuren malen', `Tag ${dayFigs} · ca. ${15 + figs.length*15} Min.`);
+    add(s, 'fg-0', '<b>Licht kommt von links oben.</b> Jede Figur bekommt deshalb rechts unten einen kleinen, dunklen Schatten (Farbe der Grundschicht + etwas Schwarz, leicht verdünnt) und links oben eine helle Kante.');
+    add(s, 'fg-00', '<b>Reihenfolge je Figur:</b> 1. Silhouette in der Hauptfarbe · 2. Haut, Hose, Schuhe · 3. Details (Helm, Gurte, Werkzeug) · 4. Schatten · 5. Lichtpunkte in Weiß. Farbe immer gut deckend, aber nicht pastos. Hand auf einer Brücke (Lineal über zwei Bücher) abstützen.');
+    figs.forEach(o => { const f = o.it, nm = (TYPES.find(t => t[0] === f.type) || [0, f.type])[1];
+      add(s, 'fg-' + o.n, `<span class="tag f">${o.n}</span> <b>${esc(nm)}</b>, <b>${f1(f.h)} cm</b> hoch, Farbe <b>${esc(colorName(f.color))}</b> <span class="dot" style="--c:${esc(f.color)}"></span>, Fuß bei <b>${pt([f.x, f.y])}</b>${f.flip ? ', <b>gespiegelt</b> (schaut nach links)' : ''}.
+        <br>${FIG_TIPS[f.type] || ''}<br>Pinsel: ${brushFor(f.h)}. Kopf ≈ ${f1(Math.max(.2, f.h/7))} cm.
+        ${f.rope ? `<br><b>Seil:</b> senkrecht vom Kopf bis zur Oberkante bei x = ${f1(half(f.x))} cm – Leinenfaden mit Acrylbinder einkleben oder mit dem Liner in Beige malen.` : ''}`); });
+  }
+
+  /* 6 Abschluss */
+  s = sec('finish', 'Abschluss', `Tag ${dayVarnish} · ca. 20 Min.`);
+  add(s, 'fin-1', '<b>Kontrolle:</b> Bild aufstellen, 3 m Abstand – stimmen Figurgrößen und Kontraste? Kleine Ausbesserungen mit der aufgehobenen Restpaste.');
+  add(s, 'fin-2', '<b>Firnis:</b> frühestens 24 h nach der letzten Farbe. Seidenmatter Acrylfirnis mit weichem Pinsel dünn auftragen, auch in die Rillen. Schützt vor Staub und Vergilben.');
+  add(s, 'fin-3', '<b>Signieren</b> (unten rechts, klein), Seitenkanten ggf. in Grundfarbe streichen, Aufhänger anbringen.');
+  add(s, 'fin-4', '<b>Foto:</b> bei Streiflicht von links schräg fotografieren – so sieht man das Relief am besten.');
+
+  /* Material */
+  const matRows = [
+    [`Leinwand auf Keilrahmen`, `${d.w} × ${d.h} cm, am besten 2–4 cm tiefer Rahmen`],
+    [`Strukturpaste / Modellierpaste`, `ca. ${ml(A.tot)} gebraucht → <b>${ml(A.buy)} kaufen</b> (≈ ${f1(A.tot/1000*1.6)} kg)`],
+    ...Object.entries(pasteByColor).map(([c, v]) => [`Acrylfarbe ${esc(colorName(c))} <span class="dot" style="--c:${esc(c)}"></span>`, `zum Einfärben von ${ml(v)} Paste: ca. ${ml(Math.max(5, v*.12))}`]),
+    ...(figs.length ? [[`Acrylfarben für Figuren`, [...figPaints].map(esc).join(', ') + ' – kleine Tuben reichen']] : []),
+    [`Spachtel / Malmesser`, ['breiter Spachtel 10–12 cm (Grundschicht)', ...widths].filter((v, i, a) => a.indexOf(v) === i).join(' · ')],
+    ...(figs.length ? [[`Pinsel`, brushes.join(' · ')]] : []),
+    [`Kleinkram`, 'Becher + Rührstäbchen, Malerkrepp, weicher Bleistift oder Pastellkreide, Lineal/Maßband, Küchenpapier, Wasserglas, Folie'],
+    [`Firnis`, 'Acrylfirnis seidenmatt + weicher, breiter Pinsel']
+  ];
+
+  return {A, steps, matRows, figs, strokes, days:{dayStrokes, dayFigs, dayVarnish}, baseH, strokeH};
+}
+
+function guideHTML(d, done) {
+  const G = buildGuide(d); let total = 0, ok = 0;
+  G.steps.forEach(s => s.items.forEach(i => { total++; if (done[i.id]) ok++; }));
+  const pct = total ? Math.round(ok/total*100) : 0;
+  return `
+  <header class="g-head">
+    <div><p class="eyebrow">Anleitung</p><h2>${esc(d.name || 'Ohne Namen')}</h2>
+      <p class="g-sub">${d.w} × ${d.h} cm · ${G.strokes.length} Spachtelstrich${G.strokes.length === 1 ? '' : 'e'} · ${G.figs.length} Figur${G.figs.length === 1 ? '' : 'en'} · fertig nach ca. ${G.days.dayVarnish} Tagen</p>
+      ${d.notes ? `<p class="g-notes">${esc(d.notes)}</p>` : ''}</div>
+    <div class="g-prog no-print" aria-label="Fortschritt"><div class="g-bar"><i style="width:${pct}%"></i></div><span id="gpct">${ok} von ${total} Schritten erledigt</span></div>
+  </header>
+  <section class="g-grid">
+    <figure class="g-plan"><canvas id="gplan" aria-label="Plan mit Raster und Nummern"></canvas><figcaption>Plan mit 10-cm-Raster. <b class="tag s">S</b> = Spachtelstrich (Pfeil = Zugrichtung), <b class="tag f">F</b> = Figur (Punkt = Fuß).</figcaption></figure>
+    <div class="g-side">
+      <div class="g-card"><h3>Zeitplan</h3><ol class="g-time">
+        <li><b>Tag 1</b> Vorbereitung + Grundschicht</li>
+        ${G.strokes.length ? `<li><b>Tag ${G.days.dayStrokes}</b> Plan übertragen + Spachtelstriche</li>` : ''}
+        ${G.figs.length ? `<li><b>Tag ${G.days.dayFigs}</b> Figuren malen</li>` : ''}
+        <li><b>Tag ${G.days.dayVarnish}</b> Firnis + Signatur</li></ol></div>
+      <div class="g-card"><h3>Einkaufsliste</h3><table class="g-mat">${G.matRows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
+    </div>
+  </section>
+  ${G.steps.map((s, si) => `<section class="g-step"><h3><span class="g-num">${si + 1}</span>${s.title}<small>${s.meta}</small></h3>
+    <ul>${s.items.map(i => `<li><label><input type="checkbox" data-step="${i.id}" ${done[i.id] ? 'checked' : ''}><span>${i.html}</span></label></li>`).join('')}</ul></section>`).join('')}
+  ${G.figs.length ? `<section class="g-step g-life"><h3><span class="g-num">✂</span>Figuren in Originalgröße<small>zum Abpausen</small></h3>
+    <p class="g-small">Beim Drucken <b>Skalierung 100 % / „Tatsächliche Größe“</b> wählen. Prüfe mit dem Lineal: der Balken unten muss genau 5 cm lang sein. Rückseite mit Bleistift schraffieren, auflegen, Umriss nachfahren – fertig ist die Pause.</p>
+    <div class="g-ruler"><i></i><span>5 cm</span></div>
+    <div class="g-figs">${G.figs.map((o, i) => `<figure><canvas data-life="${i}"></canvas><figcaption><b>${o.n}</b> ${f1(o.it.h)} cm</figcaption></figure>`).join('')}</div></section>` : ''}
+  <p class="g-small">Alle Mengen sind grobe Schätzungen mit 20 % Reserve: Fläche × Schichtdicke für die Grundschicht, Länge × Breite × ca. 5 mm Höhe für die Striche. Trockenzeiten hängen stark von Raumtemperatur und Luftfeuchte ab.</p>`;
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Impasto-Skizzenbuch</title>
+<meta name="description" content="Spachtelbilder planen: Strukturpaste-Striche mit echtem Relief, Miniaturfiguren, Materialrechner und eine genaue Schritt-für-Schritt-Anleitung.">
+<meta name="theme-color" content="#ff4d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff4d12'/%3E%3Cpath d='M14 46 C24 30 38 26 50 16' stroke='%23f7f4ee' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><span>Impasto<b>-Skizzenbuch</b></span></div>
+  <nav class="tabs" role="tablist" aria-label="Ansicht">
+    <button role="tab" id="tab-design" data-view="design" aria-selected="true">Entwerfen</button>
+    <button role="tab" id="tab-guide" data-view="guide" aria-selected="false">Anleitung</button>
+  </nav>
+  <div class="bar-actions">
+    <button class="icon" id="theme" title="Hell / Dunkel" aria-label="Hell oder dunkel umschalten"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+  </div>
+</header>
+
+<!-- ================= ENTWERFEN ================= -->
+<div id="view-design" class="view">
+  <section class="intro">
+    <h1>Plane dein Spachtelbild</h1>
+    <p>Zieh Spachtelstriche, setze Miniaturfiguren und lass dir Material und eine genaue Mal-Anleitung ausrechnen – alles in Zentimetern, passend zu deiner echten Leinwand.</p>
+    <ol class="how">
+      <li><b>1</b> Format &amp; Grundfarbe wählen</li>
+      <li><b>2</b> Striche ziehen, Figuren setzen</li>
+      <li><b>3</b> „Anleitung“ öffnen und loslegen</li>
+    </ol>
+  </section>
+
+  <main class="studio">
+    <section class="stage">
+      <div class="tools" role="toolbar" aria-label="Werkzeuge">
+        <div class="seg">
+          <button class="tb" data-tool="strich" aria-pressed="true" title="Strich (S)"><svg viewBox="0 0 24 24"><path d="M4 18c5-1 8-6 16-12"/></svg>Strich</button>
+          <button class="tb" data-tool="figur" aria-pressed="false" title="Figur (F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7m0 0-3 6m3-6 3 6M8 11h8"/></svg>Figur</button>
+          <button class="tb" data-tool="wahl" aria-pressed="false" title="Auswählen (V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></svg>Auswählen</button>
+        </div>
+        <div class="seg">
+          <button class="tb sq" id="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+          <button class="tb sq" id="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h3"/></svg></button>
+        </div>
+        <div class="seg">
+          <button class="tb" id="t-grid" aria-pressed="false" title="10-cm-Raster (R)"><svg viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Raster</button>
+          <button class="tb" id="t-lab" aria-pressed="false" title="Nummern wie in der Anleitung (N)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 9h2v7"/></svg>Nummern</button>
+        </div>
+        <button class="tb push" id="show" title="Als Bild ansehen und speichern"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>Bild</button>
+      </div>
+      <div class="wrap" id="wrap"><canvas id="cv" aria-label="Leinwand-Entwurf"></canvas></div>
+      <p class="hint" id="hint"></p>
+    </section>
+
+    <section class="side">
+      <div class="card ctx" id="ctx"></div>
+
+      <details class="card" open>
+        <summary><h2>Leinwand</h2></summary>
+        <div class="lab">Format <span>Breite × Höhe in cm</span></div>
+        <div class="row" id="fmts"></div>
+        <div class="row custom">
+          <input type="number" id="cw" min="10" max="200" step="1" aria-label="Breite in cm"><span>×</span>
+          <input type="number" id="ch" min="10" max="200" step="1" aria-label="Höhe in cm"><button class="act" id="cset">Eigenes Format</button>
+        </div>
+        <div class="lab">Grundfarbe</div>
+        <div class="row" id="bgs"></div>
+        <div class="row"><button class="act" id="seed">Struktur neu mischen</button></div>
+      </details>
+
+      <details class="card" open>
+        <summary><h2>Material</h2></summary>
+        <div class="lab">Dicke der Grundschicht <span id="thv"></span></div>
+        <input type="range" id="th" min="2" max="8" step="1">
+        <div class="mat" id="mat"></div>
+        <button class="act primary wide" id="toGuide">Schritt-für-Schritt-Anleitung öffnen →</button>
+      </details>
+
+      <details class="card">
+        <summary><h2>Überlegungen</h2></summary>
+        <div class="lab">Name des Entwurfs</div>
+        <input type="text" id="nm" maxlength="60">
+        <div class="lab">Notizen</div>
+        <textarea id="nt" placeholder="Idee, Farben, Bedeutung, was noch fehlt …"></textarea>
+      </details>
+    </section>
+  </main>
+
+  <section class="band drafts">
+    <div class="dh">
+      <h2>Meine Entwürfe</h2>
+      <button class="act primary" id="new">+ Neuer Entwurf</button>
+      <button class="act" id="dup">Duplizieren</button>
+      <button class="act warn" id="del">Löschen</button>
+      <span class="sep"></span>
+      <button class="act" id="exp" title="Alle Entwürfe als Datei sichern">Sichern</button>
+      <button class="act" id="imp" title="Gesicherte Entwürfe laden">Laden</button>
+      <input type="file" id="impf" accept="application/json,.json" hidden>
+    </div>
+    <div class="list" id="list"></div>
+    <p class="note">Entwürfe werden automatisch in diesem Browser gespeichert. Mit „Sichern“ bekommst du eine Datei, die du auf einem anderen Gerät wieder „Laden“ kannst.</p>
+  </section>
+</div>
+
+<!-- ================= ANLEITUNG ================= -->
+<div id="view-guide" class="view" hidden>
+  <div class="g-tools no-print">
+    <button class="act" id="back">← Zurück zum Entwurf</button>
+    <span class="sep"></span>
+    <button class="act" id="greset">Häkchen zurücksetzen</button>
+    <button class="act primary" id="print">Drucken / PDF</button>
+  </div>
+  <article class="guide" id="guide"></article>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Entwurf als Bild">
+  <figure><img id="ovimg" alt="Entwurf als Bild"><figcaption>Am Handy: lange auf das Bild drücken, um es zu sichern oder zu teilen.</figcaption>
+    <div class="row center"><a class="act primary" id="ovdl" download="impasto-entwurf.jpg">Herunterladen</a><button class="act" id="ovx">Schließen</button></div></figure>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

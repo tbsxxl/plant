@@ -1,0 +1,165 @@
+/* Impasto-Skizzenbuch – Render-Engine: Höhenkarte mit Licht, Figuren, Beschriftung */
+'use strict';
+
+/* ---------- Farbrelief: Höhenkarte + Licht ---------- */
+function paint(d, M, excl) {
+  const k = M / d.w, W = Math.max(2, Math.round(M)), H = Math.max(2, Math.round(d.h * k)), N = W * H;
+  const h = new Float32Array(N), R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
+  const r = rng(d.seed), bands = []; let x0 = -2;
+  while (x0 < d.w + 3) { const bw = 2.6 + r()*3.6; bands.push({x0, x1:x0+bw, col:mix(d.bg,(r()-.5)*.1), fr:[.35+r()*.5,1.1+r()*1.2,2.6+r()*1.6], am:[.05+r()*.05,.02+r()*.02,.008+r()*.008], ph:[r()*6,r()*6,r()*6,r()*6], dome:.12+r()*.22}); x0 += bw; }
+  const w1 = r()*6, w2 = r()*6;
+  for (let y = 0; y < H; y++) { const yc = y/k, off = Math.sin(yc*.21+w1)*.35 + Math.sin(yc*.07+w2)*.6; let bi = 0;
+    for (let x = 0; x < W; x++) { const xc = x/k + off; while (bi < bands.length-1 && xc > bands[bi].x1) bi++; const b = bands[bi], lx = xc - b.x0, u = lx/(b.x1-b.x0);
+      let hc = .3 + b.dome*Math.sin(Math.PI*Math.min(1,Math.max(0,u))) + .09*gs((1-u)/.1);
+      hc += b.am[0]*Math.sin(lx*b.fr[0]*6.283+b.ph[0]+yc*.05) + b.am[1]*Math.sin(lx*b.fr[1]*6.283+b.ph[1]) + b.am[2]*Math.sin(lx*b.fr[2]*6.283+b.ph[2]+Math.sin(yc*.8)*.5) + .03*Math.sin(yc*1.7+b.ph[3]);
+      const i = y*W + x, v = 1 + (u-.5)*.03; h[i] = hc*k; R[i] = b.col[0]*v; G[i] = b.col[1]*v; B[i] = b.col[2]*v; } }
+  d.items.forEach((st, si) => { if (st.k !== 's' || si === excl || st.pts.length < 2) return;
+    const P = st.pts.map(p => [p[0]*k, p[1]*k]), hw = st.w*k/2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
+    const L = cum[cum.length-1] || 1; let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; P.forEach(p => { bx0 = Math.min(bx0,p[0]); by0 = Math.min(by0,p[1]); bx1 = Math.max(bx1,p[0]); by1 = Math.max(by1,p[1]); });
+    bx0 = Math.max(0, Math.floor(bx0-hw-2)); by0 = Math.max(0, Math.floor(by0-hw-2)); bx1 = Math.min(W-1, Math.ceil(bx1+hw+2)); by1 = Math.min(H-1, Math.ceil(by1+hw+2)); if (bx1 < bx0 || by1 < by0) return;
+    const bw = bx1-bx0+1, bh = by1-by0+1, dist = new Float32Array(bw*bh).fill(1e9), sA = new Float32Array(bw*bh), uS = new Int8Array(bw*bh);
+    for (let j = 0; j < P.length-1; j++) { const a = P[j], b = P[j+1], dx = b[0]-a[0], dy = b[1]-a[1], l2 = dx*dx + dy*dy || 1e-6, sl = Math.sqrt(l2);
+      const sx0 = Math.max(bx0, Math.floor(Math.min(a[0],b[0])-hw-2)), sx1 = Math.min(bx1, Math.ceil(Math.max(a[0],b[0])+hw+2)), sy0 = Math.max(by0, Math.floor(Math.min(a[1],b[1])-hw-2)), sy1 = Math.min(by1, Math.ceil(Math.max(a[1],b[1])+hw+2));
+      for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { let t = ((x-a[0])*dx + (y-a[1])*dy)/l2; t = t < 0 ? 0 : t > 1 ? 1 : t; const dd = Math.hypot(x-a[0]-t*dx, y-a[1]-t*dy), q = (y-by0)*bw + x-bx0;
+        if (dd < dist[q]) { dist[q] = dd; sA[q] = cum[j] + t*sl; uS[q] = (dx*(y-a[1]) - dy*(x-a[0])) >= 0 ? 1 : -1; } } }
+    const rr = rng(st.seed || 7), p1 = rr()*6, p2 = rr()*6, p3 = rr()*6, T = .42*k*Math.sqrt(st.w/4), c = rgb(st.color);
+    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const q = (y-by0)*bw + x-bx0, dd = dist[q]; if (dd > hw+1) continue;
+      const a = Math.min(1, Math.max(0, hw-dd+.5)), u = uS[q]*Math.min(1, dd/hw), s = sA[q], sn = s/L;
+      const core = Math.pow(Math.max(0, 1-u*u), .3), ridge = .35*gs((Math.abs(u)-.86)/.07), along = .55 + .45*Math.min(1, sn*4), lip = .7*gs((L-s)/(hw*.9));
+      const stri = .05*Math.sin(u*9+p1) + .022*Math.sin(u*19+p2) + .03*Math.sin(s/k*.7+p3), sh = T*(along*(core+ridge) + lip*core + stri);
+      const i = y*W + x, v = .975 + .025*Math.sin(u*9+p2); h[i] = h[i]*(1-.9*a) + (.3*k+sh)*a; R[i] += (c[0]*v-R[i])*a; G[i] += (c[1]*v-G[i])*a; B[i] += (c[2]*v-B[i])*a; } });
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), img = x.createImageData(W, H), o = img.data;
+  const Lx = -.5, Ly = -.62, Lz = .6, ll = Math.hypot(Lx,Ly,Lz), lx = Lx/ll, ly = Ly/ll, lz = Lz/ll, hx = lx, hy = ly, hz = lz+1, hl = Math.hypot(hx,hy,hz), ax = .63, ay = .78, ref = k*.22;
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const i = y*W + xx, xl = xx > 0 ? i-1 : i, xr = xx < W-1 ? i+1 : i, yu = y > 0 ? i-W : i, yd = y < H-1 ? i+W : i;
+    const dx = (h[xr]-h[xl])*.35, dy = (h[yd]-h[yu])*.35, nl = Math.hypot(dx,dy,1), nx = -dx/nl, ny = -dy/nl, nz = 1/nl;
+    const diff = Math.max(0, nx*lx + ny*ly + nz*lz), sp = Math.pow(Math.max(0, (nx*hx + ny*hy + nz*hz)/hl), 48)*.42;
+    let occ = 0; for (let s = 2; s <= 14; s += 3) { const xs = xx - Math.round(s*ax), ys = y - Math.round(s*ay); if (xs < 0 || ys < 0) break; const dh = h[ys*W+xs] - h[i] - s*.55; if (dh > occ) occ = dh; }
+    const lit = (.5 + .6*diff)*(1 - Math.min(.3, occ/ref*.3)), j = i*4;
+    o[j] = R[i]*lit + sp*255; o[j+1] = G[i]*lit + sp*255; o[j+2] = B[i]*lit + sp*255; o[j+3] = 255; }
+  x.putImageData(img, 0, 0); return cv;
+}
+let pc = {key:'', c:null};
+function paintFor(d, W, excl, cache, cap) {
+  const M = Math.min(W, cap || 1000); if (!cache) return paint(d, M, excl);
+  const key = JSON.stringify([d.bg, d.seed, d.w, d.h, Math.round(M), excl, d.items.filter(i => i.k === 's')]);
+  if (pc.key !== key) pc = {key, c:paint(d, M, excl)}; return pc.c;
+}
+
+/* ---------- Figuren (Koordinaten: Fuß bei 0/0, 100 Einheiten = Figurhöhe) ---------- */
+function paintFig(x, type, c) {
+  const skin = '#e9b48f', dark = '#2a2420', helm = '#f6c21c', white = '#f4f1ea', pants = '#33343d';
+  const lin = (a,b,cc,d2,col) => { const g = x.createLinearGradient(a,b,cc,d2); g.addColorStop(0,shade(col,.3)); g.addColorStop(.45,col); g.addColorStop(1,shade(col,-.35)); return g; };
+  const path = (pts,ox,oy) => { x.beginPath(); pts.forEach((p,i) => i ? x.lineTo(p[0]+ox,p[1]+oy) : x.moveTo(p[0]+ox,p[1]+oy)); };
+  const L = (w,col,pts) => { x.lineCap = 'round'; x.lineJoin = 'round'; path(pts,0,0); x.lineWidth = w; x.strokeStyle = col; x.stroke();
+    path(pts,w*.2,w*.18); x.lineWidth = w*.45; x.strokeStyle = 'rgba(0,0,0,.24)'; x.stroke(); path(pts,-w*.17,-w*.2); x.lineWidth = w*.26; x.strokeStyle = 'rgba(255,255,255,.34)'; x.stroke(); };
+  const R = (a,b,w,h,col,rad=3) => { x.fillStyle = lin(a,b,a+w,b+h,col); x.beginPath(); x.roundRect ? x.roundRect(a,b,w,h,rad) : x.rect(a,b,w,h); x.fill(); };
+  const G = (col,pts) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); x.fillStyle = lin(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),col); path(pts,0,0); x.closePath(); x.fill(); };
+  const C = (cx,cy,r,col) => { const g = x.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r*1.05); g.addColorStop(0,shade(col,.35)); g.addColorStop(.55,col); g.addColorStop(1,shade(col,-.3)); x.fillStyle = g; x.beginPath(); x.arc(cx,cy,r,0,7); x.fill(); };
+  const head = (hx,hy,hat) => { C(hx,hy,8,skin); if (hat) { x.fillStyle = lin(hx-9,hy-10,hx+9,hy,hat); x.beginPath(); x.arc(hx,hy-1.5,9.2,Math.PI,0); x.fill(); R(hx-12,hy-3,24,3.6,hat,1.5); } };
+  if (type === 'maler') { const jeans = '#3561b0', strap = '#f2b31c', belt = '#5b3a22', vest = c, line = (w,col,pts) => { x.lineWidth = w; x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; path(pts,0,0); x.stroke(); };
+    L(11,jeans,[[-5,-47],[-8,-26],[-7,-8]]); line(1.2,shade(jeans,-.35),[[-9,-40],[-7,-30]]); line(1.2,shade(jeans,-.35),[[-6,-22],[-9,-14]]);
+    G(dark,[[-14,-9],[-1,-9],[0,-3],[-15,-2]]); line(1.6,white,[[-15,-2.5],[0,-3]]);
+    L(11,jeans,[[5,-47],[16,-32],[27,-23]]); line(1.2,shade(jeans,-.35),[[9,-40],[15,-34]]); line(1.2,shade(jeans,-.35),[[18,-30],[24,-25]]);
+    G(dark,[[24,-29],[38,-24],[37,-18],[23,-20]]); line(1.6,white,[[23,-19.5],[37,-18.5]]); line(.8,white,[[29,-26],[33,-24]]);
+    line(1.2,dark,[[-19,-49],[-14,-55],[-8,-49]]); G('#f2b31c',[[-22,-46],[-5,-46],[-7,-26],[-20,-26]]); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(-18,-44,2,15); R(-23,-48,19,3,'#f6c64a',1);
+    R(-15,-54,31,6,belt,2); G(shade(belt,-.1),[[-13,-49],[-3,-49],[-4,-38],[-12,-40]]); G(shade(belt,-.15),[[3,-49],[13,-49],[12,-40],[4,-39]]);
+    L(9,white,[[-12,-76],[-20,-66]]); L(6.5,skin,[[-20,-66],[-14,-56]]);
+    L(9,white,[[12,-76],[22,-71]]); L(6.5,skin,[[22,-71],[34,-64]]); C(35,-64,3.2,skin);
+    line(2.2,'#c9ccd1',[[35,-64],[66,-70]]); line(.8,'rgba(255,255,255,.7)',[[38,-65],[64,-70.5]]); line(2,'#3aa6a0',[[66,-70],[70,-80],[67,-82]]);
+    x.save(); x.translate(66,-89); x.rotate(.12); R(-4.5,-11,9,22,white,4); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(1.5,-10,2.5,20); x.restore();
+    G(white,[[-15,-82],[15,-82],[13,-60],[-13,-60]]); G(vest,[[-12,-81],[12,-81],[14,-54],[-14,-54]]);
+    line(1,shade(vest,-.4),[[0,-80],[0,-56]]); line(1,shade(vest,-.3),[[-8,-70],[-10,-58]]);
+    line(4,strap,[[-11,-80],[12,-55]]); line(4,strap,[[11,-80],[-12,-55]]); line(1,shade(strap,-.35),[[-10,-78],[12,-53]]);
+    R(-3,-71,6,5,'#9aa0a6',1); line(1.6,'#d9d9d9',[[0,-71],[0,-92]]);
+    x.fillStyle = 'rgba(255,255,255,.85)'; [[-6,-64],[7,-74],[4,-58]].forEach(p => { x.beginPath(); x.arc(p[0],p[1],1,0,7); x.fill(); });
+    L(6,skin,[[0,-82],[0,-86]]); C(0,-91,7.6,skin); x.fillStyle = lin(-10,-104,10,-90,helm); x.beginPath(); x.arc(0,-93,10,Math.PI,0); x.fill();
+    R(-12,-94,24,3.6,helm,1.5); line(1.2,shade(helm,-.3),[[0,-103],[0,-94]]);
+    x.lineWidth = 1.6; x.strokeStyle = '#cfcfcf'; x.beginPath(); x.ellipse(0,-106,2.6,3.6,0,0,7); x.stroke(); }
+  else if (type === 'ski') { L(4,dark,[[-46,-1],[46,-13]]); L(9,pants,[[-4,-40],[8,-25],[-4,-9]]); L(9,pants,[[5,-40],[17,-27],[8,-11]]);
+    L(18,c,[[1,-42],[11,-64]]); x.lineWidth = 2; x.strokeStyle = dark; path([[-2,-56],[-30,-5]],0,0); x.stroke(); L(6,c,[[8,-60],[-2,-52]]); L(6,c,[[12,-60],[26,-48]]); path([[26,-48],[2,-6]],0,0); x.lineWidth = 2; x.stroke(); head(15,-76,'#d6332a'); }
+  else if (type === 'surf') { x.fillStyle = lin(-47,-10,47,2,white); x.beginPath(); x.ellipse(0,-4,47,6,0,0,7); x.fill(); L(8,skin,[[-13,-7],[-6,-32]]); L(8,skin,[[13,-7],[6,-32]]);
+    R(-11,-44,22,14,c,4); L(15,skin,[[0,-43],[2,-64]]); L(6,skin,[[-4,-60],[-30,-52]]); L(6,skin,[[6,-60],[31,-67]]); head(3,-76,'#4a3324'); }
+  else if (type === 'schwimmer') { x.lineCap = 'round'; path([[-34,-4],[-14,-7],[6,-4],[30,-7]],0,0); x.lineWidth = 2.5; x.strokeStyle = 'rgba(255,255,255,.75)'; x.stroke();
+    L(14,skin,[[-28,-14],[20,-14]]); L(7,skin,[[-28,-14],[-48,-9]]); L(7,skin,[[-28,-14],[-46,-20]]); L(6,skin,[[10,-15],[24,-36],[42,-24]]); C(28,-14,8,skin); x.fillStyle = lin(20,-24,38,-12,c); x.beginPath(); x.arc(29,-15,8.6,Math.PI*1.05,Math.PI*2.1); x.fill(); }
+  else if (type === 'watt') { L(8,c,[[-3,-40],[-10,-15]]); L(8,c,[[3,-40],[11,-15]]); L(6,skin,[[-10,-15],[-13,-3]]); L(6,skin,[[11,-15],[15,-3]]);
+    R(-12,-75,24,38,helm,6); L(6,helm,[[9,-70],[17,-48]]); L(6,helm,[[-9,-70],[-15,-50]]); G('#9aa0a6',[[12,-46],[24,-46],[22,-34],[14,-34]]); head(0,-85,helm); }
+  else if (type === 'kutter') { x.lineWidth = 2.5; x.strokeStyle = dark; path([[-20,-20],[-20,-98]],0,0); x.stroke(); x.lineWidth = 1.2; path([[-20,-96],[44,-24]],0,0); x.stroke(); path([[-20,-82],[-46,-22]],0,0); x.stroke();
+    G(c,[[-48,-20],[48,-24],[38,0],[-40,0]]); R(-44,-14,82,3,white,1); R(-4,-44,22,22,white,2); R(0,-40,6,6,'#6fc3ef',1); R(9,-40,6,6,'#6fc3ef',1); G('#f6c21c',[[-20,-98],[-6,-94],[-20,-90]]); }
+  else if (type === 'kicker') { L(8,skin,[[-3,-44],[-6,-24]]); L(8,c,[[-6,-24],[-6,-7]]); G(dark,[[-12,-7],[1,-7],[2,-2],[-13,-1]]);
+    L(8,skin,[[4,-44],[17,-32]]); L(8,c,[[17,-32],[29,-24]]); G(dark,[[27,-29],[38,-24],[37,-19],[26,-21]]); R(-10,-55,21,13,white,3);
+    G(c,[[-11,-80],[11,-80],[10,-52],[-10,-52]]); x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(-11,-80,22,2);
+    L(6,c,[[-10,-76],[-21,-66]]); L(5,skin,[[-21,-66],[-28,-56]]); L(6,c,[[10,-76],[20,-82]]); L(5,skin,[[20,-82],[29,-86]]);
+    L(5,skin,[[0,-80],[0,-84]]); C(1,-89,7.5,skin); x.fillStyle = lin(-8,-98,9,-89,'#3a2618'); x.beginPath(); x.arc(1,-90,8,Math.PI*1.05,Math.PI*1.95); x.fill(); }
+  else if (type === 'torwart') { x.save(); x.translate(-45,-14); x.rotate(1.15);
+    L(8,pants,[[-4,-40],[-6,-6]]); L(8,pants,[[4,-40],[7,-6]]); G(dark,[[-11,-6],[0,-6],[0,0],[-12,0]]); G(dark,[[2,-6],[13,-6],[13,0],[1,0]]);
+    R(-10,-50,20,12,pants,3); G(c,[[-11,-78],[11,-78],[10,-48],[-10,-48]]); L(6,c,[[-9,-75],[-15,-96]]); L(6,c,[[9,-75],[15,-96]]); C(-16,-100,5.5,white); C(16,-100,5.5,white);
+    C(0,-86,7.5,skin); x.fillStyle = lin(-8,-95,8,-86,'#3a2618'); x.beginPath(); x.arc(0,-87,8,Math.PI,0); x.fill(); x.restore(); }
+  else if (type === 'ball') { C(0,-50,50,white); x.save(); x.beginPath(); x.arc(0,-50,50,0,7); x.clip(); x.fillStyle = dark;
+    const pg = (cx,cy,r,rot) => { x.beginPath(); for (let i = 0; i < 5; i++) { const a = rot + i*1.2566; x.lineTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r); } x.closePath(); x.fill(); };
+    pg(0,-50,14,-1.57); pg(-38,-64,12,0); pg(36,-66,12,.5); pg(-24,-14,12,.9); pg(26,-12,12,1.4); pg(2,-96,11,1.57);
+    const g = x.createRadialGradient(-18,-70,5,0,-50,52); g.addColorStop(0,'rgba(255,255,255,.35)'); g.addColorStop(.6,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.35)'); x.fillStyle = g; x.fillRect(-50,-100,100,100); x.restore(); }
+  else if (type === 'tor') { x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = .8; for (let i = -54; i <= 54; i += 6) { path([[i,-38],[i*.92,-4]],0,0); x.stroke(); } for (let j = -36; j <= -4; j += 5) { path([[-54,j],[54,j]],0,0); x.stroke(); }
+    L(4,white,[[-56,0],[-56,-40],[56,-40],[56,0]]); }
+  else if (type === 'fan') { L(8,pants,[[-4,-40],[-6,-4]]); L(8,pants,[[4,-40],[7,-4]]); G(dark,[[-11,-5],[-1,-5],[-1,0],[-12,0]]); G(dark,[[2,-5],[12,-5],[12,0],[1,0]]);
+    G(c,[[-11,-74],[11,-74],[10,-38],[-10,-38]]); L(6,c,[[-10,-71],[-17,-88]]); L(6,c,[[10,-71],[17,-88]]);
+    for (let i = 0; i < 8; i++) R(-22+i*5.5,-100,5.6,7,i%2 ? white : '#d6332a',0); R(-24,-100,3,12,'#d6332a',1); R(21,-100,3,12,white,1); C(-17,-93,3.5,skin); C(17,-93,3.5,skin);
+    L(5,skin,[[0,-74],[0,-78]]); C(0,-83,7.5,skin); x.fillStyle = lin(-8,-92,8,-83,'#3a2618'); x.beginPath(); x.arc(0,-84,8,Math.PI,0); x.fill(); }
+  else if (type === 'leuchtturm') { for (let i = 0; i < 4; i++) { const y0 = -i*20, y1 = y0-20, w0 = 16-i*2.2, w1 = 16-(i+1)*2.2; G(i%2 ? '#f6c21c' : c,[[-w0,y0],[w0,y0],[w1,y1],[-w1,y1]]); }
+    R(-12,-83,24,3,dark,1); R(-7,-93,14,10,'#fff2a8',2); x.fillStyle = 'rgba(255,236,140,.35)'; x.beginPath(); x.arc(0,-88,15,0,7); x.fill(); G('#b02a22',[[-9,-93],[9,-93],[0,-101]]); R(-3.5,-24,7,10,dark,3.5); }
+  else { L(8,pants,[[-4,-40],[-8,-4]]); L(8,pants,[[4,-40],[9,-4]]); R(-12,-74,24,36,c,6); L(6,c,[[-8,-68],[14,-50]]); L(6,c,[[8,-68],[14,-50]]);
+    x.lineWidth = 2; x.strokeStyle = dark; path([[14,-50],[30,-3]],0,0); x.stroke(); L(4,dark,[[27,-2],[37,-2]]); C(43,-2.5,2.4,white); head(0,-84,white); }
+}
+function figCanvas(f, s) {
+  const W = Math.ceil(170*s) + 6, H = Math.ceil(120*s) + 6, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  c.ox = W/2; c.oy = H - (10*s + 3); x.translate(c.ox, c.oy); x.scale(f.flip ? -s : s, s); paintFig(x, f.type, f.color); return c;
+}
+function drawFig(x, f, k, noShadow) {
+  const s = f.h*k/100;
+  if (f.rope) { const ax = f.x*k, ay = (f.y - f.h*(f.type === 'maler' ? 1.09 : .95))*k, lw = Math.max(1, k*.12); x.save(); x.lineCap = 'round'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = s*3; x.shadowOffsetX = s*4; x.shadowOffsetY = s*3;
+    x.strokeStyle = '#d9c39a'; x.lineWidth = lw; x.beginPath(); x.moveTo(ax,0); x.lineTo(ax,ay); x.stroke(); x.shadowColor = 'transparent'; x.setLineDash([lw*1.2, lw*1.2]); x.strokeStyle = '#97815a'; x.lineWidth = lw*.5; x.stroke(); x.restore(); }
+  const c = figCanvas(f, s); x.save(); if (!noShadow) { x.shadowColor = 'rgba(0,0,0,.42)'; x.shadowBlur = Math.max(1, s*4); x.shadowOffsetX = s*5; x.shadowOffsetY = s*4; } x.drawImage(c, f.x*k - c.ox, f.y*k - c.oy); x.restore();
+}
+function strokePath(x, P, off) { x.beginPath(); P.forEach((p,i) => { const a = P[Math.max(0,i-1)], b = P[Math.min(P.length-1,i+1)], dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy) || 1, X = p[0]-dy/l*off, Y = p[1]+dx/l*off; i ? x.lineTo(X,Y) : x.moveTo(X,Y); }); }
+function quickStroke(x, st, k) {
+  const P = st.pts.map(p => [p[0]*k, p[1]*k]); if (P.length < 2) return; const w = st.w*k; x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
+  x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = w*.25; x.shadowOffsetX = w*.06; x.shadowOffsetY = w*.12; strokePath(x,P,0); x.lineWidth = w; x.strokeStyle = st.color; x.stroke(); x.shadowColor = 'transparent';
+  for (let i = 0; i < 6; i++) { strokePath(x, P, (i/5-.5)*w*.8); x.lineWidth = Math.max(1, w*.04); x.strokeStyle = i%2 ? shadeA(st.color,-.35,.4) : shadeA(st.color,.6,.5); x.stroke(); } x.restore();
+}
+function bbox(it) {
+  if (it.k === 'f') return it.type === 'tor' ? [it.x-it.h*.6, it.y-it.h*.44, it.h*1.2, it.h*.46] : it.type === 'maler' ? [it.x-it.h*(it.flip?.8:.3), it.y-it.h*1.1, it.h*1.1, it.h*1.12] : [it.x-it.h*.6, it.y-it.h*1.02, it.h*1.2, it.h*1.1];
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9; it.pts.forEach(p => { a = Math.min(a,p[0]); b = Math.min(b,p[1]); c = Math.max(c,p[0]); d = Math.max(d,p[1]); }); const h = it.w*.6; return [a-h, b-h, c-a+2*h, d-b+2*h];
+}
+
+/* Bezeichnungen S1, S2 … für Striche, F1, F2 … für Figuren – gleiche Nummern wie in der Anleitung */
+function labels(d) {
+  let s = 0, f = 0; return d.items.map(it => it.k === 's' ? 'S' + (++s) : 'F' + (++f));
+}
+function drawLabels(x, d, k, u) {
+  const lab = labels(d), r = 11*u; x.save(); x.font = `800 ${11*u}px Archivo,Inter,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  d.items.forEach((it, i) => { let px, py;
+    if (it.k === 's') { const a = it.pts[0], b = it.pts[Math.min(it.pts.length-1, 4)]; px = a[0]*k; py = a[1]*k;
+      const ang = Math.atan2(b[1]-a[1], b[0]-a[0]); x.strokeStyle = '#111'; x.lineWidth = 3*u; x.beginPath(); x.moveTo(px,py); x.lineTo(px+Math.cos(ang)*r*2.6, py+Math.sin(ang)*r*2.6); x.stroke();
+      x.strokeStyle = '#fff'; x.lineWidth = 1.5*u; x.stroke();
+      const ex = px+Math.cos(ang)*r*2.6, ey = py+Math.sin(ang)*r*2.6; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(ex+Math.cos(ang)*5*u, ey+Math.sin(ang)*5*u); x.lineTo(ex+Math.cos(ang+2.4)*6*u, ey+Math.sin(ang+2.4)*6*u); x.lineTo(ex+Math.cos(ang-2.4)*6*u, ey+Math.sin(ang-2.4)*6*u); x.closePath(); x.fill(); x.strokeStyle = '#111'; x.lineWidth = 1*u; x.stroke(); }
+    else { px = it.x*k; py = it.y*k + r*1.3; x.fillStyle = '#fff'; x.strokeStyle = '#111'; x.lineWidth = 1.5*u; x.beginPath(); x.arc(it.x*k, it.y*k, 2.5*u, 0, 7); x.fill(); x.stroke(); }
+    x.fillStyle = it.k === 's' ? '#ff4d12' : '#111'; x.strokeStyle = '#fff'; x.lineWidth = 2*u; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = '#fff'; x.fillText(lab[i], px, py + .5*u); });
+  x.restore();
+}
+function drawGrid(x, d, k, u, step) {
+  const W = d.w*k, H = d.h*k; x.save(); x.strokeStyle = 'rgba(255,255,255,.65)'; x.fillStyle = 'rgba(255,255,255,.95)'; x.lineWidth = u; x.setLineDash([4*u,4*u]); x.font = `600 ${11*u}px Inter,sans-serif`;
+  x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 2*u;
+  for (let c = step; c < d.w; c += step) { x.beginPath(); x.moveTo(c*k,0); x.lineTo(c*k,H); x.stroke(); x.fillText(c, c*k+3*u, 12*u); }
+  for (let c = step; c < d.h; c += step) { x.beginPath(); x.moveTo(0,c*k); x.lineTo(W,c*k); x.stroke(); x.fillText(c, 3*u, c*k-3*u); }
+  x.restore();
+}
+function render(x, d, W, o = {}) {
+  const k = W/d.w, P = paintFor(d, W, o.excl, o.cache, o.cap); x.imageSmoothingQuality = 'high'; x.drawImage(P, 0, 0, W, d.h*k);
+  if (o.excl != null && d.items[o.excl]) quickStroke(x, d.items[o.excl], k);
+  d.items.forEach(it => { if (it.k === 'f') drawFig(x, it, k); });
+  if (o.live) quickStroke(x, o.live, k);
+  const u = o.u || 1;
+  if (o.grid) drawGrid(x, d, k, u, o.gridStep || 10);
+  if (o.labels) drawLabels(x, d, k, u);
+  if (o.sel != null && d.items[o.sel]) { const b = bbox(d.items[o.sel]); x.save(); x.setLineDash([6*u,4*u]); x.lineWidth = 2*u; x.strokeStyle = '#fff'; x.strokeRect(b[0]*k,b[1]*k,b[2]*k,b[3]*k); x.strokeStyle = '#111'; x.lineDashOffset = 5*u; x.strokeRect(b[0]*k,b[1]*k,b[2]*k,b[3]*k); x.restore(); }
+}
