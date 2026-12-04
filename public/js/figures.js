@@ -224,3 +224,54 @@ Object.assign(PAINTED, {
     brushFill(x, 'M4,-73 L9.5,-73 L9.5,-68.5 L4,-68.5 Z', '#6fc3ef', {box:[4, -73, 10, -68], seed:213, dir:-45});
   }
 });
+
+/* ---------- Figuren von oben und Sport (für die Vorlagen nach Art der Originale) ---------- */
+const splash = (x, pts) => { if (FIGFLAT) return; pts.forEach(([cx, cy, rx, ry]) => { x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill(); }); };
+Object.assign(PAINTED, {
+  /* Kraulschwimmer von oben, schwimmt nach oben; Badekappe in Figurfarbe */
+  kraul(x, c) {
+    splash(x, [[0, -82, 9, 4], [7, -100, 4, 2.5], [-5, -86, 3, 2], [4, -6, 4, 3], [-3, -3, 3, 2.4], [-10, -56, 3, 2]]);
+    brushFill(x, 'M-4.5,-42 L-1,-42 L-2,-4 L-4.6,-4 Z', SKIN, {box:[-5, -42, -1, -4], seed:301, dir:90}); brushFill(x, 'M1,-42 L4.5,-42 L4,-8 L1.5,-8 Z', hx(SKIN, -.08), {box:[1, -42, 5, -8], seed:302, dir:90});
+    brushFill(x, 'M-5.6,-48 L5.6,-48 L5,-39 L-5,-39 Z', '#23232a', {box:[-6, -48, 6, -39], seed:303, dir:0});
+    brushFill(x, 'M-6.5,-72 C-8,-62 -6.5,-53 -5.6,-47 L5.6,-47 C6.5,-53 8,-62 6.5,-72 C3,-74 -3,-74 -6.5,-72 Z', SKIN, {box:[-8, -74, 8, -47], seed:304, dir:90, folds:[['M0,-71 L0,-50', -.35, .8]]});
+    brushFill(x, 'M3,-71 L5,-100 L8.4,-100 L7.4,-71 Z', SKIN, {box:[3, -100, 9, -71], seed:305, dir:90});
+    brushFill(x, 'M-6,-70 L-11,-55 L-8.6,-53.5 L-3.6,-67 Z', hx(SKIN, -.1), {box:[-11, -70, -3, -53], seed:306, dir:110});
+    brushFill(x, ell(0, -77.5, 4.2, 5), c, {box:[-5, -83, 5, -72], seed:307, dir:0});
+    brushFill(x, 'M-3.6,-79 L3.6,-79 L3.6,-77 L-3.6,-77 Z', '#2a2a2a', {box:[-4, -79, 4, -77], seed:308, dir:0});
+  },
+  /* Badegast im Schwimmreifen, von oben */
+  reifen(x, c) {
+    splash(x, [[0, -50, 26, 25]].map(p => p));
+    brushFill(x, 'M-6,-38 L-2,-38 L-4,-14 L-7.5,-14 Z', SKIN, {box:[-8, -38, -2, -14], seed:311, dir:95}); brushFill(x, 'M2,-38 L6,-38 L7.5,-16 L4,-16 Z', hx(SKIN, -.08), {box:[2, -38, 8, -16], seed:312, dir:85});
+    brushFill(x, ell(0, -54, 21, 21), c, {box:[-21, -75, 21, -33], seed:313, dir:0});
+    if (!FIGFLAT) { x.save(); x.clip(pth(ell(0, -54, 21, 21))); x.fillStyle = '#f7f4ee'; [0, 1, 2, 3].forEach(i => { x.save(); x.translate(0, -54); x.rotate(i*Math.PI/2 + .4); x.fillRect(-3.5, -22, 7, 22); x.restore(); }); x.restore(); }
+    brushFill(x, ell(0, -54, 11, 11), '#4fb9c9', {box:[-11, -65, 11, -43], seed:314, dir:90});
+    brushFill(x, ell(0, -54, 7, 7.6), SKIN, {box:[-7, -62, 7, -46], seed:315, dir:90});
+    brushFill(x, 'M-6,-58 L-17,-63 L-16,-66 L-5,-61 Z', SKIN, {box:[-17, -66, -5, -58], seed:316, dir:20}); brushFill(x, 'M6,-58 L17,-63 L16,-66 L5,-61 Z', SKIN, {box:[5, -66, 17, -58], seed:317, dir:160});
+    brushFill(x, ell(0, -64, 4.6, 4.6), '#3a2618', {box:[-5, -69, 5, -59], seed:318, dir:0});
+  },
+  /* Tennisspieler in Weiß, Schläger erhoben */
+  tennis(x, c) {
+    brushFill(x, 'M-6,-40 L-1,-40 L-4,-3 L-8,-3 Z', SKIN, {box:[-8, -40, -1, -3], seed:321, dir:95}); brushFill(x, 'M1,-40 L6,-40 L9,-3 L5,-3 Z', hx(SKIN, -.08), {box:[1, -40, 9, -3], seed:322, dir:85});
+    brushFill(x, ell(-6, -1.6, 3.6, 1.7), '#f4f1ea', {box:[-10, -3, -2, 0], seed:323, dir:0}); brushFill(x, ell(7.5, -1.6, 3.6, 1.7), '#f4f1ea', {box:[4, -3, 11, 0], seed:324, dir:0});
+    brushFill(x, 'M-8,-48 L8,-48 L9,-36 L-9,-36 Z', '#f4f1ea', {box:[-9, -48, 9, -36], seed:325, dir:0});
+    brushFill(x, 'M-8,-76 C-3,-79 4,-79 8,-76 L8,-47 L-8,-47 Z', c, {box:[-8, -79, 8, -47], seed:326, dir:95, folds:[['M-2,-74 L-2,-50', -.4, .9]]});
+    brushFill(x, 'M7,-75 L16,-86 L18.5,-84 L10,-72 Z', SKIN, {box:[7, -86, 19, -72], seed:327, dir:-50});
+    x.lineWidth = 1.6; x.strokeStyle = '#2a2a2a'; x.beginPath(); x.moveTo(17, -85); x.lineTo(22, -94); x.stroke(); x.lineWidth = 1.2; x.stroke(pth(ell(25, -100, 4.4, 6.4)));
+    brushFill(x, 'M-7,-74 L-14,-62 L-12,-60 L-5,-70 Z', SKIN, {box:[-14, -74, -5, -60], seed:328, dir:60});
+    brushFill(x, ell(-30, -96, 2, 2), '#e3e64a', {box:[-32, -98, -28, -94], seed:329, dir:0});
+    brushFill(x, ell(0, -85, 5.6, 6.2), SKIN, {box:[-6, -92, 6, -79], seed:330, dir:60});
+    brushFill(x, 'M-5.6,-87 C-5.6,-93 5.6,-93 5.6,-87 C3,-89 -3,-89 -5.6,-87 Z', '#3a2618', {box:[-6, -93, 6, -87], seed:331, dir:0});
+    brushFill(x, 'M-6,-87.5 L6,-87.5 L6,-86 L-6,-86 Z', '#f4f1ea', {box:[-6, -88, 6, -86], seed:332, dir:0});
+  },
+  /* Klippenspringer im Flug, Kopf voraus nach rechts unten */
+  springer(x, c) {
+    x.save(); x.translate(0, -50); x.rotate(.45);
+    brushFill(x, 'M-46,-3 L-20,-4 L-20,0 L-46,1 Z', SKIN, {box:[-46, -4, -20, 1], seed:341, dir:0}); brushFill(x, 'M-46,2 L-20,1 L-20,5 L-45,5.5 Z', hx(SKIN, -.1), {box:[-46, 1, -20, 6], seed:342, dir:0});
+    brushFill(x, 'M-22,-5 L-12,-5.5 L-12,5.5 L-22,5 Z', c, {box:[-22, -6, -12, 6], seed:343, dir:90});
+    brushFill(x, 'M-13,-6 C-2,-8 8,-7 14,-5 L14,5 C8,7 -2,8 -13,6 Z', SKIN, {box:[-13, -8, 14, 8], seed:344, dir:0, folds:[['M-8,-1 L10,-1', -.3, .8]]});
+    brushFill(x, 'M12,-5 L40,-3 L40,-.5 L12,-1 Z', SKIN, {box:[12, -5, 40, 0], seed:345, dir:0}); brushFill(x, 'M12,1 L40,.5 L40,3 L12,5 Z', hx(SKIN, -.1), {box:[12, 0, 40, 5], seed:346, dir:0});
+    brushFill(x, ell(19, 0, 5, 4.6), SKIN, {box:[14, -5, 24, 5], seed:347, dir:0}); brushFill(x, 'M15,-4 C18,-6 22,-5 23.5,-2 C21,-3 18,-3 15,-1 Z', '#3a2618', {box:[15, -6, 24, -1], seed:348, dir:0});
+    x.restore();
+  }
+});

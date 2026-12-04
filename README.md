@@ -45,7 +45,7 @@ Die große Vorschau zeigt, wie die Figur später aussehen soll.
 ### Leinwand
 Feste Formate oder **eigenes Format** (10–200 cm). Beim Formatwechsel werden Striche und Figuren
 mitskaliert. **Struktur der Grundschicht:** „Lebhafte Bahnen“ (viele schmale, gewellte Bahnen) oder
-„Feine Rillen“ (wenige breite, ruhige Bahnen mit feinen Längsrillen). „Struktur neu mischen“ würfelt die Bahnen neu.
+„Feine Rillen“ (wenige breite, ruhige Bahnen mit feinen Längsrillen) und „Spachtel-Schwünge“ (wie die Originale: die ganze Fläche in überlappenden, schräg gezogenen Spachtelzügen mit gerade abgesetzten Enden und rauen Kanten). „Struktur neu mischen“ würfelt die Bahnen neu.
 Um jeden Spachtelstrich zeigt die Vorschau den hochgedrückten Wulst aus Grundfarbe – die Anleitung erklärt, wie er entsteht.
 
 ### Material
@@ -70,8 +70,10 @@ Neu dabei: **Maler hängend (Rücken)** mit Gurtzeug, Werkzeuggürtel und zwei E
 **Eisläufer**, **Wanderer** und **Sonnenschirm**.
 
 ### Vorlagen im Bronkhorst-Stil
-Sechs fertige Motive – dicke Paste als Landschaft, winzige Figuren darauf: *Fassadenmaler*, *Kletterwand*,
-*Eisbahn*, *Strandtag*, *Gipfelweg*, *Pool in Orange*. Antippen legt eine Kopie unter „Meine Entwürfe“ an.
+Zwölf fertige Motive – dicke Paste als Landschaft, winzige Figuren darauf. Neu, nah an den Originalen und mit
+Spachtel-Schwüngen: *Weiße Piste* (viele kleine Skifahrer), *Bahnenschwimmen* (rot-weiße Bahnleinen, Kraulschwimmer
+von oben), *Badegäste von oben* (Schwimmreifen), *Tennisplatz*, *Fairway mit Bunker*, *Klippensprung*. Dazu
+*Fassadenmaler*, *Kletterwand*, *Eisbahn*, *Strandtag*, *Gipfelweg*, *Pool in Orange*. Antippen legt eine Kopie unter „Meine Entwürfe“ an.
 Es sind eigene Motive im Stil, keine Nachbauten bestimmter Bilder.
 
 ### Inspiriert von Filmen & Serien

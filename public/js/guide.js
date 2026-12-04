@@ -2,6 +2,10 @@
 'use strict';
 
 const FIG_TIPS = {
+  kraul: 'Von oben gesehen: schmaler Körper in Hautton, dunkle Badehose, ein Arm weit nach vorn gestreckt, der andere hinten. Kappe in Figurfarbe. Zum Schluss mit fast trockenem Pinsel weiße Spritzer um Kopf, Hand und Füße tupfen.',
+  reifen: 'Von oben: erst der Reifen als Kreis in Figurfarbe mit vier weißen Streifen, innen Wasserblau, darin Oberkörper und dunkler Kopf, die Arme liegen auf dem Reifen, Beine hängen nach unten ins Wasser.',
+  tennis: 'Ganz in Weiß, Shirt in Figurfarbe, ein Arm hoch mit dünnem schwarzem Schläger (ovaler Ring), daneben ein winziger gelber Ball.',
+  springer: 'Gestreckt im Flug, schräg nach rechts unten: Beine zusammen, Badehose in Figurfarbe, Arme lang nach vorn, Kopf zwischen den Armen.',
   mantel: 'Seitlich im Schritt. Erst die dunklen Hosenbeine und Schuhe, dann der lange Mantel in Figurfarbe mit Gürtel und Kragen, der Arm mit dem braunen Koffer, zuletzt Kopf und Hut mit breiter Krempe.',
   waechter: 'Der Umhang ist fast ein Dreieck, unten weit. Erst den Speer (dünne braune Linie), dann den Umhang in Figurfarbe mit ein paar senkrechten Falten, darüber den Fellkragen in Braun und die Kapuze.',
   koch: 'Weiße Kochjacke mit zwei Knopfreihen, Schürze in Figurfarbe mit Bändern zum Hals, dunkle Hose. Ein Arm trägt einen Teller hoch über der Schulter – mit einem winzigen Farbtupfer als Essen.',
@@ -29,6 +33,7 @@ const FIG_TIPS = {
   leuchtturm: 'Vier Ringe von unten nach oben, abwechselnd Figurfarbe und Gelb, nach oben schmaler. Darauf dunkles Geländer, hellgelbe Laterne, rotes Dach, dunkle Tür.'
 };
 const FIG_PAINTS = {
+  kraul: ['Hautton','Schwarz','Weiß'], reifen: ['Hautton','Weiß','Türkis','Dunkelbraun'], tennis: ['Hautton','Weiß','Schwarz','Gelb'], springer: ['Hautton','Dunkelbraun'],
   mantel: ['Hautton','Dunkelgrau','Braun'], waechter: ['Hautton','Braun','Grau'], koch: ['Hautton','Weiß','Dunkelgrau','Rotbraun'], besen: ['Hautton','Ocker','Braun','Gelb','Dunkelgrau'],
   fallschirm: ['Oliv','Hautton','Dunkelbraun'], rakete: ['Gelb','Orange','Hellblau','Grau'], paintball: ['Hautton','Dunkelgrau','Schwarz','Hellblau','Gelb','Orange'],
   haenger: ['Hautton','Jeansblau','Dunkelbraun','Gelb','Grün','Grau'], kletterer: ['Hautton','Dunkelgrau','Rot','Weiß'], eislauf: ['Hautton','Dunkelgrau','Weiß','Rot'],
@@ -102,7 +107,10 @@ function buildGuide(d) {
   s = sec('base', 'Grundschicht', `Tag 1 · ca. 45 Min. + ${baseH} h trocknen`);
   add(s, 'base-1', `<b>${ml(A.base)} Strukturpaste</b> in einen Becher geben und mit Acrylfarbe <b>${esc(bgName)}</b> <span class="dot" style="--c:${esc(d.bg)}"></span> einfärben: ca. <b>${ml(Math.max(10, A.base*.12))}</b> Farbe (1 Teil Farbe auf 8 Teile Paste). Gründlich rühren, bis keine Schlieren mehr da sind.`);
   add(s, 'base-2', '<b>Farbprobe:</b> Ein Klecks auf Papier trocknen lassen – Paste wird beim Trocknen etwas dunkler. Bei Bedarf nachtönen. Etwas Rest im Glas mit Deckel aufheben (für Ausbesserungen).');
-  if (d.tex === 'rillen') {
+  if (d.tex === 'schwung') {
+    add(s, 'base-3', `<b>Auftragen (Spachtel-Schwünge):</b> Paste dick, ca. <b>${A.th} mm</b>, auf ein Feld von etwa 20 × 20 cm geben. Dann mit dem breiten Spachtel in großen, leicht gebogenen Zügen schräg darüberziehen – jeder Zug 7–20 cm lang, 3–7 cm breit. Am Ende jedes Zugs die Klinge abheben: so bleibt ein scharfer Grat stehen.`);
+    add(s, 'base-3b', '<b>Feld für Feld weiter</b>, die Züge in alle Richtungen leicht drehen und überlappen lassen – nie glattstreichen. Die Grate sind das, was später das Licht fängt. Ränder der Leinwand mitnehmen.');
+  } else if (d.tex === 'rillen') {
     add(s, 'base-3', `<b>Auftragen (feine Rillen):</b> Mit dem breiten Spachtel in wenigen, breiten Bahnen von oben nach unten, jede Bahn ca. 6–14 cm breit. Ziel-Dicke <b>${A.th} mm</b>. Wo zwei Bahnen sich treffen, bleibt eine kleine stehende Kante – die soll man sehen.`);
     add(s, 'base-3b', '<b>Rillen ziehen:</b> Jede Bahn direkt danach noch einmal ganz leicht von oben nach unten abziehen: Spachtel fast senkrecht halten, kaum Druck, nicht absetzen. Die feinen Längsrillen entstehen von selbst. Wer es gleichmäßiger will: eine Gabel oder ein Kleberkamm mit feinen Zähnen, ganz locker.');
   } else

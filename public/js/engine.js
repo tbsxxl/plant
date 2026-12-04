@@ -1,42 +1,61 @@
 /* Impasto-Skizzenbuch – Render-Engine: Höhenkarte mit Licht, Figuren, Beschriftung */
 'use strict';
 
+/* ---------- Spachtel-Schwünge: die ganze Leinwand mit breiten, bogenförmigen Spachtelzügen bedecken (wie die Originale) ---------- */
+function swathes(d) {
+  if (d.tex !== 'schwung') return [];
+  const r = rng((d.seed|0)*7 + 3), out = [], n = Math.min(150, Math.round(d.w*d.h/28)), toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+  for (let i = 0; i < n; i++) {
+    const cx = -3 + r()*(d.w + 6), cy = -3 + r()*(d.h + 6), ang = -.55 + (r() - .5)*1.3, L = 6 + r()*12, w = 3 + r()*4.5, bend = (r() - .5)*.7, pts = [];
+    for (let t = 0; t <= 6; t++) { const tt = t/6 - .5, al = tt*L, off = bend*L*(tt*tt - .25); pts.push([cx + Math.cos(ang)*al - Math.sin(ang)*off, cy + Math.sin(ang)*al + Math.cos(ang)*off]); }
+    out.push({k:'s', pts, w, color:toHex(mix(d.bg, (r() - .5)*.09)), seed:(r()*1e9)|0});
+  }
+  return out;
+}
+
 /* ---------- Farbrelief: Höhenkarte + Licht ---------- */
 function paint(d, M, excl) {
   const k = M / d.w, W = Math.max(2, Math.round(M)), H = Math.max(2, Math.round(d.h * k)), N = W * H;
   const h = new Float32Array(N), R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
-  const r = rng(d.seed), bands = [], RI = d.tex === 'rillen'; let x0 = -2;
+  const r = rng(d.seed), bands = [], RI = d.tex === 'rillen' || d.tex === 'schwung'; let x0 = -2;
   /* RI = „Feine Rillen“: wenige breite, flache Bahnen mit Kante, dazu feine senkrechte Spachtelrillen */
   while (x0 < d.w + 3) { const bw = RI ? 6 + r()*8 : 2.6 + r()*3.6; bands.push({x0, x1:x0+bw, col:mix(d.bg,(r()-.5)*(RI ? .05 : .1)), fr:[.35+r()*.5,1.1+r()*1.2,2.6+r()*1.6], am:RI ? [.012+r()*.01,.006+r()*.006,.003] : [.05+r()*.05,.02+r()*.02,.008+r()*.008], ph:[r()*6,r()*6,r()*6,r()*6], dome:RI ? .03+r()*.05 : .12+r()*.22}); x0 += bw; }
   const w1 = r()*6, w2 = r()*6, edge = RI ? .17 : .09, wob = RI ? .35 : 1;
   for (let y = 0; y < H; y++) { const yc = y/k, off = (Math.sin(yc*.21+w1)*.35 + Math.sin(yc*.07+w2)*.6)*wob; let bi = 0;
     for (let x = 0; x < W; x++) { const xc = x/k + off; while (bi < bands.length-1 && xc > bands[bi].x1) bi++; const b = bands[bi], lx = xc - b.x0, u = lx/(b.x1-b.x0);
       let hc = .3 + b.dome*Math.sin(Math.PI*Math.min(1,Math.max(0,u))) + edge*gs((1-u)/.1);
-      if (RI) hc += .013*Math.sin(xc*15.7 + Math.sin(yc*.9+b.ph[3])*1.6) + .006*Math.sin(xc*39 + b.ph[2] + yc*.15);
+      if (d.tex === 'rillen') hc += .013*Math.sin(xc*15.7 + Math.sin(yc*.9+b.ph[3])*1.6) + .006*Math.sin(xc*39 + b.ph[2] + yc*.15);
       hc += b.am[0]*Math.sin(lx*b.fr[0]*6.283+b.ph[0]+yc*.05) + b.am[1]*Math.sin(lx*b.fr[1]*6.283+b.ph[1]) + b.am[2]*Math.sin(lx*b.fr[2]*6.283+b.ph[2]+Math.sin(yc*.8)*.5) + .03*Math.sin(yc*1.7+b.ph[3]);
       const i = y*W + x, v = 1 + (u-.5)*.03; h[i] = hc*k; R[i] = b.col[0]*v; G[i] = b.col[1]*v; B[i] = b.col[2]*v; } }
-  d.items.forEach((st, si) => { if (st.k !== 's' || si === excl || st.pts.length < 2) return;
-    const P = st.pts.map(p => [p[0]*k, p[1]*k]), hw = st.w*k/2, rim = Math.max(3, (.35 + st.w*.05)*k), pad = hw + rim + 2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
+  const stroke = (st, base) => { if (st.pts.length < 2) return;
+    const P = st.pts.map(p => [p[0]*k, p[1]*k]), hw = st.w*k/2, rim = base ? 0 : Math.max(3, (.35 + st.w*.05)*k), pad = hw*1.25 + rim + 2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
     const L = cum[cum.length-1] || 1; let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; P.forEach(p => { bx0 = Math.min(bx0,p[0]); by0 = Math.min(by0,p[1]); bx1 = Math.max(bx1,p[0]); by1 = Math.max(by1,p[1]); });
     bx0 = Math.max(0, Math.floor(bx0-pad)); by0 = Math.max(0, Math.floor(by0-pad)); bx1 = Math.min(W-1, Math.ceil(bx1+pad)); by1 = Math.min(H-1, Math.ceil(by1+pad)); if (bx1 < bx0 || by1 < by0) return;
-    const bw = bx1-bx0+1, bh = by1-by0+1, dist = new Float32Array(bw*bh).fill(1e9), sA = new Float32Array(bw*bh), uS = new Int8Array(bw*bh);
+    const bw = bx1-bx0+1, bh = by1-by0+1, dist = new Float32Array(bw*bh).fill(1e9), sA = new Float32Array(bw*bh), uS = new Int8Array(bw*bh), cA = new Uint8Array(bw*bh);
     for (let j = 0; j < P.length-1; j++) { const a = P[j], b = P[j+1], dx = b[0]-a[0], dy = b[1]-a[1], l2 = dx*dx + dy*dy || 1e-6, sl = Math.sqrt(l2);
       const sx0 = Math.max(bx0, Math.floor(Math.min(a[0],b[0])-pad)), sx1 = Math.min(bx1, Math.ceil(Math.max(a[0],b[0])+pad)), sy0 = Math.max(by0, Math.floor(Math.min(a[1],b[1])-pad)), sy1 = Math.min(by1, Math.ceil(Math.max(a[1],b[1])+pad));
-      for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { let t = ((x-a[0])*dx + (y-a[1])*dy)/l2; t = t < 0 ? 0 : t > 1 ? 1 : t; const dd = Math.hypot(x-a[0]-t*dx, y-a[1]-t*dy), q = (y-by0)*bw + x-bx0;
-        if (dd < dist[q]) { dist[q] = dd; sA[q] = cum[j] + t*sl; uS[q] = (dx*(y-a[1]) - dy*(x-a[0])) >= 0 ? 1 : -1; } } }
-    const rr = rng(st.seed || 7), p1 = rr()*6, p2 = rr()*6, p3 = rr()*6, T = .42*k*Math.sqrt(st.w/4), T0 = T, c = rgb(st.color);
-    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const q = (y-by0)*bw + x-bx0, dd = dist[q]; if (dd > hw+rim) continue;
+      for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { let t = ((x-a[0])*dx + (y-a[1])*dy)/l2; const cp = (j === 0 && t < 0) || (j === P.length-2 && t > 1); t = t < 0 ? 0 : t > 1 ? 1 : t; const dd = Math.hypot(x-a[0]-t*dx, y-a[1]-t*dy), q = (y-by0)*bw + x-bx0;
+        if (dd < dist[q]) { dist[q] = dd; sA[q] = cum[j] + t*sl; cA[q] = cp ? 1 : 0; uS[q] = (dx*(y-a[1]) - dy*(x-a[0])) >= 0 ? 1 : -1; } } }
+    const rr = rng(st.seed || 7), p1 = rr()*6, p2 = rr()*6, p3 = rr()*6, T = (base ? .32 : .42)*k*Math.sqrt(st.w/4), T0 = T, c = rgb(st.color);
+    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const q = (y-by0)*bw + x-bx0, dd = dist[q], s = sA[q];
+      /* raue Kante: die Breite schwankt entlang des Strichs wie bei echter Paste */
+      const am = Math.min(hw, .9*k), hwL = hw + am*(.09*Math.sin(s/k*1.1+p1) + .06*Math.sin(s/k*2.9+p2) + .035*Math.sin(s/k*7.3+p3) + .02*Math.sin(s/k*17+p1));
+      if (dd > hwL+rim) continue;
+      /* Grundschwünge: gerade abgesetzte Enden statt runder Kappen, wie beim Abheben der Klinge */
+      if (base && cA[q]) continue;
       /* Wulst: beim Ziehen wird die Grundschicht seitlich hochgedrückt */
-      if (dd > hw) { h[y*W + x] += .75*T0*gs((dd-hw-rim*.32)/(rim*.4)); if (dd > hw+1) continue; }
-      const a = Math.min(1, Math.max(0, hw-dd+.5)), u = uS[q]*Math.min(1, dd/hw), s = sA[q], sn = s/L;
-      const core = Math.pow(Math.max(0, 1-u*u), .3), ridge = .35*gs((Math.abs(u)-.86)/.07), along = .55 + .45*Math.min(1, sn*4), lip = .7*gs((L-s)/(hw*.9));
+      if (dd > hwL) { if (rim) h[y*W + x] += .75*T0*gs((dd-hwL-rim*.32)/(rim*.4)); if (dd > hwL+1) continue; }
+      const a = Math.min(1, Math.max(0, hwL-dd+.5)), u = uS[q]*Math.min(1, dd/hwL), sn = s/L;
+      const core = Math.pow(Math.max(0, 1-u*u), .3), ridge = .5*gs((Math.abs(u)-.86)/.07), along = .55 + .45*Math.min(1, sn*4), lip = .7*gs((L-s)/(hw*.9));
       const stri = .05*Math.sin(u*9+p1) + .022*Math.sin(u*19+p2) + .03*Math.sin(s/k*.7+p3), sh = T*(along*(core+ridge) + lip*core + stri);
-      const i = y*W + x, v = .975 + .025*Math.sin(u*9+p2); h[i] = h[i]*(1-.9*a) + (.3*k+sh)*a; R[i] += (c[0]*v-R[i])*a; G[i] += (c[1]*v-G[i])*a; B[i] += (c[2]*v-B[i])*a; } });
+      const i = y*W + x, v = .975 + .025*Math.sin(u*9+p2); h[i] = h[i]*(1-.9*a) + (.3*k+sh)*a; R[i] += (c[0]*v-R[i])*a; G[i] += (c[1]*v-G[i])*a; B[i] += (c[2]*v-B[i])*a; } };
+  swathes(d).forEach(st => stroke(st, true));
+  d.items.forEach((st, si) => { if (st.k === 's' && si !== excl) stroke(st, false); });
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), img = x.createImageData(W, H), o = img.data;
   const Lx = -.5, Ly = -.62, Lz = .6, ll = Math.hypot(Lx,Ly,Lz), lx = Lx/ll, ly = Ly/ll, lz = Lz/ll, hx = lx, hy = ly, hz = lz+1, hl = Math.hypot(hx,hy,hz), ax = .63, ay = .78, ref = k*.22;
   for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const i = y*W + xx, xl = xx > 0 ? i-1 : i, xr = xx < W-1 ? i+1 : i, yu = y > 0 ? i-W : i, yd = y < H-1 ? i+W : i;
-    const dx = (h[xr]-h[xl])*.35, dy = (h[yd]-h[yu])*.35, nl = Math.hypot(dx,dy,1), nx = -dx/nl, ny = -dy/nl, nz = 1/nl;
-    const diff = Math.max(0, nx*lx + ny*ly + nz*lz), sp = Math.pow(Math.max(0, (nx*hx + ny*hy + nz*hz)/hl), 48)*.42;
+    const dx = (h[xr]-h[xl])*.45, dy = (h[yd]-h[yu])*.45, nl = Math.hypot(dx,dy,1), nx = -dx/nl, ny = -dy/nl, nz = 1/nl;
+    const diff = Math.max(0, nx*lx + ny*ly + nz*lz), sp = Math.pow(Math.max(0, (nx*hx + ny*hy + nz*hz)/hl), 48)*.5;
     let occ = 0; for (let s = 2; s <= 14; s += 3) { const xs = xx - Math.round(s*ax), ys = y - Math.round(s*ay); if (xs < 0 || ys < 0) break; const dh = h[ys*W+xs] - h[i] - s*.55; if (dh > occ) occ = dh; }
     const lit = (.5 + .6*diff)*(1 - Math.min(.3, occ/ref*.3)), j = i*4;
     o[j] = R[i]*lit + sp*255; o[j+1] = G[i]*lit + sp*255; o[j+2] = B[i]*lit + sp*255; o[j+3] = 255; }
@@ -45,7 +64,7 @@ function paint(d, M, excl) {
 let pc = {key:'', c:null};
 function paintFor(d, W, excl, cache, cap) {
   const M = Math.min(W, cap || 1000); if (!cache) return paint(d, M, excl);
-  const key = JSON.stringify([d.bg, d.seed, d.w, d.h, Math.round(M), excl, d.items.filter(i => i.k === 's')]);
+  const key = JSON.stringify([d.bg, d.seed, d.tex, d.w, d.h, Math.round(M), excl, d.items.filter(i => i.k === 's')]);
   if (pc.key !== key) pc = {key, c:paint(d, M, excl)}; return pc.c;
 }
 
@@ -193,7 +212,7 @@ function drawFig(x, f, k, noShadow) {
       x.strokeStyle = 'rgba(255,240,210,.5)'; x.lineWidth = Math.max(.5, lw*.18); x.beginPath(); for (let y = lw*.5; y < ay; y += lw*1.15) { x.moveTo(ax - lw*.4, y); x.lineTo(ax, y + lw*.4); } x.stroke(); }
     else { x.setLineDash([lw*1.2, lw*1.2]); x.strokeStyle = '#7d5a2c'; x.lineWidth = lw*.5; x.stroke(); }
     x.restore(); }
-  const c = figCanvas(f, s); x.save(); if (!noShadow) { x.shadowColor = 'rgba(0,0,0,.42)'; x.shadowBlur = Math.max(1, s*4); x.shadowOffsetX = s*5; x.shadowOffsetY = s*4; } x.drawImage(c, f.x*k - c.ox, f.y*k - c.oy); x.restore();
+  const c = figCanvas(f, s); x.save(); if (!noShadow) { x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = Math.max(1, s*3); x.shadowOffsetX = Math.max(1, s*11); x.shadowOffsetY = Math.max(1, s*9); } x.drawImage(c, f.x*k - c.ox, f.y*k - c.oy); x.restore();
 }
 function strokePath(x, P, off) { x.beginPath(); P.forEach((p,i) => { const a = P[Math.max(0,i-1)], b = P[Math.min(P.length-1,i+1)], dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy) || 1, X = p[0]-dy/l*off, Y = p[1]+dx/l*off; i ? x.lineTo(X,Y) : x.moveTo(X,Y); }); }
 function quickStroke(x, st, k) {
