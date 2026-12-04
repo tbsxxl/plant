@@ -2,6 +2,13 @@
 'use strict';
 
 const FIG_TIPS = {
+  mantel: 'Seitlich im Schritt. Erst die dunklen Hosenbeine und Schuhe, dann der lange Mantel in Figurfarbe mit Gürtel und Kragen, der Arm mit dem braunen Koffer, zuletzt Kopf und Hut mit breiter Krempe.',
+  waechter: 'Der Umhang ist fast ein Dreieck, unten weit. Erst den Speer (dünne braune Linie), dann den Umhang in Figurfarbe mit ein paar senkrechten Falten, darüber den Fellkragen in Braun und die Kapuze.',
+  koch: 'Weiße Kochjacke mit zwei Knopfreihen, Schürze in Figurfarbe mit Bändern zum Hals, dunkle Hose. Ein Arm trägt einen Teller hoch über der Schulter – mit einem winzigen Farbtupfer als Essen.',
+  besen: 'Erst den Besen: langer brauner Stiel, hinten ein Büschel Stroh. Darauf die Figur im Umhang (Figurfarbe), Knie angezogen, Hände vorn am Stiel. Der Schal weht in Gelb mit dunklen Streifen nach hinten.',
+  fallschirm: 'Der Schirm ist die größte Fläche: eine flache Kuppel in Figurfarbe mit welligem Rand und ein paar Nähten. Dann sechs hauchdünne Leinen zum Springer, der klein in Oliv darunter hängt, Arme an den Gurten.',
+  rakete: 'Schräg nach rechts oben. Spitze Zigarrenform in Figurfarbe, zwei dunklere Flossen hinten, ein rundes Bullauge in Hellblau mit grauem Rand, hinten die Flamme in Gelb und Orange.',
+  paintball: 'Kniend, seitlich. Trikot in Figurfarbe mit einem orangen Farbtreffer, dunkle Hose, schwarze Maske mit hellblauem Visier, Markierer als schwarzer Balken mit gelbem Kugelbehälter.',
   haenger: 'Von hinten gesehen, hängt ruhig am Seil. Reihenfolge: Jeans-Beine leicht gespreizt → dunkle Stiefel → zwei Eimer seitlich (grün und gelb) mit Pinselstielen → brauner Werkzeuggürtel → Hemd in Figurfarbe mit ein paar dunklen Falten → braunes Gurtzeug als „H“ → Arme hängend → Nacken, Haaransatz → gelber Helm → silberner Karabiner. Das Seil zuletzt bis zur Oberkante.',
   kletterer: 'Von hinten an der Wand: ein Arm weit nach oben zum Griff, ein Bein seitlich angezogen. Roter Klettergurt, weißer Chalkbag, weißer Helm. Die Griffe als bunte Punkte unter Händen und Füßen.',
   eislauf: 'Seitlich, nach vorn gebeugt, ein Bein weit nach hinten gestreckt. Weiße Schlittschuhe mit silberner Kufe, Jacke in Figurfarbe, langer weißer Schal mit roter Spitze, rote Mütze mit Bommel.',
@@ -22,6 +29,8 @@ const FIG_TIPS = {
   leuchtturm: 'Vier Ringe von unten nach oben, abwechselnd Figurfarbe und Gelb, nach oben schmaler. Darauf dunkles Geländer, hellgelbe Laterne, rotes Dach, dunkle Tür.'
 };
 const FIG_PAINTS = {
+  mantel: ['Hautton','Dunkelgrau','Braun'], waechter: ['Hautton','Braun','Grau'], koch: ['Hautton','Weiß','Dunkelgrau','Rotbraun'], besen: ['Hautton','Ocker','Braun','Gelb','Dunkelgrau'],
+  fallschirm: ['Oliv','Hautton','Dunkelbraun'], rakete: ['Gelb','Orange','Hellblau','Grau'], paintball: ['Hautton','Dunkelgrau','Schwarz','Hellblau','Gelb','Orange'],
   haenger: ['Hautton','Jeansblau','Dunkelbraun','Gelb','Grün','Grau'], kletterer: ['Hautton','Dunkelgrau','Rot','Weiß'], eislauf: ['Hautton','Dunkelgrau','Weiß','Rot'],
   wanderer: ['Hautton','Braun','Senfgelb','Grün'], schirm: ['Hautton','Weiß','Türkis','Rot'],
   maler: ['Hautton','Jeansblau','Weiß','Gelb','Dunkelbraun'], watt: ['Hautton','Gelb','Grau'], kutter: ['Weiß','Hellblau','Gelb','Dunkelbraun'],

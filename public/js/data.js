@@ -6,7 +6,7 @@ const FMTS = [[30,30],[40,40],[40,50],[50,50],[50,70],[60,80],[80,80],[70,50],[1
 const BGS = [['Orange','#ff4d12'],['Blau','#1f6fd1'],['Himmel','#6fc3ef'],['Grün','#2f9e5b'],['Rosa','#ff8fb1'],['Senf','#e3a81c'],['Rot','#c8102e'],['Weiß','#efece6'],['Schwarz','#1d1b1a']];
 const PAINT = [['Weiß','#f7f4ee'],['Orange','#ff4d12'],['Blau','#1f6fd1'],['Türkis','#1fb5a8'],['Gelb','#ffc61a'],['Rosa','#ff8fb1'],['Grün','#2f9e5b'],['Rot','#d6332a'],['Schwarz','#1d1b1a']];
 const FIGC = [['Westengrün','#2f8a4a'],['Marine','#23407a'],['Rot','#d6332a'],['Gelb','#f6c21c'],['Weiß','#f4f1ea'],['Türkis','#1fb5a8'],['Schwarz','#2a2420']];
-const TYPES = [['haenger','Maler hängend (Rücken)'],['maler','Maler mit Rolle'],['kletterer','Kletterer'],['eislauf','Eisläufer'],['wanderer','Wanderer'],['schirm','Sonnenschirm'],['watt','Wattwanderer'],['kutter','Kutter'],['surf','Surfer'],['schwimmer','Schwimmer'],['ski','Skifahrer'],['golfer','Golfer'],['kicker','Fußballer'],['torwart','Torwart'],['ball','Ball'],['tor','Tor'],['fan','Fan mit Schal'],['leuchtturm','Leuchtturm']];
+const TYPES = [['haenger','Maler hängend (Rücken)'],['maler','Maler mit Rolle'],['kletterer','Kletterer'],['eislauf','Eisläufer'],['wanderer','Wanderer'],['schirm','Sonnenschirm'],['mantel','Mann im Trenchcoat'],['waechter','Gestalt im Umhang'],['koch','Koch'],['besen','Besenflieger'],['fallschirm','Fallschirmspringer'],['rakete','Retro-Rakete'],['paintball','Paintball-Spieler'],['watt','Wattwanderer'],['kutter','Kutter'],['surf','Surfer'],['schwimmer','Schwimmer'],['ski','Skifahrer'],['golfer','Golfer'],['kicker','Fußballer'],['torwart','Torwart'],['ball','Ball'],['tor','Tor'],['fan','Fan mit Schal'],['leuchtturm','Leuchtturm']];
 const HINTS = {
   strich: 'Mit Finger oder Maus über die Leinwand ziehen: So entsteht ein Spachtelstrich.',
   figur: 'Figur wählen, dann auf die Leinwand tippen. Der Tipp-Punkt ist ihr Fuß.',
@@ -92,4 +92,29 @@ function templates() {
   {id:'tpl-pool', name:'Pool in Orange', w:50, h:40, bg:'#ff4d12', seed:306, thick:3, tex:'rillen', notes:'Ein sehr breiter türkiser Strich ist das Becken, Schwimmer darin, oben und unten Sonnenschirme am Beckenrand.',
    items:[S([[5,20],[25,19],[45,21]],13,'#1fb5a8',4),F('schwimmer',15,19,2.6,'#d6332a'),F('schwimmer',29,22,2.6,'#f6c21c',false,true),F('schwimmer',38,17,2.4,'#23407a'),
      F('schirm',12,11.6,4,'#1f6fd1'),F('schirm',37,34.6,4,'#d6332a')]}];
+}
+
+/* ---------- Vorlagen „inspiriert von Filmen & Serien“: nur Stimmung und Motive, keine Filmfiguren oder Logos ---------- */
+function filmTemplates() {
+  return [
+  {id:'film-insel', name:'Insel im Sturm', from:'Shutter Island', w:40, h:50, bg:'#3d4b5c', seed:401, thick:3, tex:'rillen', notes:'Stimmung aus Shutter Island: eine graue Sturminsel, ein heller Leuchtturm, zwei Männer im Trenchcoat auf dem Weg nach oben, unten die Fähre. Keine Filmfiguren – nur die Atmosphäre.',
+   items:[S([[2,15],[16,12],[30,14],[39,11]],2.4,'#8b97a6',5),S([[4,38],[14,33],[26,33.5],[37,37]],10,'#4f5b45',4),S([[3,44],[14,39.8],[26,40.3],[38,43.5]],1.4,W8,2),
+     F('leuchtturm',30,31.5,11,'#efece6'),F('mantel',12,35.4,3,'#c9b48a'),F('mantel',16.5,34.4,2.9,'#8a7a5a'),F('kutter',9,48,4,'#5a5a5a')]},
+  {id:'film-mauer', name:'Die Mauer aus Eis', from:'Game of Thrones', w:50, h:50, bg:'#1d2733', seed:402, thick:3, tex:'rillen', notes:'Stimmung aus Game of Thrones: ein riesiger Eiswall als breiter Spachtelstrich, oben dunkle Wachen in Umhängen mit Speeren, unten im Schnee zwei Gestalten in Braun.',
+   items:[S([[0,30],[25,29],[50,31]],14,'#dfe9ee',8),S([[0,44.5],[25,45],[50,44]],3,W8,9),
+     F('waechter',12,22.6,3,'#2a2420'),F('waechter',21,22.2,2.8,'#2a2420',false,true),F('waechter',38,23,3,'#2a2420'),F('waechter',30,43.6,2.2,'#7a5a3a'),F('waechter',34,43.4,2.1,'#7a5a3a',false,true)]},
+  {id:'film-kueche', name:'Küchen-Rush', from:'The Bear', w:40, h:50, bg:'#26313d', seed:403, thick:3, tex:'rillen', notes:'Stimmung aus The Bear: eine lange Edelstahl-Theke als Spachtelstrich, darauf eine Küchenbrigade in weißen Jacken und Schürzen im Hochbetrieb. Ein blaues Geschirrtuch als kleiner Strich.',
+   items:[S([[4,32],[20,31.5],[36,32.5]],7,'#c9ccd1',3),S([[8,40],[15,40.4]],2.5,'#1f6fd1',4),
+     F('koch',10,28.4,3.4,'#1f6fd1'),F('koch',18.5,28.2,3.2,'#2a2420',false,true),F('koch',27,28.6,3.4,'#1f6fd1'),F('koch',32.5,28.8,3.1,'#7a4a28',false,true)]},
+  {id:'film-besen', name:'Besenflug bei Nacht', from:'Harry Potter', w:40, h:50, bg:'#16213e', seed:404, thick:3, tex:'rillen', notes:'Stimmung aus Harry Potter: ein weißer Schweif als Flugweg durch den Nachthimmel, ein Mond aus dicker Paste, kleine Besenflieger mit wehenden Schals. Ohne Filmfiguren und Wappen.',
+   items:[S([[8,9],[8.6,9.4]],6,'#ffe9a8',3),S([[4,42],[14,34],[24,31],[30,23],[36,13]],3,W8,7),F('besen',15,35,3.4,'#d6332a'),F('besen',27,26.5,3,'#2f8a4a'),F('besen',33.5,15.5,2.6,'#23407a')]},
+  {id:'film-absprung', name:'Absprung über den Feldern', from:'Band of Brothers', w:50, h:70, bg:'#4a5a6c', seed:405, thick:3, tex:'rillen', notes:'Stimmung aus Band of Brothers: Dämmerhimmel, Felder als breite Spachtelstriche in Oliv und Ocker, Fallschirmspringer schweben herab. Ruhig und respektvoll gehalten.',
+   items:[S([[0,49],[25,48.5],[50,50]],4,'#4a5a30',5),S([[0,57],[25,55],[50,58]],10,'#5d6b3a',3),S([[0,65.5],[25,64.5],[50,66.5]],7,'#8a7a3a',4),
+     F('fallschirm',12,22,9,'#d9d2b6'),F('fallschirm',31,15,8,'#d9d2b6'),F('fallschirm',41,31,9.5,'#d9d2b6'),F('fallschirm',21,38,8.5,'#d9d2b6')]},
+  {id:'film-retro', name:'Retro-Zukunft', from:'Futurama', w:50, h:50, bg:'#5cc6b8', seed:406, thick:3, tex:'rillen', notes:'Stimmung aus Futurama: eine gläserne Röhrenbahn als heller, geschwungener Strich über einer bunten Stadt aus kurzen, dicken Strichen, darüber Retro-Raketen. Keine Serienfiguren.',
+   items:[S([[8,50],[8,42]],4,'#ff8fb1',2),S([[16,50],[16,37]],5,'#ffc61a',3),S([[25,50],[25,44]],4,'#f7f4ee',7),S([[34,50],[34,40]],4.5,'#1f6fd1',4),S([[42,50],[42,33]],4,'#d6332a',5),
+     S([[3,36],[14,28],[26,30],[36,21],[47,14]],6,'#d8f3f8',6),F('rakete',30,17,7,'#d6332a'),F('rakete',13,15,5,'#f6c21c',false,true)]},
+  {id:'film-paintball', name:'Paintball auf dem Campus', from:'Community', w:40, h:40, bg:'#efece6', seed:407, thick:3, tex:'rillen', notes:'Stimmung aus Community: weißer Grund, dicke Farbkleckse aus Strukturpaste, kleine Paintball-Spieler gehen hinter den Klecksen in Deckung.',
+   items:[S([[8,10],[11,12]],6,'#ff4d12',1),S([[28,8],[30,11]],5,'#1f6fd1',2),S([[19,21],[22.5,20]],7,'#ffc61a',3),S([[32,26],[34,28]],5,'#2f9e5b',4),S([[7,27],[9.5,26]],6,'#ff8fb1',5),S([[3,37.5],[37,36.8]],2.5,'#2f9e5b',6),
+     F('paintball',11,35.8,3,'#1f6fd1'),F('paintball',29,35.6,3,'#d6332a',false,true),F('paintball',21,16.4,2.4,'#f6c21c')]}];
 }

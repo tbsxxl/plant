@@ -206,13 +206,14 @@ $('#greset').addEventListener('click', () => { cur.done = {}; persist(); guide()
 $('#guide').addEventListener('change', e => { const id = e.target.dataset.step; if (!id) return; cur.done[id] = e.target.checked; if (!e.target.checked) delete cur.done[id]; persist(); progress(); });
 
 /* ---------- Vorlagen ---------- */
-const TPLS = templates();
+const TPLS = templates(), FTPLS = filmTemplates(), ALLT = [...TPLS, ...FTPLS];
 function tplList() {
-  $('#tpls').innerHTML = TPLS.map(t => `<button class="di" data-tpl="${t.id}"><span class="th"><img alt="" data-tplimg="${t.id}"></span><b>${esc(t.name)}</b><small>${t.w} × ${t.h} cm</small><span class="use">Als Entwurf übernehmen →</span></button>`).join('');
-  let i = 0; const next = () => { const t = TPLS[i++]; if (!t) return; const im = document.querySelector(`[data-tplimg="${t.id}"]`); if (im) im.src = thumb(t); setTimeout(next, 30); }; setTimeout(next, 120);
+  const card = t => `<button class="di" data-tpl="${t.id}"><span class="th"><img alt="" data-tplimg="${t.id}"></span><b>${esc(t.name)}</b><small>${t.from ? 'inspiriert von ' + esc(t.from) + ' · ' : ''}${t.w} × ${t.h} cm</small><span class="use">Als Entwurf übernehmen →</span></button>`;
+  $('#tpls').innerHTML = TPLS.map(card).join(''); $('#ftpls').innerHTML = FTPLS.map(card).join('');
+  let i = 0; const next = () => { const t = ALLT[i++]; if (!t) return; const im = document.querySelector(`[data-tplimg="${t.id}"]`); if (im) im.src = thumb(t); setTimeout(next, 30); }; setTimeout(next, 120);
 }
-$('#tpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; const t = TPLS.find(x => x.id === b.dataset.tpl);
-  const d = JSON.parse(JSON.stringify(t)); d.id = uid(); d.t = Date.now(); d.done = {}; d.seed = rnd(); drafts.push(d); openDraft(d); saveSoon(); scrollTo({top:0, behavior:'smooth'}); toast('Vorlage „' + t.name + '“ übernommen'); });
+document.querySelectorAll('#tpls,#ftpls').forEach(el => el.addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; const t = ALLT.find(x => x.id === b.dataset.tpl);
+  const d = JSON.parse(JSON.stringify(t)); d.id = uid(); d.t = Date.now(); d.done = {}; delete d.from; drafts.push(d); openDraft(d); saveSoon(); scrollTo({top:0, behavior:'smooth'}); toast('Vorlage „' + t.name + '“ übernommen'); }));
 
 /* ---------- Figuren im Detail: vier Mal-Stufen ---------- */
 const STAGES = {

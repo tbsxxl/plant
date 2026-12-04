@@ -124,3 +124,103 @@ const PAINTED = {
     x.lineWidth = 1.2; x.strokeStyle = '#e8e8e8'; x.stroke(pth(ell(0, -108.5, 2.2, 3.4)));
   }
 };
+
+/* ---------- weitere gemalte Figuren (für die Film- & Serien-Vorlagen) ---------- */
+const DARKP = '#2f2f36';
+Object.assign(PAINTED, {
+  /* Mann im Trenchcoat mit Hut und Koffer, seitlich nach rechts */
+  mantel(x, c) {
+    brushFill(x, 'M-3,-30 L1.5,-30 L-3.5,-3 L-8,-3 Z', DARKP, {box:[-8, -30, 2, -3], seed:101, dir:100});
+    brushFill(x, 'M2,-30 L6.5,-30 L10.5,-3 L6,-3 Z', hx(DARKP, -.15), {box:[2, -30, 11, -3], seed:102, dir:80});
+    brushFill(x, ell(-7.5, -1.8, 4.2, 1.9), BOOT, {box:[-12, -4, -3, 0], seed:103, dir:0}); brushFill(x, ell(9.5, -1.8, 4.2, 1.9), BOOT, {box:[5, -4, 14, 0], seed:104, dir:0});
+    brushFill(x, 'M-8,-80 C-2,-83.5 6,-83.5 9,-80 C11,-65 12,-45 15.5,-27 C8,-24 -6,-24 -12.5,-27 C-10.5,-45 -10,-65 -8,-80 Z', c,
+      {box:[-13, -84, 16, -24], seed:105, dir:95, folds:[['M-2,-75 C-2,-60 -3,-45 -5,-28', -.45, 1], ['M6,-74 C7,-60 9,-45 11,-29', -.45, 1], ['M-9.5,-55 L11,-55', -.55, 1.8], ['M-7,-76 C-7,-65 -7,-50 -8,-35', .5, 1.2]]});
+    brushFill(x, 'M-5,-82 L3,-82 L5,-74 L-1,-77 L-6,-74 Z', hx(c, -.15), {box:[-6, -82, 5, -74], seed:106, dir:0});
+    brushFill(x, 'M5,-78 C9.5,-70 10.5,-60 8.5,-50 L4.5,-50 C5.5,-60 4.5,-70 2,-77 Z', hx(c, -.06), {box:[2, -78, 11, -50], seed:107, dir:95});
+    brushFill(x, ell(6.5, -48, 2.2, 2.4), SKIN, {box:[4, -51, 9, -45], seed:108, dir:0});
+    brushFill(x, 'M2,-46 L14,-46 Q15,-46 15,-45 L15,-36 Q15,-35 14,-35 L2,-35 Q1,-35 1,-36 L1,-45 Q1,-46 2,-46 Z', LEATHER, {box:[1, -46, 15, -35], seed:109, dir:0, folds:[['M1.5,-42 L14.5,-42', -.5, .8]]});
+    brushFill(x, ell(1.5, -88, 5.6, 6.2), SKIN, {box:[-4, -95, 7, -82], seed:110, dir:60});
+    brushFill(x, ell(1.5, -92.5, 10, 2), '#3a3a40', {box:[-9, -95, 12, -90], seed:111, dir:0});
+    brushFill(x, 'M-4.5,-92.5 C-4.5,-99.5 7.5,-99.5 7.5,-92.5 Z', '#44444c', {box:[-5, -100, 8, -92], seed:112, dir:0, folds:[['M-4,-94 L7,-94', -.5, 1.2]]});
+  },
+  /* Gestalt im langen Umhang mit Fellkragen und Speer */
+  waechter(x, c) {
+    x.lineCap = 'round'; x.lineWidth = 1.6; x.strokeStyle = '#7a5a3a'; x.beginPath(); x.moveTo(13, -2); x.lineTo(13, -96); x.stroke();
+    brushFill(x, 'M13,-104 L15.5,-96 L10.5,-96 Z', '#c9ccd1', {box:[10, -104, 16, -96], seed:121, dir:90});
+    brushFill(x, ell(-5, -1.5, 3.5, 1.6), BOOT, {box:[-9, -3, -1, 0], seed:122, dir:0}); brushFill(x, ell(5, -1.5, 3.5, 1.6), BOOT, {box:[1, -3, 9, 0], seed:123, dir:0});
+    brushFill(x, 'M-6,-82 C-12,-70 -16,-40 -18.5,-2.5 L18.5,-2.5 C16,-40 12,-70 6,-82 Z', c,
+      {box:[-19, -82, 19, -2], seed:124, dir:92, folds:[['M-4,-70 C-6,-50 -8,-30 -10,-4', -.5, 1], ['M4,-70 C6,-50 8,-30 9,-4', -.5, 1], ['M-10,-60 C-12,-40 -14,-20 -15,-4', .5, 1.2], ['M0,-72 L0,-4', -.4, .8]]});
+    brushFill(x, ell(14, -50, 2.2, 2.4), SKIN, {box:[11, -53, 17, -47], seed:125, dir:0});
+    brushFill(x, ell(0, -81, 11, 4.4), '#6a5440', {box:[-11, -86, 11, -76], seed:126, dir:90, edge:.4});
+    brushFill(x, ell(0, -88.5, 5.6, 6.2), SKIN, {box:[-6, -95, 6, -82], seed:127, dir:60});
+    brushFill(x, 'M-5.6,-87 C-5.6,-84 -3,-82 0,-82 C3,-82 5.6,-84 5.6,-87 C3,-85.5 -3,-85.5 -5.6,-87 Z', '#3a2618', {box:[-6, -88, 6, -82], seed:128, dir:90});
+    brushFill(x, 'M-7.2,-86 C-8,-96 8,-96 7.2,-86 C5,-92 -5,-92 -7.2,-86 Z', hx(c, -.1), {box:[-8, -96, 8, -86], seed:129, dir:0});
+  },
+  /* Koch in weißer Jacke mit Schürze, trägt einen Teller */
+  koch(x, c) {
+    brushFill(x, 'M-7,-42 L-1,-42 L-2,-3 L-7,-3 Z', DARKP, {box:[-7, -42, -1, -3], seed:131, dir:92});
+    brushFill(x, 'M1,-42 L7,-42 L7,-3 L2,-3 Z', hx(DARKP, -.12), {box:[1, -42, 7, -3], seed:132, dir:88});
+    brushFill(x, ell(-5, -1.6, 3.6, 1.7), BOOT, {box:[-9, -3, -1, 0], seed:133, dir:0}); brushFill(x, ell(5.5, -1.6, 3.6, 1.7), BOOT, {box:[2, -3, 10, 0], seed:134, dir:0});
+    brushFill(x, 'M-11,-78 C-5,-81.5 5,-81.5 11,-78 L12.5,-41 L-12.5,-41 Z', '#f4f1ea', {box:[-13, -82, 13, -41], seed:135, dir:95, folds:[['M-3,-78 L-2,-42', -.25, .8], ['M-8,-72 C-9,-62 -9,-52 -9,-43', -.3, .9]]});
+    [-3.5, 3.5].forEach(bx => [-74, -68, -62].forEach(by => { x.fillStyle = '#9a9a9a'; x.beginPath(); x.arc(bx, by, .9, 0, 7); x.fill(); }));
+    brushFill(x, 'M-9.5,-58 L9.5,-58 L10.5,-24 L-10.5,-24 Z', c, {box:[-11, -58, 11, -24], seed:136, dir:90, folds:[['M-3,-55 L-4,-26', -.45, .9], ['M4,-55 L5,-26', -.45, .9]]});
+    x.lineWidth = 1; x.strokeStyle = hx(c, -.3); x.beginPath(); x.moveTo(-9.5, -58); x.lineTo(-6, -76); x.moveTo(9.5, -58); x.lineTo(6, -76); x.stroke();
+    brushFill(x, 'M-11,-77 C-14,-70 -15,-60 -14,-50 L-10.5,-50 C-11,-58 -10,-68 -8,-75 Z', '#f4f1ea', {box:[-15, -77, -8, -50], seed:137, dir:95});
+    brushFill(x, ell(-12.3, -48.5, 2.2, 2.4), SKIN, {box:[-15, -51, -10, -46], seed:138, dir:0});
+    brushFill(x, 'M10,-77 L15,-75 L22,-83 L19,-86 L13,-80 Z', '#ece8df', {box:[10, -86, 22, -75], seed:139, dir:-50});
+    brushFill(x, ell(21.5, -86, 2.2, 2.2), SKIN, {box:[19, -89, 24, -84], seed:140, dir:0});
+    brushFill(x, ell(24, -88.5, 9, 1.8), '#f7f4ee', {box:[15, -91, 33, -86], seed:141, dir:0}); brushFill(x, ell(24, -89.8, 4, 1.6), '#c0603a', {box:[20, -92, 28, -88], seed:142, dir:0});
+    brushFill(x, ell(0, -87, 5.8, 6.4), SKIN, {box:[-6, -94, 6, -80], seed:143, dir:60});
+    brushFill(x, 'M-5.8,-88 C-6.5,-95.5 6.5,-95.5 5.8,-88 C3.5,-91.5 -3.5,-91.5 -5.8,-88 Z', '#3a2618', {box:[-7, -96, 7, -88], seed:144, dir:0});
+  },
+  /* Besenflieger mit Umhang und gestreiftem Schal, fliegt nach rechts */
+  besen(x, c) {
+    brushFill(x, 'M-29,-43 L-45,-51 L-48,-41 L-46,-31 L-29,-36 Z', '#c9a45a', {box:[-48, -51, -29, -31], seed:151, dir:180, folds:[['M-30,-41 L-46,-46', -.4, .7], ['M-30,-38 L-46,-36', -.4, .7]]});
+    x.lineCap = 'round'; x.lineWidth = 2.2; x.strokeStyle = '#7a5a3a'; x.beginPath(); x.moveTo(-31, -39.5); x.lineTo(34, -50); x.stroke();
+    brushFill(x, 'M-12,-46 L-28,-38 L-30,-32 L-10,-40 Z', c, {box:[-30, -46, -10, -32], seed:152, dir:160});
+    brushFill(x, 'M-2,-47 L7,-37 L5,-33 L-6,-42 Z', DARKP, {box:[-6, -47, 7, -33], seed:153, dir:50}); brushFill(x, ell(7, -34, 3, 1.8), BOOT, {box:[4, -36, 10, -32], seed:154, dir:0});
+    brushFill(x, 'M-10,-76 C-2,-79 6,-77 8,-71 L6,-46 C0,-43 -10,-43 -14,-47 Z', c, {box:[-14, -79, 8, -43], seed:155, dir:110, folds:[['M-4,-72 L-6,-48', -.45, 1], ['M-9,-72 C-10,-62 -11,-54 -12,-48', .5, 1.2]]});
+    brushFill(x, 'M4,-71 L16,-53 L13,-51 L1,-66 Z', hx(c, -.08), {box:[1, -71, 16, -51], seed:156, dir:55}); brushFill(x, ell(15, -51.5, 2.2, 2.2), SKIN, {box:[12, -54, 18, -49], seed:157, dir:0});
+    brushFill(x, 'M-4,-77 L-26,-84 L-24,-78 L-4,-72 Z', '#f6c21c', {box:[-26, -84, -4, -72], seed:158, dir:160, folds:[['M-10,-78 L-11,-74', -.6, 2], ['M-17,-80 L-18,-76', -.6, 2]]});
+    brushFill(x, ell(4, -82.5, 5.6, 6.2), SKIN, {box:[-2, -89, 10, -76], seed:159, dir:60});
+    brushFill(x, 'M-2,-83 C-3,-90 4,-92 9,-88 C7,-87 5,-86.5 3,-87 C1,-85 -1,-84 -2,-83 Z', '#3a2618', {box:[-3, -92, 9, -83], seed:160, dir:150});
+  },
+  /* Fallschirmspringer: Schirm oben, Leinen, Springer hängt darunter */
+  fallschirm(x, c) {
+    const uni = '#5d6440';
+    x.lineWidth = .5; x.strokeStyle = '#4a4a40'; x.beginPath(); [[-40,-70],[-20,-70],[-7,-71],[7,-71],[20,-70],[40,-70]].forEach(p => { x.moveTo(p[0], p[1]); x.lineTo(p[0] < 0 ? -3 : 3, -34); }); x.stroke();
+    brushFill(x, 'M-41,-70 C-39,-99 39,-99 41,-70 C33,-74 24,-73 18,-70 C11,-73.5 -11,-73.5 -18,-70 C-24,-73 -33,-74 -41,-70 Z', c,
+      {box:[-41, -99, 41, -69], seed:171, dir:0, folds:[['M-20,-70 C-20,-82 -14,-92 -4,-96', -.4, .9], ['M20,-70 C20,-82 14,-92 4,-96', -.4, .9], ['M0,-72 L0,-97', -.35, .8], ['M-30,-80 C-26,-90 -16,-95 -8,-96', .5, 1.3]]});
+    brushFill(x, 'M-4,-34 L-9,-46 L-6.5,-47 L-2,-37 Z', uni, {box:[-9, -47, -2, -34], seed:172, dir:60}); brushFill(x, 'M4,-34 L9,-46 L6.5,-47 L2,-37 Z', uni, {box:[2, -47, 9, -34], seed:173, dir:120});
+    brushFill(x, 'M-5,-34 L5,-34 L6,-16 L-6,-16 Z', uni, {box:[-6, -34, 6, -16], seed:174, dir:90, folds:[['M-5,-26 L5,-26', -.5, 1.2]]});
+    brushFill(x, 'M-5.5,-16 L-1,-16 L-2,-3 L-6,-3 Z', hx(uni, -.08), {box:[-6, -16, -1, -3], seed:175, dir:92}); brushFill(x, 'M1,-16 L5.5,-16 L6,-3 L2,-3 Z', hx(uni, -.16), {box:[1, -16, 6, -3], seed:176, dir:88});
+    brushFill(x, ell(-4, -1.6, 3, 1.6), BOOT, {box:[-7, -3, -1, 0], seed:177, dir:0}); brushFill(x, ell(4.5, -1.6, 3, 1.6), BOOT, {box:[1, -3, 8, 0], seed:178, dir:0});
+    brushFill(x, ell(0, -37.5, 3.6, 3.8), SKIN, {box:[-4, -42, 4, -34], seed:179, dir:0});
+    brushFill(x, 'M-4.6,-38 C-4.6,-44 4.6,-44 4.6,-38 Z', '#4a5230', {box:[-5, -44, 5, -38], seed:180, dir:0});
+  },
+  /* Retro-Rakete mit Flossen und Flamme, fliegt schräg nach rechts oben */
+  rakete(x, c) {
+    x.save(); x.translate(0, -48); x.rotate(-.65);
+    brushFill(x, 'M-46,0 L-64,-7 L-59,0 L-64,7 Z', '#ffc61a', {box:[-64, -7, -46, 7], seed:191, dir:0}); brushFill(x, 'M-46,0 L-56,-3.5 L-53,0 L-56,3.5 Z', '#ff4d12', {box:[-56, -4, -46, 4], seed:192, dir:0});
+    brushFill(x, 'M-36,-4 L-50,-20 L-24,-8 Z', hx(c, -.25), {box:[-50, -20, -24, -4], seed:193, dir:0}); brushFill(x, 'M-36,4 L-50,20 L-24,8 Z', hx(c, -.3), {box:[-50, 4, -24, 20], seed:194, dir:0});
+    brushFill(x, 'M-46,0 C-40,-12 10,-15 30,-8 C40,-4 46,-1 50,0 C46,1 40,4 30,8 C10,15 -40,12 -46,0 Z', c, {box:[-46, -15, 50, 15], seed:195, dir:0, folds:[['M-30,-8 C0,-12 20,-10 36,-5', .55, 1.6], ['M-10,-12 L-12,12', -.5, 1.1]]});
+    brushFill(x, ell(18, -1, 6, 6), '#c9ccd1', {box:[12, -7, 24, 5], seed:196, dir:0}); brushFill(x, ell(18, -1, 4.2, 4.2), '#9fdcef', {box:[14, -5, 22, 3], seed:197, dir:-45});
+    brushFill(x, 'M-36,-4 L-24,-8 L-24,8 L-36,4 Z', hx(c, -.35), {box:[-36, -8, -24, 8], seed:198, dir:90});
+    x.restore();
+  },
+  /* Paintball-Spieler, kniend mit Maske und Markierer */
+  paintball(x, c) {
+    const pants = '#3d3f4a';
+    brushFill(x, 'M-6,-31 L2,-31 L-9,-13 L-15,-5 L-21,-7 L-14,-17 Z', hx(pants, -.1), {box:[-21, -31, 2, -5], seed:201, dir:120});
+    brushFill(x, 'M-23,-8 L-14,-6 L-14,-2 L-24,-3 Z', BOOT, {box:[-24, -8, -14, -2], seed:202, dir:0});
+    brushFill(x, 'M1,-31 L10,-31 L14.5,-14 L14.5,-3 L8.5,-3 L8.5,-14 Z', pants, {box:[1, -31, 15, -3], seed:203, dir:80});
+    brushFill(x, 'M7.5,-4 L17.5,-4 C19,-2.5 18.5,-.5 17,0 L7.5,0 Z', BOOT, {box:[7, -4, 19, 0], seed:204, dir:0});
+    brushFill(x, 'M-8,-62 C-2,-66.5 8,-64.5 10.5,-58 L10.5,-30 L-7,-30 Z', c, {box:[-8, -66, 11, -30], seed:205, dir:-20, folds:[['M-2,-60 L-3,-33', -.45, 1], ['M-6,-58 C-6,-50 -6,-42 -6,-34', .5, 1.2]]});
+    brushFill(x, ell(-2, -46, 3, 2.6), '#ff4d12', {box:[-5, -49, 1, -43], seed:206, dir:30});
+    brushFill(x, 'M12,-54.5 L35,-54.5 L35,-50.5 L12,-50.5 Z', '#2a2a2a', {box:[12, -55, 35, -50], seed:207, dir:0}); brushFill(x, ell(20, -58.5, 3.4, 3.2), '#ffc61a', {box:[16, -62, 24, -55], seed:208, dir:0});
+    brushFill(x, 'M5,-59 L22,-53 L21,-49 L4,-54 Z', hx(c, -.08), {box:[4, -59, 22, -49], seed:209, dir:20}); brushFill(x, ell(22.5, -51, 2.2, 2.2), SKIN, {box:[20, -54, 25, -48], seed:210, dir:0});
+    brushFill(x, ell(2, -70, 6, 6.5), SKIN, {box:[-4, -77, 8, -63], seed:211, dir:60});
+    brushFill(x, 'M-4,-72 C-4,-78 6,-79 9,-74 L9.5,-64 L4,-63.5 C1,-66 -3,-67 -4,-72 Z', '#2a2a2a', {box:[-4, -79, 10, -63], seed:212, dir:0});
+    brushFill(x, 'M4,-73 L9.5,-73 L9.5,-68.5 L4,-68.5 Z', '#6fc3ef', {box:[4, -73, 10, -68], seed:213, dir:-45});
+  }
+});

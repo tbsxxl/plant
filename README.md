@@ -55,7 +55,7 @@ Dicke der Grundschicht (2–8 mm). Daraus wird gerechnet:
 - plus 20 % Reserve; Paste wiegt etwa 1,5–1,7 kg pro Liter.
 
 ### Figuren im Detail (Reiter „Figuren“)
-Alle 18 Figuren groß ansehen, mit Pfeilen durchblättern, umfärben und spiegeln. Jede Figur lässt sich in
+Alle 25 Figuren groß ansehen, mit Pfeilen durchblättern, umfärben und spiegeln. Jede Figur lässt sich in
 **vier Mal-Stufen** anzeigen – genau in der Reihenfolge, in der du sie malst:
 
 1. **Umriss** – leicht vorzeichnen oder abpausen
@@ -73,6 +73,22 @@ Neu dabei: **Maler hängend (Rücken)** mit Gurtzeug, Werkzeuggürtel und zwei E
 Sechs fertige Motive – dicke Paste als Landschaft, winzige Figuren darauf: *Fassadenmaler*, *Kletterwand*,
 *Eisbahn*, *Strandtag*, *Gipfelweg*, *Pool in Orange*. Antippen legt eine Kopie unter „Meine Entwürfe“ an.
 Es sind eigene Motive im Stil, keine Nachbauten bestimmter Bilder.
+
+### Inspiriert von Filmen & Serien
+Sieben Vorlagen, die Stimmung und typische Motive aufgreifen – bewusst **ohne** echte Filmfiguren, Logos oder Wappen:
+
+| Vorlage | inspiriert von | Motiv |
+|---|---|---|
+| Insel im Sturm | Shutter Island | graue Sturminsel, Leuchtturm, zwei Männer im Trenchcoat, Fähre |
+| Die Mauer aus Eis | Game of Thrones | riesiger Eiswall, Wachen in Umhängen mit Speeren |
+| Küchen-Rush | The Bear | Edelstahl-Theke, Köche in weißen Jacken und Schürzen |
+| Besenflug bei Nacht | Harry Potter | Nachthimmel, Mond aus Paste, Besenflieger mit Schals |
+| Absprung über den Feldern | Band of Brothers | Dämmerung, Felder in Oliv und Ocker, Fallschirmspringer |
+| Retro-Zukunft | Futurama | gläserne Röhrenbahn, bunte Stadt, Retro-Raketen |
+| Paintball auf dem Campus | Community | dicke Farbkleckse, Paintball-Spieler in Deckung |
+
+Dafür gibt es sieben neue gemalte Figuren: Mann im Trenchcoat, Gestalt im Umhang, Koch, Besenflieger,
+Fallschirmspringer, Retro-Rakete, Paintball-Spieler.
 
 ### Entwürfe
 Neuer Entwurf, Duplizieren, Löschen (zweimal tippen). **Sichern** lädt eine `.json`-Datei mit allen
