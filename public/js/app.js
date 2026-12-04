@@ -1,7 +1,7 @@
 /* Impasto-Skizzenbuch – Bedienung, Speichern, Ansichten */
 'use strict';
 {
-let drafts = [], cur = null, tool = 'strich', figType = 'maler', figSize = 5, figColor = '#23407a', strokeColor = W8, strokeW = 4;
+let drafts = [], cur = null, tool = 'strich', figType = 'haenger', figSize = 5, figColor = '#23407a', strokeColor = W8, strokeW = 4;
 let sel = null, hist = [], future = [], grid = false, showLab = false, sliding = false, drag = null, live = null, saveT = 0, delArm = 0, raf = 0, view = 'design';
 
 function blank() { return {id:uid(), name:'Entwurf ' + (drafts.length + 1), notes:'', w:cur ? cur.w : 50, h:cur ? cur.h : 70, bg:cur ? cur.bg : '#ff4d12', seed:rnd(), thick:3, items:[], done:{}}; }
@@ -43,7 +43,7 @@ function panel() {
     <div class="lab">Höhe <span id="vv">${f1(it.h)} cm</span></div><input type="range" min="1" max="25" step="0.1" value="${it.h}" data-k="h">
     <div class="lab">Farbe</div><div class="row">${sw(FIGC, it.color, 'fc')}</div>
     <label class="chk"><input type="checkbox" data-act="rope" ${it.rope ? 'checked' : ''}> Seil bis zur Oberkante</label>
-    <div class="row"><button class="act" data-act="flip">Spiegeln</button><button class="act" data-act="copy">Kopieren</button><button class="act" data-act="front">Nach vorn</button><button class="act warn" data-act="rm">Entfernen</button></div>`; }
+    <div class="row"><button class="act" data-act="flip">Spiegeln</button><button class="act" data-act="detail">Im Detail</button><button class="act" data-act="copy">Kopieren</button><button class="act" data-act="front">Nach vorn</button><button class="act warn" data-act="rm">Entfernen</button></div>`; }
   else if (it) { h = `<h2>${lab[sel]} · Spachtelstrich</h2><div class="stat"><span>Länge <b>${f1(len(it.pts))} cm</b></span><span>Paste <b>ca. ${Math.round(len(it.pts)*it.w*.6)} ml</b></span></div><p>Diesen Strich ziehst du später in einem Zug.</p>
     <div class="lab">Breite <span id="vv">${f1(it.w)} cm</span></div><input type="range" min="1" max="14" step="0.5" value="${it.w}" data-k="w">
     <div class="lab">Farbe</div><div class="row">${sw(PAINT, it.color, 'pc')}<input type="color" data-act="pcc" value="${esc(it.color)}" aria-label="Eigene Strichfarbe"></div>
@@ -53,13 +53,14 @@ function panel() {
     <div class="lab">Farbe</div><div class="row">${sw(PAINT, strokeColor, 'pc')}<input type="color" data-act="pcc" value="${esc(strokeColor)}" aria-label="Eigene Strichfarbe"></div>`; }
   else if (tool === 'figur') { h = `<h2>Figur setzen</h2><p>Figur wählen und auf die Leinwand tippen. Der Punkt, auf den du tippst, ist ihr Fuß.</p>
     <div class="figs">${TYPES.map(([t, n]) => `<button class="fb ${t === figType ? 'on' : ''}" data-act="ft" data-v="${t}"><canvas data-prev="${t}" width="112" height="112"></canvas>${n}</button>`).join('')}</div>
+    <button class="act wide" data-act="detail">Gewählte Figur im Detail ansehen →</button>
     <div class="lab">Höhe neuer Figuren <span id="vv">${f1(figSize)} cm</span></div><input type="range" min="1" max="25" step="0.5" value="${figSize}" data-k="fs">
     <div class="lab">Farbe</div><div class="row">${sw(FIGC, figColor, 'fc')}</div>`; }
   else h = `<h2>Auswählen</h2><p>Tippe einen Strich oder eine Figur an, um sie zu verschieben, umzufärben, zu kopieren oder zu entfernen. Pfeiltasten schieben das Gewählte um 0,5 cm.</p>`;
   const el = $('#ctx'); el.innerHTML = h;
   const fp = $('#fprev'); if (fp && it) { const W = fp.clientWidth || 300, Hh = Math.round(W*.75), r2 = Math.min(2.5, devicePixelRatio || 1); fp.width = W*r2; fp.height = Hh*r2; const x = fp.getContext('2d'); x.fillStyle = cur.bg; x.fillRect(0,0,fp.width,fp.height);
     const k2 = Hh*r2*.78/1.12, f2 = {...it, x:0, y:0, h:1, rope:false}; x.save(); x.translate(fp.width*(it.type === 'maler' ? (it.flip ? .66 : .34) : .5), Hh*r2*.92); drawFig(x, f2, k2); x.restore(); }
-  el.querySelectorAll('canvas[data-prev]').forEach(c => { const x = c.getContext('2d'); x.translate(56, 104); x.scale(.92, .92); paintFig(x, c.dataset.prev, figColor); });
+  el.querySelectorAll('canvas[data-prev]').forEach(c => { const x = c.getContext('2d'); x.translate(56, 106); x.scale(.82, .82); paintFig(x, c.dataset.prev, figColor); });
 }
 function mat() {
   const A = amounts(cur), figs = cur.items.filter(i => i.k === 'f');
@@ -91,11 +92,11 @@ function resize(w, h) {
 
 /* ---------- Ansichten ---------- */
 function setView(v) {
-  view = v; $('#view-design').hidden = v !== 'design'; $('#view-guide').hidden = v !== 'guide';
+  view = v; $('#view-design').hidden = v !== 'design'; $('#view-guide').hidden = v !== 'guide'; $('#view-figs').hidden = v !== 'figs';
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
-  if (v === 'guide') guide(); else fit();
+  if (v === 'guide') guide(); else if (v === 'figs') figsView(); else fit();
   scrollTo({top:0});
-  try { history.replaceState(null, '', v === 'guide' ? '#anleitung' : '#'); } catch (e) {}
+  try { history.replaceState(null, '', v === 'guide' ? '#anleitung' : v === 'figs' ? '#figuren' : '#'); } catch (e) {}
 }
 function guide() {
   const el = $('#guide'); el.innerHTML = guideHTML(cur, cur.done || (cur.done = {}));
@@ -138,7 +139,7 @@ function hit(p) {
 }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} const p = toCm(e);
   if (tool === 'strich') { live = {k:'s', pts:[p], w:strokeW, color:strokeColor, seed:rnd()}; sel = null; drag = {mode:'draw'}; }
-  else if (tool === 'figur') { pushHist(); cur.items.push(F(figType, p[0], p[1], figSize, figColor, figType === 'maler')); setTool('wahl'); sel = cur.items.length - 1; changed(); }
+  else if (tool === 'figur') { pushHist(); cur.items.push(F(figType, p[0], p[1], figSize, figColor, ['maler','haenger'].includes(figType))); setTool('wahl'); sel = cur.items.length - 1; changed(); }
   else { sel = hit(p); drag = sel != null ? {mode:'move', last:p, moved:false, excl:null} : null; drawSoon(); panel(); } });
 cv.addEventListener('pointermove', e => { if (!drag) return; const p = toCm(e);
   if (drag.mode === 'draw') { const l = live.pts[live.pts.length - 1]; if (Math.hypot(p[0]-l[0], p[1]-l[1]) > .4) { live.pts.push(p); drawSoon(); } }
@@ -159,6 +160,7 @@ ctx.addEventListener('input', e => { const t = e.target, k = t.dataset.k, it = s
 ctx.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.act === 'pcc') { sliding = false; panel(); } });
 ctx.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'pcc') return; const a = b.dataset.act, v = b.dataset.v, it = sel != null ? cur.items[sel] : null;
   if (a === 'ft') { figType = v; panel(); return; }
+  if (a === 'detail') { fgType = it && it.k === 'f' ? it.type : figType; fgColor = it && it.k === 'f' ? it.color : figColor; fgStage = 4; setView('figs'); return; }
   if (a === 'pc') { if (it) { pushHist(); it.color = v; } else strokeColor = v; }
   else if (a === 'fc') { if (it) { pushHist(); it.color = v; } else { figColor = v; } }
   else if (!it) return;
@@ -202,6 +204,68 @@ $('#back').addEventListener('click', () => setView('design'));
 $('#print').addEventListener('click', () => print());
 $('#greset').addEventListener('click', () => { cur.done = {}; persist(); guide(); toast('Häkchen zurückgesetzt'); });
 $('#guide').addEventListener('change', e => { const id = e.target.dataset.step; if (!id) return; cur.done[id] = e.target.checked; if (!e.target.checked) delete cur.done[id]; persist(); progress(); });
+
+/* ---------- Vorlagen ---------- */
+const TPLS = templates();
+function tplList() {
+  $('#tpls').innerHTML = TPLS.map(t => `<button class="di" data-tpl="${t.id}"><span class="th"><img alt="" data-tplimg="${t.id}"></span><b>${esc(t.name)}</b><small>${t.w} × ${t.h} cm</small><span class="use">Als Entwurf übernehmen →</span></button>`).join('');
+  let i = 0; const next = () => { const t = TPLS[i++]; if (!t) return; const im = document.querySelector(`[data-tplimg="${t.id}"]`); if (im) im.src = thumb(t); setTimeout(next, 30); }; setTimeout(next, 120);
+}
+$('#tpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; const t = TPLS.find(x => x.id === b.dataset.tpl);
+  const d = JSON.parse(JSON.stringify(t)); d.id = uid(); d.t = Date.now(); d.done = {}; d.seed = rnd(); drafts.push(d); openDraft(d); saveSoon(); scrollTo({top:0, behavior:'smooth'}); toast('Vorlage „' + t.name + '“ übernommen'); });
+
+/* ---------- Figuren im Detail: vier Mal-Stufen ---------- */
+const STAGES = {
+  1: '<b>Umriss vorzeichnen:</b> mit weichem Bleistift oder Pastellkreide ganz leicht, oder mit der Pause aus der Anleitung übertragen. Erst die Proportionen prüfen – der Kopf ist etwa ein Siebtel der Höhe.',
+  2: '<b>Silhouette füllen:</b> die ganze Figur einmal deckend in der Hauptfarbe ausmalen. Auf dunklem oder knalligem Grund vorher weiß unterlegen, dann leuchten die Farben.',
+  3: '<b>Farbflächen:</b> Haut, Hose, Schuhe, Helm, Eimer … jede Fläche flach und deckend setzen. Erst die großen, dann die kleinen Flächen, dünne Linien zuletzt mit dem Liner.',
+  4: '<b>Licht &amp; Schatten:</b> Licht kommt von links oben. Links und oben eine hellere Kante (Farbe + Weiß), rechts und unten dunkler (Farbe + etwas Braun). Zum Schluss der Schlagschatten rechts unten auf die Paste und winzige weiße Glanzpunkte.'
+};
+let fgType = 'haenger', fgStage = 4, fgFlip = false, fgColor = '#1fb5a8';
+const bgPatch = {};
+function patch(W) { const key = cur.bg + (cur.tex || '') + W; if (!bgPatch[key]) bgPatch[key] = paint({w:12, h:12, bg:cur.bg, seed:7, items:[], tex:cur.tex}, W); return bgPatch[key]; }
+function drawStage(cv, type, color, flip, stage, W) {
+  const x = cv.getContext('2d'); cv.width = W; cv.height = W; x.drawImage(patch(W), 0, 0, W, W);
+  const k = W*.0062, f = {type, color, flip, rope:['haenger','maler','kletterer'].includes(type), h:100, x:W/2/k + (type === 'maler' ? (flip ? 18 : -18) : 0), y:W*.9/k};
+  if (stage === 4) { drawFig(x, f, k); return; }
+  if (stage === 3) { FIGFLAT = true; drawFig(x, {...f, rope:false}, k, true); FIGFLAT = false; return; }
+  const fc = figCanvas(f, f.h*k/100), sil = document.createElement('canvas'); sil.width = fc.width; sil.height = fc.height; const s2 = sil.getContext('2d');
+  s2.drawImage(fc, 0, 0); s2.globalCompositeOperation = 'source-in'; s2.fillStyle = stage === 1 ? '#1c1712' : color; s2.fillRect(0, 0, sil.width, sil.height);
+  const px = f.x*k - fc.ox, py = f.y*k - fc.oy;
+  if (stage === 2) { x.drawImage(sil, px, py); return; }
+  const o = document.createElement('canvas'); o.width = sil.width; o.height = sil.height; const oc = o.getContext('2d'), r = Math.max(1.2, W/400);
+  for (let a = 0; a < 8; a++) oc.drawImage(sil, Math.cos(a*Math.PI/4)*r, Math.sin(a*Math.PI/4)*r);
+  oc.globalCompositeOperation = 'destination-out'; oc.drawImage(sil, 0, 0);
+  x.globalAlpha = .8; x.drawImage(o, px, py); x.globalAlpha = 1;
+}
+function figsView() {
+  const list = $('#fgList');
+  if (!list.children.length || list.dataset.bg !== cur.bg + (cur.tex || '')) {
+    list.dataset.bg = cur.bg + (cur.tex || '');
+    list.innerHTML = TYPES.map(([t, n]) => `<button class="fg-it" data-fg="${t}"><canvas width="220" height="220"></canvas>${n}</button>`).join('');
+    list.querySelectorAll('[data-fg]').forEach(b => drawStage(b.querySelector('canvas'), b.dataset.fg, ['haenger'].includes(b.dataset.fg) ? '#1fb5a8' : '#23407a', false, 4, 220));
+  }
+  fgShow();
+}
+function fgShow() {
+  const nm = TYPES.find(t => t[0] === fgType)[1];
+  $('#fgName').textContent = nm;
+  document.querySelectorAll('[data-fg]').forEach(b => b.classList.toggle('on', b.dataset.fg === fgType));
+  document.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.st === fgStage));
+  const W = Math.min(1100, Math.round(($('#fgCv').clientWidth || 500)*Math.min(2.5, devicePixelRatio || 1)));
+  drawStage($('#fgCv'), fgType, fgColor, fgFlip, fgStage, W);
+  $('#fgStageTxt').innerHTML = STAGES[fgStage];
+  $('#fgCols').innerHTML = sw(FIGC, fgColor, 'fgc');
+  $('#fgTip').textContent = FIG_TIPS[fgType] || '';
+  $('#fgPaints').textContent = [colorName(fgColor), ...(FIG_PAINTS[fgType] || [])].filter((v, i, a) => a.indexOf(v) === i).join(' · ') + ' · Pinsel: ' + brushFor(4);
+}
+$('#fgList').addEventListener('click', e => { const b = e.target.closest('[data-fg]'); if (!b) return; fgType = b.dataset.fg; fgFlip = false; fgShow(); if (innerWidth < 900) $('#fgDet').scrollIntoView({behavior:'smooth'}); });
+$('#fgStages').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; fgStage = +b.dataset.st; fgShow(); });
+$('#fgCols').addEventListener('click', e => { const b = e.target.closest('[data-act=fgc]'); if (!b) return; fgColor = b.dataset.v; fgShow(); });
+$('#fgFlip').addEventListener('click', () => { fgFlip = !fgFlip; fgShow(); });
+const fgStep = d => { const i = TYPES.findIndex(t => t[0] === fgType); fgType = TYPES[(i + d + TYPES.length) % TYPES.length][0]; fgFlip = false; fgShow(); };
+$('#fgPrev').addEventListener('click', () => fgStep(-1)); $('#fgNext').addEventListener('click', () => fgStep(1));
+$('#fgUse').addEventListener('click', () => { figType = fgType; figColor = fgColor; setView('design'); setTool('figur'); toast('Jetzt auf die Leinwand tippen'); });
 
 /* ---------- Mal-Modus: ein Schritt nach dem anderen ---------- */
 const mm = {list:[], i:0, lock:null, tick:0};
@@ -269,7 +333,7 @@ addEventListener('keydown', e => {
 /* ---------- Start ---------- */
 try { const t = localStorage.getItem('impasto-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 new ResizeObserver(() => fit()).observe($('#wrap'));
-load(); setTool('strich'); openDraft(cur);
-if (location.hash === '#anleitung') setView('guide');
+load(); setTool('strich'); openDraft(cur); tplList();
+if (location.hash === '#anleitung') setView('guide'); else if (location.hash === '#figuren') setView('figs');
 setTimeout(() => { drafts.forEach(d => { if (!d.thumb) d.thumb = thumb(d); }); persist(); list(); }, 60);
 }

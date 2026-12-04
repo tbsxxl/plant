@@ -2,6 +2,11 @@
 'use strict';
 
 const FIG_TIPS = {
+  haenger: 'Von hinten gesehen, hängt ruhig am Seil. Reihenfolge: Jeans-Beine leicht gespreizt → dunkle Stiefel → zwei Eimer seitlich (grün und gelb) mit Pinselstielen → brauner Werkzeuggürtel → Hemd in Figurfarbe mit ein paar dunklen Falten → braunes Gurtzeug als „H“ → Arme hängend → Nacken, Haaransatz → gelber Helm → silberner Karabiner. Das Seil zuletzt bis zur Oberkante.',
+  kletterer: 'Von hinten an der Wand: ein Arm weit nach oben zum Griff, ein Bein seitlich angezogen. Roter Klettergurt, weißer Chalkbag, weißer Helm. Die Griffe als bunte Punkte unter Händen und Füßen.',
+  eislauf: 'Seitlich, nach vorn gebeugt, ein Bein weit nach hinten gestreckt. Weiße Schlittschuhe mit silberner Kufe, Jacke in Figurfarbe, langer weißer Schal mit roter Spitze, rote Mütze mit Bommel.',
+  wanderer: 'Seitlich im Schritt. Erst den großen gelben Rucksack mit grüner Isomatte oben, dann Jacke in Figurfarbe, braune Hose, dunkle Schuhe, Wanderstock schräg nach vorn.',
+  schirm: 'Erst Handtuch (weiß mit Streifen) und die liegende Person, dann der Stock, zuletzt der Schirm: Segmente abwechselnd Figurfarbe und Weiß, die Spitze etwas dunkler.',
   maler: 'Rücken zum Betrachter. Reihenfolge: Jeans-Beine (eins gestreckt, eins angewinkelt gegen die Paste gestemmt) → weißes Shirt → Weste in Figurfarbe → gelbe Gurte als X → Helm → Farbrolle am langen Stiel. Die Rolle zeigt immer auf den Strich, den der Maler „gerade malt“.',
   watt: 'Gelbe Regenjacke als Rechteck mit runden Ecken, Hose in Figurfarbe, nackte Unterschenkel in Hautton, kleiner grauer Eimer in der Hand, gelber Südwester.',
   kutter: 'Erst den Rumpf als Trapez in Figurfarbe, darauf eine weiße Linie und das weiße Steuerhaus mit zwei hellblauen Fenstern. Mast und Takelage zuletzt mit dem feinsten Pinsel in Dunkelbraun.',
@@ -17,6 +22,8 @@ const FIG_TIPS = {
   leuchtturm: 'Vier Ringe von unten nach oben, abwechselnd Figurfarbe und Gelb, nach oben schmaler. Darauf dunkles Geländer, hellgelbe Laterne, rotes Dach, dunkle Tür.'
 };
 const FIG_PAINTS = {
+  haenger: ['Hautton','Jeansblau','Dunkelbraun','Gelb','Grün','Grau'], kletterer: ['Hautton','Dunkelgrau','Rot','Weiß'], eislauf: ['Hautton','Dunkelgrau','Weiß','Rot'],
+  wanderer: ['Hautton','Braun','Senfgelb','Grün'], schirm: ['Hautton','Weiß','Türkis','Rot'],
   maler: ['Hautton','Jeansblau','Weiß','Gelb','Dunkelbraun'], watt: ['Hautton','Gelb','Grau'], kutter: ['Weiß','Hellblau','Gelb','Dunkelbraun'],
   surf: ['Hautton','Weiß','Braun'], schwimmer: ['Hautton','Weiß'], ski: ['Hautton','Dunkelgrau','Rot'], golfer: ['Hautton','Dunkelgrau','Weiß'],
   kicker: ['Hautton','Weiß','Dunkelbraun'], torwart: ['Hautton','Dunkelgrau','Weiß'], ball: ['Weiß','Schwarz'], tor: ['Weiß'],

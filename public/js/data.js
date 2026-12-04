@@ -6,7 +6,7 @@ const FMTS = [[30,30],[40,40],[40,50],[50,50],[50,70],[60,80],[80,80],[70,50],[1
 const BGS = [['Orange','#ff4d12'],['Blau','#1f6fd1'],['Himmel','#6fc3ef'],['Grün','#2f9e5b'],['Rosa','#ff8fb1'],['Senf','#e3a81c'],['Rot','#c8102e'],['Weiß','#efece6'],['Schwarz','#1d1b1a']];
 const PAINT = [['Weiß','#f7f4ee'],['Orange','#ff4d12'],['Blau','#1f6fd1'],['Türkis','#1fb5a8'],['Gelb','#ffc61a'],['Rosa','#ff8fb1'],['Grün','#2f9e5b'],['Rot','#d6332a'],['Schwarz','#1d1b1a']];
 const FIGC = [['Westengrün','#2f8a4a'],['Marine','#23407a'],['Rot','#d6332a'],['Gelb','#f6c21c'],['Weiß','#f4f1ea'],['Türkis','#1fb5a8'],['Schwarz','#2a2420']];
-const TYPES = [['maler','Maler am Seil'],['watt','Wattwanderer'],['kutter','Kutter'],['surf','Surfer'],['schwimmer','Schwimmer'],['ski','Skifahrer'],['golfer','Golfer'],['kicker','Fußballer'],['torwart','Torwart'],['ball','Ball'],['tor','Tor'],['fan','Fan mit Schal'],['leuchtturm','Leuchtturm']];
+const TYPES = [['haenger','Maler hängend (Rücken)'],['maler','Maler mit Rolle'],['kletterer','Kletterer'],['eislauf','Eisläufer'],['wanderer','Wanderer'],['schirm','Sonnenschirm'],['watt','Wattwanderer'],['kutter','Kutter'],['surf','Surfer'],['schwimmer','Schwimmer'],['ski','Skifahrer'],['golfer','Golfer'],['kicker','Fußballer'],['torwart','Torwart'],['ball','Ball'],['tor','Tor'],['fan','Fan mit Schal'],['leuchtturm','Leuchtturm']];
 const HINTS = {
   strich: 'Mit Finger oder Maus über die Leinwand ziehen: So entsteht ein Spachtelstrich.',
   figur: 'Figur wählen, dann auf die Leinwand tippen. Der Tipp-Punkt ist ihr Fuß.',
@@ -71,4 +71,25 @@ function examples() {
    items:[S([[6,14],[35,13],[64,15]],6,'#1fb5a8',4),S([[6,25],[35,24.4],[64,26]],6,'#1fb5a8',8),S([[6,36],[35,36],[64,37]],6,'#1fb5a8',12),F('schwimmer',20,14.6,3,'#d6332a'),F('schwimmer',45,25.6,3,'#f6c21c',false,true),F('schwimmer',30,37,3,'#23407a')]},
   {id:'ex-golf',name:'Grüner Abschlag',w:40,h:50,bg:'#e3a81c',seed:91,thick:3,notes:'Ein großer grüner Bogen als Fairway auf Senfgelb, ganz oben ein einzelner Golfer.',
    items:[S([[4,40],[13,35],[23,33],[31,28],[35,19]],8,'#2f9e5b',17),F('golfer',29,29.4,3,'#f4f1ea')]}];
+}
+
+/* ---------- Vorlagen im Bronkhorst-Stil: dicke Paste als Landschaft, winzige Figuren darauf (eigene Motive) ---------- */
+function templates() {
+  const oval = []; for (let i = 0; i <= 16; i++) { const a = i/16*Math.PI*2; oval.push([25 + Math.cos(a)*15, 27 + Math.sin(a)*9]); }
+  return [
+  {id:'tpl-fassade', name:'Fassadenmaler', w:50, h:70, bg:'#6fc3ef', seed:301, thick:3, tex:'rillen', notes:'Drei dicke weiße Bahnen, als würde gerade eine Wand gestrichen. An jedem Bahnende hängt ein Maler mit Rolle, unten ruht einer mit seinen Eimern am Seil.',
+   items:[S([[6,20],[24,19.6],[40,20.4]],6,W8,11),S([[6,34],[20,34.4],[31,33.8]],6,W8,12),S([[6,48],[14,47.6],[20,48.2]],6,W8,13),
+     F('maler',44.6,24.8,5,'#23407a',true,true),F('maler',35.6,38.8,5,'#2f8a4a',true,true),F('maler',24.6,52.8,5,'#d6332a',true,true),F('haenger',13,64,6.5,'#1fb5a8',true)]},
+  {id:'tpl-kletter', name:'Kletterwand', w:40, h:60, bg:'#1f6fd1', seed:302, thick:3, tex:'rillen', notes:'Ein einziger, sehr dicker weißer Strich von oben nach unten ist die Wand. Drei Kletterer an Seilen, unten ein Wanderer als Größenvergleich.',
+   items:[S([[18,5],[19.5,20],[18.5,36],[20.5,55]],10,W8,7),F('kletterer',17,17,3,'#d6332a',true),F('kletterer',21.5,33,2.8,'#f6c21c',true),F('kletterer',17.5,48,3,'#23407a',true),F('wanderer',31,57.5,3,'#2f9e5b')]},
+  {id:'tpl-eis', name:'Eisbahn', w:50, h:50, bg:'#ff8fb1', seed:303, thick:3, tex:'rillen', notes:'Ein geschlossenes weißes Oval als Eisbahn auf Rosa. Kleine Eisläufer mit bunten Schals drehen ihre Runden.',
+   items:[S(oval,6,W8,21),F('eislauf',20,19.2,2.6,'#23407a'),F('eislauf',33,19.8,2.5,'#d6332a',false,true),F('eislauf',39.5,28.6,2.4,'#2f8a4a',false,true),F('eislauf',12,32,2.6,'#1fb5a8'),F('eislauf',27,36.6,2.5,'#f6c21c',false,true)]},
+  {id:'tpl-strand', name:'Strandtag', w:40, h:50, bg:'#1fb5a8', seed:304, thick:3, tex:'rillen', notes:'Ein breiter gelber Strich ist der Strand, darunter eine dünne weiße Schaumlinie. Zwei Sonnenschirme, Schwimmer im türkisen Wasser.',
+   items:[S([[2,30],[12,27],[25,26.5],[38,22]],10,'#ffc61a',5),S([[3,36.4],[13,33.4],[25,33],[38,28.6]],1.6,W8,2),F('schirm',13,29.4,5,'#d6332a'),F('schirm',28,27.8,4.6,'#23407a'),
+     F('schwimmer',12,43,2.2,'#d6332a'),F('schwimmer',25,41,2,'#f6c21c',false,true),F('surf',30,13,2.4,'#23407a')]},
+  {id:'tpl-gipfel', name:'Gipfelweg', w:40, h:60, bg:'#2f9e5b', seed:305, thick:3, tex:'rillen', notes:'Ein weißer Serpentinenweg windet sich nach oben. Wanderer mit großen Rucksäcken – je höher, desto kleiner.',
+   items:[S([[7,56],[30,50],[11,42],[29,34],[13,26],[25,18],[20,10]],3.4,W8,9),F('wanderer',22,52.6,2.6,'#d6332a'),F('wanderer',17,39.4,2.3,'#23407a',false,true),F('wanderer',21,28.2,2,'#f6c21c'),F('wanderer',22.4,13.6,1.7,'#f4f1ea',false,true)]},
+  {id:'tpl-pool', name:'Pool in Orange', w:50, h:40, bg:'#ff4d12', seed:306, thick:3, tex:'rillen', notes:'Ein sehr breiter türkiser Strich ist das Becken, Schwimmer darin, oben und unten Sonnenschirme am Beckenrand.',
+   items:[S([[5,20],[25,19],[45,21]],13,'#1fb5a8',4),F('schwimmer',15,19,2.6,'#d6332a'),F('schwimmer',29,22,2.6,'#f6c21c',false,true),F('schwimmer',38,17,2.4,'#23407a'),
+     F('schirm',12,11.6,4,'#1f6fd1'),F('schirm',37,34.6,4,'#d6332a')]}];
 }

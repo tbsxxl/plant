@@ -17,6 +17,7 @@
   <div class="brand"><span class="logo" aria-hidden="true"></span><span>Impasto<b>-Skizzenbuch</b></span></div>
   <nav class="tabs" role="tablist" aria-label="Ansicht">
     <button role="tab" id="tab-design" data-view="design" aria-selected="true">Entwerfen</button>
+    <button role="tab" id="tab-figs" data-view="figs" aria-selected="false">Figuren</button>
     <button role="tab" id="tab-guide" data-view="guide" aria-selected="false">Anleitung</button>
   </nav>
   <div class="bar-actions">
@@ -97,6 +98,12 @@
     </section>
   </main>
 
+  <section class="band drafts tpls">
+    <div class="dh"><h2>Vorlagen im Bronkhorst-Stil</h2></div>
+    <p class="note top">Dicke Paste als Landschaft, winzige Figuren darauf – eigene Motive zum Nachmalen. Antippen legt eine Kopie unter „Meine Entwürfe“ an, die du frei ändern kannst.</p>
+    <div class="list" id="tpls"></div>
+  </section>
+
   <section class="band drafts">
     <div class="dh">
       <h2>Meine Entwürfe</h2>
@@ -111,6 +118,33 @@
     <div class="list" id="list"></div>
     <p class="note">Entwürfe werden automatisch in diesem Browser gespeichert. Mit „Sichern“ bekommst du eine Datei, die du auf einem anderen Gerät wieder „Laden“ kannst.</p>
   </section>
+</div>
+
+<!-- ================= FIGUREN ================= -->
+<div id="view-figs" class="view" hidden>
+  <section class="intro">
+    <h1>Figuren im Detail</h1>
+    <p>Jede Figur groß ansehen – und so malen, wie sie entsteht: in vier Stufen vom Umriss bis zu Licht und Schatten.</p>
+  </section>
+  <div class="fg-wrap">
+    <div class="fg-list" id="fgList" role="listbox" aria-label="Figuren"></div>
+    <article class="card fg-det" id="fgDet">
+      <header class="fg-head">
+        <button class="icon" id="fgPrev" aria-label="Vorherige Figur"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+        <h2 id="fgName"></h2>
+        <button class="icon" id="fgNext" aria-label="Nächste Figur"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      </header>
+      <div class="seg fg-stages" id="fgStages" role="tablist" aria-label="Mal-Stufe">
+        <button class="tb" data-st="1">1 Umriss</button><button class="tb" data-st="2">2 Silhouette</button><button class="tb" data-st="3">3 Farbflächen</button><button class="tb" data-st="4">4 Licht &amp; Schatten</button>
+      </div>
+      <canvas id="fgCv" class="fg-cv" aria-label="Figur groß"></canvas>
+      <p class="fg-stagetxt" id="fgStageTxt"></p>
+      <div class="lab">Farbe</div><div class="row" id="fgCols"></div>
+      <div class="row"><button class="act" id="fgFlip">Spiegeln</button><button class="act primary" id="fgUse">Auf die Leinwand setzen</button></div>
+      <h3 class="fg-h3">So malst du sie</h3><p id="fgTip"></p>
+      <h3 class="fg-h3">Farben</h3><p id="fgPaints"></p>
+    </article>
+  </div>
 </div>
 
 <!-- ================= ANLEITUNG ================= -->

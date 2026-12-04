@@ -54,6 +54,24 @@ Dicke der Grundschicht (2–8 mm). Daraus wird gerechnet:
 - Striche = Länge × Breite × ca. 5 mm Höhe
 - plus 20 % Reserve; Paste wiegt etwa 1,5–1,7 kg pro Liter.
 
+### Figuren im Detail (Reiter „Figuren“)
+Alle 18 Figuren groß ansehen, mit Pfeilen durchblättern, umfärben und spiegeln. Jede Figur lässt sich in
+**vier Mal-Stufen** anzeigen – genau in der Reihenfolge, in der du sie malst:
+
+1. **Umriss** – leicht vorzeichnen oder abpausen
+2. **Silhouette** – einmal deckend in der Hauptfarbe füllen
+3. **Farbflächen** – Haut, Hose, Schuhe, Helm, Eimer … flach und deckend
+4. **Licht & Schatten** – helle Kante links oben, dunkle Seite rechts unten, Schlagschatten, Glanzpunkte
+
+Dazu stehen die Mal-Tipps und die Farbliste. „Auf die Leinwand setzen“ übernimmt Figur und Farbe in den Editor.
+Neu dabei: **Maler hängend (Rücken)** mit Gurtzeug, Werkzeuggürtel und zwei Eimern am Seil, **Kletterer**,
+**Eisläufer**, **Wanderer** und **Sonnenschirm**.
+
+### Vorlagen im Bronkhorst-Stil
+Sechs fertige Motive – dicke Paste als Landschaft, winzige Figuren darauf: *Fassadenmaler*, *Kletterwand*,
+*Eisbahn*, *Strandtag*, *Gipfelweg*, *Pool in Orange*. Antippen legt eine Kopie unter „Meine Entwürfe“ an.
+Es sind eigene Motive im Stil, keine Nachbauten bestimmter Bilder.
+
 ### Entwürfe
 Neuer Entwurf, Duplizieren, Löschen (zweimal tippen). **Sichern** lädt eine `.json`-Datei mit allen
 Entwürfen herunter, **Laden** liest sie wieder ein – so kommst du auf ein anderes Gerät.
