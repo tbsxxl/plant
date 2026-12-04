@@ -52,6 +52,7 @@ function paintFor(d, W, excl, cache, cap) {
 /* ---------- Figuren (Koordinaten: Fuß bei 0/0, 100 Einheiten = Figurhöhe) ---------- */
 let FIGFLAT = false; /* true = nur flache Farbflächen, ohne Licht und Schatten (Mal-Stufe 3) */
 function paintFig(x, type, c) {
+  if (typeof PAINTED !== 'undefined' && PAINTED[type]) { PAINTED[type](x, c); return; }
   const skin = '#e9b48f', dark = '#2a2420', helm = '#f6c21c', white = '#f4f1ea', pants = '#33343d';
   const lin = (a,b,cc,d2,col) => { if (FIGFLAT) return col; const g = x.createLinearGradient(a,b,cc,d2); g.addColorStop(0,shade(col,.3)); g.addColorStop(.45,col); g.addColorStop(1,shade(col,-.35)); return g; };
   const path = (pts,ox,oy) => { x.beginPath(); pts.forEach((p,i) => i ? x.lineTo(p[0]+ox,p[1]+oy) : x.moveTo(p[0]+ox,p[1]+oy)); };
@@ -171,12 +172,27 @@ function paintFig(x, type, c) {
 }
 function figCanvas(f, s) {
   const W = Math.ceil(170*s) + 6, H = Math.ceil(120*s) + 6, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  c.ox = W/2; c.oy = H - (10*s + 3); x.translate(c.ox, c.oy); x.scale(f.flip ? -s : s, s); paintFig(x, f.type, f.color); return c;
+  c.ox = W/2; c.oy = H - (10*s + 3); x.translate(c.ox, c.oy); x.scale(f.flip ? -s : s, s); paintFig(x, f.type, f.color);
+  if (!FIGFLAT && s > .12 && !(typeof PAINTED !== 'undefined' && PAINTED[f.type])) texture(x, s, f.type);
+  return c;
 }
+/* Pinselstruktur über eine fertige Figur legen (nur auf den Figurflächen) */
+function texture(x, s, type) {
+  const r = rng(type.length*977 + 13), n = Math.min(420, Math.round(170*120*s*s/40)); x.save(); x.globalCompositeOperation = 'source-atop'; x.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const px = -85 + r()*170, py = -115 + r()*120, a = 1.3 + (r() - .5)*.8, L = 2 + r()*4, t = ((px + 85)/170 + (py + 115)/120)/2;
+    x.strokeStyle = (r() < .75 - t*.5) ? `rgba(255,255,255,${.08 + r()*.12})` : `rgba(0,0,0,${.07 + r()*.12})`; x.lineWidth = .7 + r()*1.1;
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a)*L, py + Math.sin(a)*L); x.stroke(); }
+  x.restore();
+}
+const ROPE = {maler:[0, 1.12], haenger:[6.5, 1.146], kletterer:[0, 1.0]};
 function drawFig(x, f, k, noShadow) {
   const s = f.h*k/100;
-  if (f.rope) { const ax = f.x*k, ay = (f.y - f.h*({maler:1.09, haenger:1.17, kletterer:1.0}[f.type] || .95))*k, lw = Math.max(1, k*.12); x.save(); x.lineCap = 'round'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = s*3; x.shadowOffsetX = s*4; x.shadowOffsetY = s*3;
-    x.strokeStyle = '#d9c39a'; x.lineWidth = lw; x.beginPath(); x.moveTo(ax,0); x.lineTo(ax,ay); x.stroke(); x.shadowColor = 'transparent'; x.setLineDash([lw*1.2, lw*1.2]); x.strokeStyle = '#97815a'; x.lineWidth = lw*.5; x.stroke(); x.restore(); }
+  if (f.rope) { const rp = ROPE[f.type] || [0, .95], ax = (f.x + (f.flip ? -1 : 1)*rp[0]*f.h/100)*k, ay = (f.y - f.h*rp[1])*k, lw = Math.max(1, k*.16, s*2.4); x.save(); x.lineCap = 'round'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = s*3; x.shadowOffsetX = s*4; x.shadowOffsetY = s*3;
+    x.strokeStyle = '#c9a46a'; x.lineWidth = lw; x.beginPath(); x.moveTo(ax,0); x.lineTo(ax,ay); x.stroke(); x.shadowColor = 'transparent';
+    if (lw > 2.2) { x.lineWidth = Math.max(.6, lw*.28); x.strokeStyle = '#7d5a2c'; x.beginPath(); for (let y = 0; y < ay; y += lw*1.15) { x.moveTo(ax - lw*.45, y); x.lineTo(ax + lw*.45, y + lw*.8); } x.stroke();
+      x.strokeStyle = 'rgba(255,240,210,.5)'; x.lineWidth = Math.max(.5, lw*.18); x.beginPath(); for (let y = lw*.5; y < ay; y += lw*1.15) { x.moveTo(ax - lw*.4, y); x.lineTo(ax, y + lw*.4); } x.stroke(); }
+    else { x.setLineDash([lw*1.2, lw*1.2]); x.strokeStyle = '#7d5a2c'; x.lineWidth = lw*.5; x.stroke(); }
+    x.restore(); }
   const c = figCanvas(f, s); x.save(); if (!noShadow) { x.shadowColor = 'rgba(0,0,0,.42)'; x.shadowBlur = Math.max(1, s*4); x.shadowOffsetX = s*5; x.shadowOffsetY = s*4; } x.drawImage(c, f.x*k - c.ox, f.y*k - c.oy); x.restore();
 }
 function strokePath(x, P, off) { x.beginPath(); P.forEach((p,i) => { const a = P[Math.max(0,i-1)], b = P[Math.min(P.length-1,i+1)], dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy) || 1, X = p[0]-dy/l*off, Y = p[1]+dx/l*off; i ? x.lineTo(X,Y) : x.moveTo(X,Y); }); }
@@ -187,7 +203,8 @@ function quickStroke(x, st, k) {
 }
 function bbox(it) {
   if (it.k === 'f' && it.type === 'schirm') return [it.x-it.h*.45, it.y-it.h*1.02, it.h*.95, it.h*1.04];
-  if (it.k === 'f' && it.type === 'haenger') return [it.x-it.h*.35, it.y-it.h*1.2, it.h*.7, it.h*1.22];
+  if (it.k === 'f' && it.type === 'haenger') return [it.x-it.h*(it.flip ? .4 : .34), it.y-it.h*1.16, it.h*.74, it.h*1.18];
+  if (it.k === 'f' && it.type === 'maler') return [it.x-it.h*(it.flip ? .72 : .84), it.y-it.h*1.14, it.h*1.56, it.h*1.16];
   if (it.k === 'f') return it.type === 'tor' ? [it.x-it.h*.6, it.y-it.h*.44, it.h*1.2, it.h*.46] : it.type === 'maler' ? [it.x-it.h*(it.flip?.8:.3), it.y-it.h*1.1, it.h*1.1, it.h*1.12] : [it.x-it.h*.6, it.y-it.h*1.02, it.h*1.2, it.h*1.1];
   let a = 1e9, b = 1e9, c = -1e9, d = -1e9; it.pts.forEach(p => { a = Math.min(a,p[0]); b = Math.min(b,p[1]); c = Math.max(c,p[0]); d = Math.max(d,p[1]); }); const h = it.w*.6; return [a-h, b-h, c-a+2*h, d-b+2*h];
 }

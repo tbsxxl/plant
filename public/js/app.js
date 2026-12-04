@@ -59,8 +59,8 @@ function panel() {
   else h = `<h2>Auswählen</h2><p>Tippe einen Strich oder eine Figur an, um sie zu verschieben, umzufärben, zu kopieren oder zu entfernen. Pfeiltasten schieben das Gewählte um 0,5 cm.</p>`;
   const el = $('#ctx'); el.innerHTML = h;
   const fp = $('#fprev'); if (fp && it) { const W = fp.clientWidth || 300, Hh = Math.round(W*.75), r2 = Math.min(2.5, devicePixelRatio || 1); fp.width = W*r2; fp.height = Hh*r2; const x = fp.getContext('2d'); x.fillStyle = cur.bg; x.fillRect(0,0,fp.width,fp.height);
-    const k2 = Hh*r2*.78/1.12, f2 = {...it, x:0, y:0, h:1, rope:false}; x.save(); x.translate(fp.width*(it.type === 'maler' ? (it.flip ? .66 : .34) : .5), Hh*r2*.92); drawFig(x, f2, k2); x.restore(); }
-  el.querySelectorAll('canvas[data-prev]').forEach(c => { const x = c.getContext('2d'); x.translate(56, 106); x.scale(.82, .82); paintFig(x, c.dataset.prev, figColor); });
+    const k2 = Hh*r2*(it.type === 'maler' ? .62 : .78)/1.12, f2 = {...it, x:0, y:0, h:1, rope:false}; x.save(); x.translate(fp.width*(it.type === 'maler' ? (it.flip ? .45 : .55) : .5), Hh*r2*.92); drawFig(x, f2, k2); x.restore(); }
+  el.querySelectorAll('canvas[data-prev]').forEach(c => { const x = c.getContext('2d'); const sm = c.dataset.prev === 'maler' ? .6 : .82; x.translate(c.dataset.prev === 'maler' ? 62 : 56, 106); x.scale(sm, sm); paintFig(x, c.dataset.prev, figColor); });
 }
 function mat() {
   const A = amounts(cur), figs = cur.items.filter(i => i.k === 'f');
@@ -226,7 +226,7 @@ const bgPatch = {};
 function patch(W) { const key = cur.bg + (cur.tex || '') + W; if (!bgPatch[key]) bgPatch[key] = paint({w:12, h:12, bg:cur.bg, seed:7, items:[], tex:cur.tex}, W); return bgPatch[key]; }
 function drawStage(cv, type, color, flip, stage, W) {
   const x = cv.getContext('2d'); cv.width = W; cv.height = W; x.drawImage(patch(W), 0, 0, W, W);
-  const k = W*.0062, f = {type, color, flip, rope:['haenger','maler','kletterer'].includes(type), h:100, x:W/2/k + (type === 'maler' ? (flip ? 18 : -18) : 0), y:W*.9/k};
+  const k = W*(type === 'maler' ? .0052 : .0062), f = {type, color, flip, rope:['haenger','maler','kletterer'].includes(type), h:100, x:W/2/k + (type === 'maler' ? (flip ? -4 : 4) : type === 'haenger' ? (flip ? 3 : -3) : 0), y:W*.9/k};
   if (stage === 4) { drawFig(x, f, k); return; }
   if (stage === 3) { FIGFLAT = true; drawFig(x, {...f, rope:false}, k, true); FIGFLAT = false; return; }
   const fc = figCanvas(f, f.h*k/100), sil = document.createElement('canvas'); sil.width = fc.width; sil.height = fc.height; const s2 = sil.getContext('2d');

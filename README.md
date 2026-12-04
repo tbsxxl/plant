@@ -64,6 +64,8 @@ Alle 18 Figuren groß ansehen, mit Pfeilen durchblättern, umfärben und spiegel
 4. **Licht & Schatten** – helle Kante links oben, dunkle Seite rechts unten, Schlagschatten, Glanzpunkte
 
 Dazu stehen die Mal-Tipps und die Farbliste. „Auf die Leinwand setzen“ übernimmt Figur und Farbe in den Editor.
+Die beiden Maler sind **gemalt** statt gezeichnet: natürliche Umrisse, Pinselstriche in jeder Fläche, Licht von links oben,
+Innenschatten und feine Konturen, dazu ein gedrehtes Seil mit Karabiner. Alle übrigen Figuren bekommen eine Pinselstruktur.
 Neu dabei: **Maler hängend (Rücken)** mit Gurtzeug, Werkzeuggürtel und zwei Eimern am Seil, **Kletterer**,
 **Eisläufer**, **Wanderer** und **Sonnenschirm**.
 
@@ -147,7 +149,8 @@ plant/
     ├── css/app.css     Gestaltung, Hell/Dunkel, Druckansicht
     └── js/
         ├── data.js     Farben, Formate, Figurtypen, Beispiele, Hilfsfunktionen
-        ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern
+        ├── figures.js  Gemalte Figuren (Umrisse als Pfade + Pinselstrich-Füllung)
+    ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern
         ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
         └── app.js      Bedienung, Speichern, Ansichten, Tastatur
 ```
