@@ -44,7 +44,9 @@ Die große Vorschau zeigt, wie die Figur später aussehen soll.
 
 ### Leinwand
 Feste Formate oder **eigenes Format** (10–200 cm). Beim Formatwechsel werden Striche und Figuren
-mitskaliert. „Struktur neu mischen“ würfelt die Bahnen der Grundschicht neu.
+mitskaliert. **Struktur der Grundschicht:** „Lebhafte Bahnen“ (viele schmale, gewellte Bahnen) oder
+„Feine Rillen“ (wenige breite, ruhige Bahnen mit feinen Längsrillen). „Struktur neu mischen“ würfelt die Bahnen neu.
+Um jeden Spachtelstrich zeigt die Vorschau den hochgedrückten Wulst aus Grundfarbe – die Anleitung erklärt, wie er entsteht.
 
 ### Material
 Dicke der Grundschicht (2–8 mm). Daraus wird gerechnet:

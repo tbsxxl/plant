@@ -5,25 +5,29 @@
 function paint(d, M, excl) {
   const k = M / d.w, W = Math.max(2, Math.round(M)), H = Math.max(2, Math.round(d.h * k)), N = W * H;
   const h = new Float32Array(N), R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
-  const r = rng(d.seed), bands = []; let x0 = -2;
-  while (x0 < d.w + 3) { const bw = 2.6 + r()*3.6; bands.push({x0, x1:x0+bw, col:mix(d.bg,(r()-.5)*.1), fr:[.35+r()*.5,1.1+r()*1.2,2.6+r()*1.6], am:[.05+r()*.05,.02+r()*.02,.008+r()*.008], ph:[r()*6,r()*6,r()*6,r()*6], dome:.12+r()*.22}); x0 += bw; }
-  const w1 = r()*6, w2 = r()*6;
-  for (let y = 0; y < H; y++) { const yc = y/k, off = Math.sin(yc*.21+w1)*.35 + Math.sin(yc*.07+w2)*.6; let bi = 0;
+  const r = rng(d.seed), bands = [], RI = d.tex === 'rillen'; let x0 = -2;
+  /* RI = „Feine Rillen“: wenige breite, flache Bahnen mit Kante, dazu feine senkrechte Spachtelrillen */
+  while (x0 < d.w + 3) { const bw = RI ? 6 + r()*8 : 2.6 + r()*3.6; bands.push({x0, x1:x0+bw, col:mix(d.bg,(r()-.5)*(RI ? .05 : .1)), fr:[.35+r()*.5,1.1+r()*1.2,2.6+r()*1.6], am:RI ? [.012+r()*.01,.006+r()*.006,.003] : [.05+r()*.05,.02+r()*.02,.008+r()*.008], ph:[r()*6,r()*6,r()*6,r()*6], dome:RI ? .03+r()*.05 : .12+r()*.22}); x0 += bw; }
+  const w1 = r()*6, w2 = r()*6, edge = RI ? .17 : .09, wob = RI ? .35 : 1;
+  for (let y = 0; y < H; y++) { const yc = y/k, off = (Math.sin(yc*.21+w1)*.35 + Math.sin(yc*.07+w2)*.6)*wob; let bi = 0;
     for (let x = 0; x < W; x++) { const xc = x/k + off; while (bi < bands.length-1 && xc > bands[bi].x1) bi++; const b = bands[bi], lx = xc - b.x0, u = lx/(b.x1-b.x0);
-      let hc = .3 + b.dome*Math.sin(Math.PI*Math.min(1,Math.max(0,u))) + .09*gs((1-u)/.1);
+      let hc = .3 + b.dome*Math.sin(Math.PI*Math.min(1,Math.max(0,u))) + edge*gs((1-u)/.1);
+      if (RI) hc += .013*Math.sin(xc*15.7 + Math.sin(yc*.9+b.ph[3])*1.6) + .006*Math.sin(xc*39 + b.ph[2] + yc*.15);
       hc += b.am[0]*Math.sin(lx*b.fr[0]*6.283+b.ph[0]+yc*.05) + b.am[1]*Math.sin(lx*b.fr[1]*6.283+b.ph[1]) + b.am[2]*Math.sin(lx*b.fr[2]*6.283+b.ph[2]+Math.sin(yc*.8)*.5) + .03*Math.sin(yc*1.7+b.ph[3]);
       const i = y*W + x, v = 1 + (u-.5)*.03; h[i] = hc*k; R[i] = b.col[0]*v; G[i] = b.col[1]*v; B[i] = b.col[2]*v; } }
   d.items.forEach((st, si) => { if (st.k !== 's' || si === excl || st.pts.length < 2) return;
-    const P = st.pts.map(p => [p[0]*k, p[1]*k]), hw = st.w*k/2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
+    const P = st.pts.map(p => [p[0]*k, p[1]*k]), hw = st.w*k/2, rim = Math.max(3, (.35 + st.w*.05)*k), pad = hw + rim + 2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
     const L = cum[cum.length-1] || 1; let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; P.forEach(p => { bx0 = Math.min(bx0,p[0]); by0 = Math.min(by0,p[1]); bx1 = Math.max(bx1,p[0]); by1 = Math.max(by1,p[1]); });
-    bx0 = Math.max(0, Math.floor(bx0-hw-2)); by0 = Math.max(0, Math.floor(by0-hw-2)); bx1 = Math.min(W-1, Math.ceil(bx1+hw+2)); by1 = Math.min(H-1, Math.ceil(by1+hw+2)); if (bx1 < bx0 || by1 < by0) return;
+    bx0 = Math.max(0, Math.floor(bx0-pad)); by0 = Math.max(0, Math.floor(by0-pad)); bx1 = Math.min(W-1, Math.ceil(bx1+pad)); by1 = Math.min(H-1, Math.ceil(by1+pad)); if (bx1 < bx0 || by1 < by0) return;
     const bw = bx1-bx0+1, bh = by1-by0+1, dist = new Float32Array(bw*bh).fill(1e9), sA = new Float32Array(bw*bh), uS = new Int8Array(bw*bh);
     for (let j = 0; j < P.length-1; j++) { const a = P[j], b = P[j+1], dx = b[0]-a[0], dy = b[1]-a[1], l2 = dx*dx + dy*dy || 1e-6, sl = Math.sqrt(l2);
-      const sx0 = Math.max(bx0, Math.floor(Math.min(a[0],b[0])-hw-2)), sx1 = Math.min(bx1, Math.ceil(Math.max(a[0],b[0])+hw+2)), sy0 = Math.max(by0, Math.floor(Math.min(a[1],b[1])-hw-2)), sy1 = Math.min(by1, Math.ceil(Math.max(a[1],b[1])+hw+2));
+      const sx0 = Math.max(bx0, Math.floor(Math.min(a[0],b[0])-pad)), sx1 = Math.min(bx1, Math.ceil(Math.max(a[0],b[0])+pad)), sy0 = Math.max(by0, Math.floor(Math.min(a[1],b[1])-pad)), sy1 = Math.min(by1, Math.ceil(Math.max(a[1],b[1])+pad));
       for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { let t = ((x-a[0])*dx + (y-a[1])*dy)/l2; t = t < 0 ? 0 : t > 1 ? 1 : t; const dd = Math.hypot(x-a[0]-t*dx, y-a[1]-t*dy), q = (y-by0)*bw + x-bx0;
         if (dd < dist[q]) { dist[q] = dd; sA[q] = cum[j] + t*sl; uS[q] = (dx*(y-a[1]) - dy*(x-a[0])) >= 0 ? 1 : -1; } } }
-    const rr = rng(st.seed || 7), p1 = rr()*6, p2 = rr()*6, p3 = rr()*6, T = .42*k*Math.sqrt(st.w/4), c = rgb(st.color);
-    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const q = (y-by0)*bw + x-bx0, dd = dist[q]; if (dd > hw+1) continue;
+    const rr = rng(st.seed || 7), p1 = rr()*6, p2 = rr()*6, p3 = rr()*6, T = .42*k*Math.sqrt(st.w/4), T0 = T, c = rgb(st.color);
+    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const q = (y-by0)*bw + x-bx0, dd = dist[q]; if (dd > hw+rim) continue;
+      /* Wulst: beim Ziehen wird die Grundschicht seitlich hochgedrückt */
+      if (dd > hw) { h[y*W + x] += .75*T0*gs((dd-hw-rim*.32)/(rim*.4)); if (dd > hw+1) continue; }
       const a = Math.min(1, Math.max(0, hw-dd+.5)), u = uS[q]*Math.min(1, dd/hw), s = sA[q], sn = s/L;
       const core = Math.pow(Math.max(0, 1-u*u), .3), ridge = .35*gs((Math.abs(u)-.86)/.07), along = .55 + .45*Math.min(1, sn*4), lip = .7*gs((L-s)/(hw*.9));
       const stri = .05*Math.sin(u*9+p1) + .022*Math.sin(u*19+p2) + .03*Math.sin(s/k*.7+p3), sh = T*(along*(core+ridge) + lip*core + stri);

@@ -86,7 +86,11 @@ function buildGuide(d) {
   s = sec('base', 'Grundschicht', `Tag 1 · ca. 45 Min. + ${baseH} h trocknen`);
   add(s, 'base-1', `<b>${ml(A.base)} Strukturpaste</b> in einen Becher geben und mit Acrylfarbe <b>${esc(bgName)}</b> <span class="dot" style="--c:${esc(d.bg)}"></span> einfärben: ca. <b>${ml(Math.max(10, A.base*.12))}</b> Farbe (1 Teil Farbe auf 8 Teile Paste). Gründlich rühren, bis keine Schlieren mehr da sind.`);
   add(s, 'base-2', '<b>Farbprobe:</b> Ein Klecks auf Papier trocknen lassen – Paste wird beim Trocknen etwas dunkler. Bei Bedarf nachtönen. Etwas Rest im Glas mit Deckel aufheben (für Ausbesserungen).');
-  add(s, 'base-3', `<b>Auftragen:</b> Mit dem breiten Spachtel in senkrechten Bahnen von oben nach unten, jede Bahn ca. 3–6 cm breit. Ziel-Dicke <b>${A.th} mm</b>. Die Bahnen dürfen sich leicht überlappen – die kleinen Grate dazwischen sind gewollt und geben später das Licht-Relief.`);
+  if (d.tex === 'rillen') {
+    add(s, 'base-3', `<b>Auftragen (feine Rillen):</b> Mit dem breiten Spachtel in wenigen, breiten Bahnen von oben nach unten, jede Bahn ca. 6–14 cm breit. Ziel-Dicke <b>${A.th} mm</b>. Wo zwei Bahnen sich treffen, bleibt eine kleine stehende Kante – die soll man sehen.`);
+    add(s, 'base-3b', '<b>Rillen ziehen:</b> Jede Bahn direkt danach noch einmal ganz leicht von oben nach unten abziehen: Spachtel fast senkrecht halten, kaum Druck, nicht absetzen. Die feinen Längsrillen entstehen von selbst. Wer es gleichmäßiger will: eine Gabel oder ein Kleberkamm mit feinen Zähnen, ganz locker.');
+  } else
+    add(s, 'base-3', `<b>Auftragen:</b> Mit dem breiten Spachtel in senkrechten Bahnen von oben nach unten, jede Bahn ca. 3–6 cm breit. Ziel-Dicke <b>${A.th} mm</b>. Die Bahnen dürfen sich leicht überlappen – die kleinen Grate dazwischen sind gewollt und geben später das Licht-Relief.`);
   add(s, 'base-4', '<b>Nicht glattstreichen!</b> Jede Bahn nur einmal ziehen. Kanten der Leinwand mit dem Spachtel umfahren.');
   add(s, 'base-5', `<b>Trocknen lassen: mindestens ${baseH} h</b> liegend, staubfrei, nicht in der Sonne oder auf der Heizung (sonst Risse). Test: Fingernagel an einer dicken Stelle – keine Delle mehr.`, {timer:baseH});
 
@@ -102,6 +106,7 @@ function buildGuide(d) {
     s = sec('strokes', 'Spachtelstriche', `Tag ${dayStrokes} · ca. ${10 + strokes.length*10} Min. + ${strokeH} h trocknen`);
     add(s, 'st-0', '<b>Technik für jeden Strich:</b> Paste großzügig auf die <i>Unterseite</i> der Klinge laden (mehr als man denkt). Am Startpunkt mit Druck aufsetzen, in <b>einem Zug</b> ohne Absetzen ziehen, am Ende die Klinge langsam anheben – so entsteht die dicke „Lippe“ am Strichende. Nicht nachbessern.');
     add(s, 'st-00', '<b>Erst üben:</b> zwei, drei Probestriche auf Pappe in gleicher Breite und Länge.');
+    add(s, 'st-000', '<b>Wulst aus Grundfarbe</b> (der farbige Rand um jeden Strich, wie in der Vorschau): Am schönsten, wenn du den Strich in eine <i>frisch</i> aufgetragene Stelle der Grundfarbe drückst – die Paste quillt seitlich hoch. Ist die Grundschicht schon trocken: vorher mit dem kleinen Malmesser eine dünne „Wurst“ Grundfarben-Paste entlang der angezeichneten Linie legen und den Strich hineinziehen. Ohne Wulst sieht es auch gut aus – nur flacher.');
     strokes.forEach((o, j) => { const st = o.it, p = st.pts, L = len(p), am = A.strokes[j].ml;
       const prev = strokes.slice(0, j).filter(q => minDist(q.it.pts, p) < (q.it.w + st.w)/2);
       const wait = prev.filter(q => q.it.color !== st.color).map(q => q.n);

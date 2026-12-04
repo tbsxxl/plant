@@ -57,7 +57,7 @@ function examples() {
    items:[S([[6,43],[20,30],[34,16]],3,W8,4),F('kicker',7.5,45.6,4.2,'#23407a'),F('kicker',33,15,4,'#23407a',false,true),F('ball',30.6,15.3,.6,W8)]},
   {id:'ex-pilsum',name:'Leuchtturm auf dem Deich',w:40,h:40,bg:'#6fc3ef',seed:26721,thick:3,notes:'Ostfriesland: ein grüner Deich als breiter Strich, darauf ein rot-gelber Leuchtturm, davor zwei Wattwanderer.',
    items:[S([[3,30],[14,27.5],[26,27],[37,29]],9,'#2f9e5b',6),S([[4,36.5],[20,35.6],[36,36.8]],2,W8,3),F('leuchtturm',24,25,11,'#d6332a'),F('watt',11,35.5,2.6,'#23407a'),F('watt',14.5,36,2.3,'#d6332a',false,true)]},
-  {id:'ex-smiley',name:'Übung: Smiley mit Malern',w:60,h:80,bg:'#ff4d12',seed:77,thick:3,notes:'Übungsmotiv: drei weiße Spachtelstriche, an jedem Strichende hängt ein kleiner Maler mit Farbrolle. Zum Üben gut – zum Posten lieber ein eigenes Motiv.',
+  {id:'ex-smiley',name:'Übung: Smiley mit Malern',w:60,h:80,bg:'#ff4d12',seed:77,thick:3,tex:'rillen',notes:'Übungsmotiv: drei weiße Spachtelstriche, an jedem Strichende hängt ein kleiner Maler mit Farbrolle. Zum Üben gut – zum Posten lieber ein eigenes Motiv.',
    items:[S([[18.6,20.8],[20.4,28],[22.2,35.2]],3.6,W8,3),S([[28.8,19.2],[30.6,26],[32.4,32.8]],3.8,W8,9),S([[15.6,51.2],[21.6,52.8],[30,52],[37.2,48.8],[43.2,44],[46.8,40]],3.4,W8,13),
      F('maler',26.3,40.8,6.2,'#2f8a4a',true,true),F('maler',36.9,38.9,6.8,'#2f8a4a',true,true),F('maler',51,45.8,6.4,'#2f8a4a',true,true),
      F('maler',10,44,4.6,'#2f9e5b',true),F('maler',44,20,4.2,'#d6332a',true),F('maler',30,66,5,'#23407a')]},

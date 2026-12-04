@@ -9,7 +9,8 @@ function load() {
   try { drafts = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { drafts = []; } if (!Array.isArray(drafts)) drafts = [];
   let v = 0; try { v = +localStorage.getItem(EXKEY) || 0; } catch (e) {}
   let id = null; try { id = localStorage.getItem(KEY + '-cur'); } catch (e) {}
-  if (v < 4) { const ex = examples(), now = Date.now(); ex.forEach((d, i) => { const o = drafts.find(x => x.id === d.id); if (!o) { d.t = now - i*1000; drafts.push(d); } else o.t = now - i*1000; }); id = id || 'ex-union'; try { localStorage.setItem(EXKEY, '4'); } catch (e) {} }
+  if (v < 4) { const ex = examples(), now = Date.now(); ex.forEach((d, i) => { const o = drafts.find(x => x.id === d.id); if (!o) { d.t = now - i*1000; drafts.push(d); } else o.t = now - i*1000; }); id = id || 'ex-union'; try { localStorage.setItem(EXKEY, '5'); } catch (e) {} }
+  if (v < 5) { const sm = drafts.find(x => x.id === 'ex-smiley'); if (sm && !sm.tex) { sm.tex = 'rillen'; sm.thumb = ''; } }
   if (!drafts.length) drafts = examples();
   drafts.forEach(d => { d.done = d.done || {}; d.items = Array.isArray(d.items) ? d.items : []; });
   cur = drafts.find(d => d.id === id) || drafts[0];
@@ -74,6 +75,7 @@ function side() {
   $('#cw').value = cur.w; $('#ch').value = cur.h;
   $('#bgs').innerHTML = sw(BGS, cur.bg, 'bg') + `<input type="color" id="bgc" value="${esc(cur.bg)}" aria-label="Eigene Grundfarbe">`;
   $('#nm').value = cur.name; $('#nt').value = cur.notes || '';
+  document.querySelectorAll('[data-tex]').forEach(b => b.classList.toggle('on', (cur.tex || 'bahnen') === b.dataset.tex));
 }
 function list() {
   $('#list').innerHTML = [...drafts].sort((a, b) => (b.t || 0) - (a.t || 0)).map(d => `<button class="di ${d.id === cur.id ? 'on' : ''}" data-id="${esc(d.id)}"><span class="th">${d.thumb ? `<img src="${d.thumb}" alt="">` : ''}</span><b>${esc(d.name || 'Ohne Namen')}</b><small>${d.w} × ${d.h} cm</small></button>`).join('');
@@ -174,6 +176,7 @@ $('#cset').addEventListener('click', () => resize($('#cw').value, $('#ch').value
 $('#bgs').addEventListener('click', e => { const b = e.target.closest('[data-act=bg]'); if (!b) return; cur.bg = b.dataset.v; side(); changed(); });
 $('#bgs').addEventListener('input', e => { if (e.target.id !== 'bgc') return; cur.bg = e.target.value; changed(false); });
 $('#bgs').addEventListener('change', e => { if (e.target.id === 'bgc') side(); });
+$('#texs').addEventListener('click', e => { const b = e.target.closest('[data-tex]'); if (!b) return; cur.tex = b.dataset.tex; side(); changed(false); });
 $('#seed').addEventListener('click', () => { cur.seed = rnd(); changed(false); });
 $('#nm').addEventListener('input', e => { cur.name = e.target.value; saveSoon(); });
 $('#nt').addEventListener('input', e => { cur.notes = e.target.value; saveSoon(); });
