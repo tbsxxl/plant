@@ -21,6 +21,8 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const rnd = () => Math.floor(Math.random() * 1e9);
 const rgb = h => { h = String(h).replace('#',''); return [0,2,4].map(i => parseInt(h.substr(i,2),16) || 0); };
 const mix = (h,a) => { const c = rgb(h), t = a > 0 ? 255 : 0, p = Math.abs(a); return c.map(v => Math.round(v + (t - v) * p)); };
+const typeName = t => (TYPES.find(x => x[0] === t) || [0, t])[1];
+const hx = (h, a) => '#' + mix(h, a).map(v => v.toString(16).padStart(2, '0')).join('');
 const shade = (h,a) => `rgb(${mix(h,a).join(',')})`;
 const shadeA = (h,a,al) => `rgba(${mix(h,a).join(',')},${al})`;
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

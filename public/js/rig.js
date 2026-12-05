@@ -279,7 +279,6 @@ function drawArm(x, P, J, s) {
   const sleeveFolds = (g, A2, B2, t0, t1, n2) => { const out = [], r = rng(seed + 3); for (let i = 0; i < n2; i++) { const o = (r() - .5)*.7, a = r()*.4 + t0, b = Math.min(t1, a + .25 + r()*.35), d = vnrm(vsub(B2, A2)), nn = vperp(d), L2 = vlen(vsub(B2, A2));
     out.push({pts:[vadd(vadd(A2, vmul(d, L2*a)), vmul(nn, o*4)), vadd(vadd(A2, vmul(d, L2*(a + b)/2)), vmul(nn, o*4 + (r() - .5)*1.2)), vadd(vadd(A2, vmul(d, L2*b)), vmul(nn, o*3.5))], w:.4, a:.45}); } return out; };
   const crease = (C, side) => { if (ang < .35) return []; const d1 = vnrm(vsub(S, E)), d2 = vnrm(vsub(W, E)), mid = vnrm(vadd(d1, d2)), out = []; for (let i = 0; i < 3; i++) { const c0 = vadd(C, vmul(mid, 1.2 + i*.9)), tg = vperp(mid); out.push({pts:[vadd(c0, vmul(tg, -1.6)), vadd(c0, vmul(mid, .5)), vadd(c0, vmul(tg, 1.6))], w:.42, a:.5}); } return out; };
-  if (P.gloves) { /* Handschuhe */ }
   if (sl < 2) { paintPart(x, limb(S, E, ua), sk, {seed:seed + 1}); paintPart(x, limb(E, W, fa), sk, {seed:seed + 2, castA:.28}); }
   else { paintPart(x, limb(E, W, fa, 0, .93, true, false, .75), cl, {seed:seed + 2, castA:.28, folds:sleeveFolds(null, E, W, .1, .8, 2)});
     paintPart(x, limb(E, W, fa, .84, .95, false, false, .95), hx(cl, top.type === 'jacket' || top.type === 'raincoat' ? -.15 : .06), {cast:false, seed:seed + 4, str:.3}); }

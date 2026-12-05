@@ -72,12 +72,13 @@ function bendText(pts) {
 }
 const pt = p => `${f1(half(p[0]))} | ${f1(half(p[1]))}`;
 const minDist = (A, B) => { let m = 1e9; for (const p of A) for (const q of B) { const d = Math.hypot(p[0]-q[0], p[1]-q[1]); if (d < m) m = d; } return m; };
+const strokeMl = s => len(s.pts)*s.w*.5*1.2; /* Paste für einen Strich, auch in der Editor-Karte */
 const ml = v => v >= 1000 ? f1(v/1000) + ' l' : Math.round(v) + ' ml';
 
 /* Mengen – identisch mit der Material-Karte im Editor */
 function amounts(d) {
   const th = d.thick || 3, base = d.w*d.h*th/10*1.2;
-  const strokes = d.items.filter(i => i.k === 's').map(s => ({s, L:len(s.pts), ml:len(s.pts)*s.w*.5*1.2}));
+  const strokes = d.items.filter(i => i.k === 's').map(s => ({s, L:len(s.pts), ml:strokeMl(s)}));
   const sml = strokes.reduce((a, s) => a + s.ml, 0), tot = base + sml;
   return {th, base, strokes, sml, tot, buy:Math.max(250, Math.ceil(tot/250)*250)};
 }
@@ -152,7 +153,7 @@ function buildGuide(d) {
     s = sec('figs', 'Figuren malen', `Tag ${dayFigs} · ca. ${15 + figs.length*15} Min.`);
     add(s, 'fg-0', '<b>Licht kommt von links oben.</b> Jede Figur bekommt deshalb rechts unten einen kleinen, dunklen Schatten (Farbe der Grundschicht + etwas Schwarz, leicht verdünnt) und links oben eine helle Kante.');
     add(s, 'fg-00', '<b>Reihenfolge je Figur:</b> 1. Silhouette in der Hauptfarbe · 2. Haut, Hose, Schuhe · 3. Details (Helm, Gurte, Werkzeug) · 4. Schatten · 5. Lichtpunkte in Weiß. Farbe immer gut deckend, aber nicht pastos. Hand auf einer Brücke (Lineal über zwei Bücher) abstützen.');
-    figs.forEach(o => { const f = o.it, nm = (TYPES.find(t => t[0] === f.type) || [0, f.type])[1];
+    figs.forEach(o => { const f = o.it, nm = typeName(f.type);
       add(s, 'fg-' + o.n, `<span class="tag f">${o.n}</span> <b>${esc(nm)}</b>, <b>${f1(f.h)} cm</b> hoch, Farbe <b>${esc(colorName(f.color))}</b> <span class="dot" style="--c:${esc(f.color)}"></span>, Fuß bei <b>${pt([f.x, f.y])}</b>${f.flip ? ', <b>gespiegelt</b> (schaut nach links)' : ''}.
         <br>${FIG_TIPS[f.type] || ''}<br>Pinsel: ${brushFor(f.h)}. Kopf ≈ ${f1(Math.max(.2, f.h/7))} cm.
         ${f.air ? `<br><b>Schwebt ${f1(f.air)} cm über dem Boden:</b> Keinen Schatten direkt an der Figur malen. Stattdessen ${f1(f.air)} cm unter den Füßen einen dünnen, waagerechten Schattenstrich ziehen (Grundfarbe + etwas Ultramarin und Schwarz, verdünnt), etwa so breit wie die Figur, an den Enden auslaufend.` : ''}

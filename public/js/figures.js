@@ -4,7 +4,6 @@
 'use strict';
 
 const P2 = {};
-const hx = (h, a) => '#' + mix(h, a).map(v => v.toString(16).padStart(2, '0')).join('');
 const pth = d => P2[d] || (P2[d] = new Path2D(d));
 
 /* Eine Fläche „malen“. o: {dir: Strichrichtung in Grad, box:[x0,y0,x1,y1], seed, edge:Konturstärke, flat:true für ohne Pinsel} */

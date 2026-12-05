@@ -21,7 +21,7 @@ function persist() { try { localStorage.setItem(KEY, JSON.stringify(drafts)); lo
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 
 /* ---------- Leinwand ---------- */
-const cv = $('#cv'); let dpr = 1;
+const cv = $('#cv'), DPR = () => Math.min(2.5, devicePixelRatio || 1); let dpr = 1;
 /* Zoom: Z = Vergrößerung (1 = ganze Leinwand), OX/OY = Ausschnitt in Gerätepixeln des vergrößerten Bildes */
 let Z = 1, OX = 0, OY = 0, hiT = 0, pinch = null, pan = null, space = false; const ptrs = new Map(), ZMAX = 8;
 function clampV() { OX = Math.round(Math.max(0, Math.min(cv.width*(Z - 1), OX))); OY = Math.round(Math.max(0, Math.min(cv.height*(Z - 1), OY))); }
@@ -36,7 +36,7 @@ const devPt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - 
 function fit() {
   if (view !== 'design') return;
   const wrap = $('#wrap'), maxW = wrap.clientWidth, maxH = Math.max(320, innerHeight*.68); let w = maxW, h = w*cur.h/cur.w; if (h > maxH) { h = maxH; w = h*cur.w/cur.h; }
-  dpr = Math.min(2.5, devicePixelRatio || 1); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const nw = Math.round(w*dpr), nh = Math.round(h*dpr); if (cv.width !== nw || cv.height !== nh) { if (cv.width) { OX *= nw/cv.width; OY *= nh/cv.height; } cv.width = nw; cv.height = nh; } draw();
+  dpr = DPR(); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const nw = Math.round(w*dpr), nh = Math.round(h*dpr); if (cv.width !== nw || cv.height !== nh) { if (cv.width) { OX *= nw/cv.width; OY *= nh/cv.height; } cv.width = nw; cv.height = nh; } draw();
 }
 function draw(hi) { cancelAnimationFrame(raf); raf = 0; const x = cv.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height);
   const o = {cache:true, excl:drag && drag.excl != null ? drag.excl : null, live, u:dpr, grid, labels:showLab, sel};
@@ -55,14 +55,14 @@ function changed(p) { drawSoon(); if (p !== false) panel(); mat(); saveSoon(); u
 function sw(l, active, act) { return l.map(([n, c]) => `<button class="sw ${c === active ? 'on' : ''}" style="--c:${c}" data-act="${act}" data-v="${c}" aria-label="${n}" title="${n}"></button>`).join(''); }
 function panel() {
   const it = sel != null ? cur.items[sel] : null, lab = labels(cur); let h = '';
-  if (it && it.k === 'f') { const nm = TYPES.find(t => t[0] === it.type)[1];
+  if (it && it.k === 'f') { const nm = typeName(it.type);
     h = `<h2>${lab[sel]} · ${nm}</h2><canvas id="fprev" class="fprev" aria-label="Figur in groß"></canvas><p>So groß malst du sie später auf der echten Leinwand. Fuß bei ${f1(half(it.x))} | ${f1(half(it.y))} cm.</p>
     <div class="lab">Höhe <span id="vv">${f1(it.h)} cm</span></div><input type="range" min="1" max="25" step="0.1" value="${it.h}" data-k="h">
     <div class="lab">Farbe</div><div class="row">${sw(FIGC, it.color, 'fc')}</div>
     <div class="lab">Schweben <span id="va">${f1(it.air || 0)} cm</span></div><input type="range" min="0" max="15" step="0.5" value="${it.air || 0}" data-k="air" aria-label="Wie hoch die Figur über ihrem Schatten schwebt">
     <label class="chk"><input type="checkbox" data-act="rope" ${it.rope ? 'checked' : ''}> Seil bis zur Oberkante</label>
     <div class="row"><button class="act" data-act="flip">Spiegeln</button><button class="act" data-act="detail">Im Detail</button><button class="act" data-act="copy">Kopieren</button><button class="act" data-act="front">Nach vorn</button><button class="act warn" data-act="rm">Entfernen</button></div>`; }
-  else if (it) { h = `<h2>${lab[sel]} · Spachtelstrich</h2><div class="stat"><span>Länge <b>${f1(len(it.pts))} cm</b></span><span>Paste <b>ca. ${Math.round(len(it.pts)*it.w*.6)} ml</b></span></div><p>Diesen Strich ziehst du später in einem Zug.</p>
+  else if (it) { h = `<h2>${lab[sel]} · Spachtelstrich</h2><div class="stat"><span>Länge <b>${f1(len(it.pts))} cm</b></span><span>Paste <b>ca. ${Math.round(strokeMl(it))} ml</b></span></div><p>Diesen Strich ziehst du später in einem Zug.</p>
     <div class="lab">Breite <span id="vv">${f1(it.w)} cm</span></div><input type="range" min="1" max="14" step="0.5" value="${it.w}" data-k="w">
     <div class="lab">Farbe</div><div class="row">${sw(PAINT, it.color, 'pc')}<input type="color" data-act="pcc" value="${esc(it.color)}" aria-label="Eigene Strichfarbe"></div>
     <div class="row"><button class="act" data-act="rev">Richtung umkehren</button><button class="act" data-act="copy">Kopieren</button><button class="act" data-act="front">Nach vorn</button><button class="act warn" data-act="rm">Entfernen</button></div>`; }
@@ -76,7 +76,7 @@ function panel() {
     <div class="lab">Farbe</div><div class="row">${sw(FIGC, figColor, 'fc')}</div>`; }
   else h = `<h2>Auswählen</h2><p>Tippe einen Strich oder eine Figur an, um sie zu verschieben, umzufärben, zu kopieren oder zu entfernen. Pfeiltasten schieben das Gewählte um 0,5 cm.</p>`;
   const el = $('#ctx'); el.innerHTML = h;
-  const fp = $('#fprev'); if (fp && it) { const W = fp.clientWidth || 300, Hh = Math.round(W*.75), r2 = Math.min(2.5, devicePixelRatio || 1); fp.width = W*r2; fp.height = Hh*r2; const x = fp.getContext('2d'); x.fillStyle = cur.bg; x.fillRect(0,0,fp.width,fp.height);
+  const fp = $('#fprev'); if (fp && it) { const W = fp.clientWidth || 300, Hh = Math.round(W*.75), r2 = DPR(); fp.width = W*r2; fp.height = Hh*r2; const x = fp.getContext('2d'); x.fillStyle = cur.bg; x.fillRect(0,0,fp.width,fp.height);
     const k2 = Hh*r2*(it.type === 'maler' ? .62 : .78)/1.12, f2 = {...it, x:0, y:0, h:1, rope:false}; x.save(); x.translate(fp.width*(it.type === 'maler' ? (it.flip ? .45 : .55) : .5), Hh*r2*.92); drawFig(x, f2, k2); x.restore(); }
   el.querySelectorAll('canvas[data-prev]').forEach(c => { const x = c.getContext('2d'); const sm = c.dataset.prev === 'maler' ? .6 : .82; x.translate(c.dataset.prev === 'maler' ? 62 : 56, 106); x.scale(sm, sm); paintFig(x, c.dataset.prev, figColor); });
 }
@@ -84,7 +84,7 @@ function mat() {
   const A = amounts(cur), figs = cur.items.filter(i => i.k === 'f');
   $('#th').value = A.th; $('#thv').textContent = A.th + ' mm';
   const hs = figs.map(f => f.h), fr = hs.length ? `${f1(Math.min(...hs))} bis ${f1(Math.max(...hs))} cm hoch` : 'noch keine';
-  $('#mat').innerHTML = `<div><span class="num">${f1(A.tot/1000)} l</span><small>Paste gesamt, etwa ${f1(A.tot/1000*1.6)} kg – kaufen: ${A.buy >= 1000 ? f1(A.buy/1000) + ' l' : A.buy + ' ml'}</small></div>
+  $('#mat').innerHTML = `<div><span class="num">${f1(A.tot/1000)} l</span><small>Paste gesamt, etwa ${f1(A.tot/1000*1.6)} kg – kaufen: ${ml(A.buy)}</small></div>
   <div><span class="num">${Math.round(A.base)} ml</span><small>Grundschicht in ${esc(colorName(cur.bg))}</small></div>
   <div><span class="num">${Math.round(A.sml)} ml</span><small>für ${A.strokes.length} Spachtelstrich${A.strokes.length === 1 ? '' : 'e'}</small></div>
   <div><span class="num">${figs.length}</span><small>Figuren, ${fr}</small></div>`;
@@ -148,6 +148,8 @@ $('#theme').addEventListener('click', () => { const r = document.documentElement
   r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('impasto-theme', r.dataset.theme); } catch (e) {} });
 
 /* ---------- Ereignisse: Zeichnen ---------- */
+function placeFig(p) { pushHist(); cur.items.push(F(figType, p[0], p[1], figSize, figColor, ['maler','haenger'].includes(figType))); setTool('wahl'); sel = cur.items.length - 1; changed(); }
+const moveItem = (it, dx, dy) => { if (it.k === 'f') { it.x += dx; it.y += dy; } else it.pts = it.pts.map(q => [q[0]+dx, q[1]+dy]); };
 const toCm = e => { const p = devPt(e); return [(p[0] + OX)/(cv.width*Z)*cur.w, (p[1] + OY)/(cv.height*Z)*cur.h]; };
 function hit(p) {
   for (let i = cur.items.length - 1; i >= 0; i--) { const it = cur.items[i];
@@ -165,7 +167,7 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointe
   const p = toCm(e);
   if (tool === 'strich') { live = {k:'s', pts:[p], w:strokeW, color:strokeColor, seed:rnd()}; sel = null; drag = {mode:'draw'}; }
   else if (tool === 'figur' && e.pointerType === 'touch') drag = {mode:'place', p}; /* am Handy erst beim Loslassen setzen – zwei Finger sollen nur zoomen */
-  else if (tool === 'figur') { pushHist(); cur.items.push(F(figType, p[0], p[1], figSize, figColor, ['maler','haenger'].includes(figType))); setTool('wahl'); sel = cur.items.length - 1; changed(); }
+  else if (tool === 'figur') placeFig(p);
   else { sel = hit(p); drag = sel != null ? {mode:'move', last:p, moved:false, excl:null} : null; drawSoon(); panel(); } });
 cv.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, devPt(e));
   if (pinch && ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]) || 1, m = [(a[0]+b[0])/2, (a[1]+b[1])/2];
@@ -174,11 +176,11 @@ cv.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) ptrs.set(e.
   if (!drag || drag.mode === 'place') return; const p = toCm(e);
   if (drag.mode === 'draw') { const l = live.pts[live.pts.length - 1]; if (Math.hypot(p[0]-l[0], p[1]-l[1]) > .4) { live.pts.push(p); drawSoon(); } }
   else { const dx = p[0]-drag.last[0], dy = p[1]-drag.last[1], it = cur.items[sel]; if (!drag.moved) { drag.fut = future.slice(); pushHist(); drag.moved = true; if (it.k === 's') drag.excl = sel; }
-    if (it.k === 'f') { it.x += dx; it.y += dy; } else it.pts = it.pts.map(q => [q[0]+dx, q[1]+dy]); drag.last = p; drawSoon(); } });
+    moveItem(it, dx, dy); drag.last = p; drawSoon(); } });
 const end = e => { ptrs.delete(e.pointerId); if (pinch) { if (ptrs.size < 2) { pinch = null; drawSoon(); } else pinchStart(); /* anderes Fingerpaar: neu ansetzen, sonst springt der Zoom */ return; }
   if (pan) { pan = null; cv.classList.remove('panning'); drawSoon(); return; }
   if (!drag) return; const dg = drag; drag = null;
-  if (dg.mode === 'place') { const p = dg.p; pushHist(); cur.items.push(F(figType, p[0], p[1], figSize, figColor, ['maler','haenger'].includes(figType))); setTool('wahl'); sel = cur.items.length - 1; changed(); return; }
+  if (dg.mode === 'place') { placeFig(dg.p); return; }
   if (dg.mode === 'draw') { if (live && live.pts.length > 1 && len(live.pts) > .8) { pushHist(); live.pts = chaikin(chaikin(live.pts)); cur.items.push(live); live = null; changed(); } else { live = null; drawSoon(); } }
   else if (dg.moved) changed(); else drawSoon(); };
 cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
@@ -207,7 +209,7 @@ ctx.addEventListener('click', e => { const b = e.target.closest('[data-act]'); i
   else if (a === 'rope') { pushHist(); it.rope = b.checked; }
   else if (a === 'flip') { pushHist(); it.flip = !it.flip; }
   else if (a === 'rev') { pushHist(); it.pts = it.pts.slice().reverse(); toast('Zugrichtung umgekehrt'); }
-  else if (a === 'copy') { pushHist(); const c = JSON.parse(JSON.stringify(it)); if (c.k === 'f') { c.x += 2; c.y += 2; } else { c.pts = c.pts.map(p => [p[0]+2, p[1]+2]); c.seed = rnd(); } cur.items.push(c); sel = cur.items.length - 1; }
+  else if (a === 'copy') { pushHist(); const c = JSON.parse(JSON.stringify(it)); moveItem(c, 2, 2); if (c.k === 's') c.seed = rnd(); cur.items.push(c); sel = cur.items.length - 1; }
   else if (a === 'front') { pushHist(); cur.items.splice(sel, 1); cur.items.push(it); sel = cur.items.length - 1; }
   else if (a === 'rm') { pushHist(); cur.items.splice(sel, 1); sel = null; }
   changed(); });
@@ -269,7 +271,7 @@ function drawStage(cv, type, color, flip, stage, W) {
   const x = cv.getContext('2d'); cv.width = W; cv.height = W; x.drawImage(patch(W), 0, 0, W, W);
   const k = W*(type === 'maler' ? .0052 : .0062), f = {type, color, flip, rope:['haenger','maler','kletterer'].includes(type), h:100, x:W/2/k + (type === 'maler' ? (flip ? -4 : 4) : type === 'haenger' ? (flip ? 3 : -3) : 0), y:W*.9/k};
   if (stage === 4) { drawFig(x, f, k); return; }
-  if (stage === 3) { FIGFLAT = true; drawFig(x, {...f, rope:false}, k, true); FIGFLAT = false; return; }
+  if (stage === 3) { FIGFLAT = true; try { drawFig(x, {...f, rope:false}, k, {noShadow:true}); } finally { FIGFLAT = false; } return; }
   const fc = figCanvas(f, f.h*k/100), sil = document.createElement('canvas'); sil.width = fc.width; sil.height = fc.height; const s2 = sil.getContext('2d');
   s2.drawImage(fc, 0, 0); s2.globalCompositeOperation = 'source-in'; s2.fillStyle = stage === 1 ? '#1c1712' : color; s2.fillRect(0, 0, sil.width, sil.height);
   const px = f.x*k - fc.ox, py = f.y*k - fc.oy;
@@ -289,7 +291,7 @@ function figsView() {
   fgShow();
 }
 function fgShow() {
-  const nm = TYPES.find(t => t[0] === fgType)[1];
+  const nm = typeName(fgType);
   $('#fgName').textContent = nm;
   document.querySelectorAll('[data-fg]').forEach(b => b.classList.toggle('on', b.dataset.fg === fgType));
   document.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.st === fgStage));
@@ -303,7 +305,7 @@ function fgZoom(cx, cy) { /* Figur bis 4× vergrößern: Canvas wird breiter, de
   const box = $('#fgBox'), c = $('#fgCv'), bw = box.clientWidth || 500, fx = cx == null ? .5 : cx, fy = cy == null ? .55 : cy;
   const ax = (box.scrollLeft + bw*fx)/(c.clientWidth || bw), ay = (box.scrollTop + box.clientHeight*fy)/(c.clientHeight || bw);
   c.style.width = c.style.height = fgZ > 1 ? bw*fgZ + 'px' : ''; box.classList.toggle('zoomed', fgZ > 1);
-  const W = Math.min(fgZ > 1 ? 3600 : 1100, Math.round(bw*fgZ*Math.min(2.5, devicePixelRatio || 1)));
+  const W = Math.min(fgZ > 1 ? 3600 : 1100, Math.round(bw*fgZ*DPR()));
   drawStage(c, fgType, fgColor, fgFlip, fgStage, W);
   box.scrollLeft = ax*bw*fgZ - bw*fx; box.scrollTop = ay*bw*fgZ - box.clientHeight*fy;
   $('#fgZLab').textContent = Math.round(fgZ*100) + ' %'; $('#fgZOut').disabled = fgZ <= 1; $('#fgZIn').disabled = fgZ >= 4;
@@ -394,7 +396,7 @@ addEventListener('keydown', e => {
   if (e.key === ' ' && Z > 1 && !e.target.closest('button,a,select,[tabindex]')) { e.preventDefault(); space = true; cv.classList.add('space'); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && sel != null) { e.preventDefault(); pushHist(); cur.items.splice(sel, 1); sel = null; changed(); return; }
   if (sel != null && e.key.startsWith('Arrow')) { e.preventDefault(); const st = e.shiftKey ? 2 : .5, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0, it = cur.items[sel];
-    pushHist(); if (it.k === 'f') { it.x += dx; it.y += dy; } else it.pts = it.pts.map(q => [q[0]+dx, q[1]+dy]); changed(); return; }
+    pushHist(); moveItem(it, dx, dy); changed(); return; }
   if (k === 's') setTool('strich'); else if (k === 'f') setTool('figur'); else if (k === 'v') setTool('wahl');
   else if (k === 'r') $('#t-grid').click(); else if (k === 'n') $('#t-lab').click();
 });
