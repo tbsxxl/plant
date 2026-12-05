@@ -62,6 +62,9 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .wrap{display:flex;justify-content:center;align-items:center;min-height:320px}
 #cv{display:block;touch-action:none;border-radius:4px;box-shadow:0 18px 36px -6px rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.2);cursor:crosshair}
 #cv.move{cursor:grab}
+#cv.zoomed.move,#cv.space{cursor:grab}
+#cv.panning{cursor:grabbing}
+.zoom .zlab{min-width:64px;justify-content:center;font-variant-numeric:tabular-nums;font-size:14px}
 .hint{margin:10px 4px 0;font-size:14px;color:var(--mute);min-height:1.5em}
 
 /* ---------- Seitenleiste ---------- */
@@ -198,7 +201,13 @@ textarea{min-height:110px;resize:vertical}
 .fg-head h2{flex:1;text-align:center;font-size:22px}
 .fg-stages{flex-wrap:wrap;margin-bottom:12px}
 .fg-stages .tb{flex:1;justify-content:center;font-size:14px;padding:0 8px}
-.fg-cv{display:block;width:100%;aspect-ratio:1;border-radius:12px;box-shadow:0 12px 28px -8px rgba(0,0,0,.35)}
+.fg-box{position:relative;overflow:hidden;aspect-ratio:1;border-radius:12px;box-shadow:0 12px 28px -8px rgba(0,0,0,.35);overscroll-behavior:contain}
+.fg-box.zoomed{overflow:auto;cursor:grab;touch-action:pan-x pan-y}
+.fg-box.panning{cursor:grabbing}
+.fg-cv{display:block;width:100%;aspect-ratio:1}
+.fg-stage{position:relative}
+.fg-zoom{position:absolute;right:10px;bottom:10px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(6px)}
+.fg-zoom .tb{min-height:34px;font-size:15px}
 .fg-stagetxt{margin:12px 0 4px!important;color:var(--ink)!important;font-size:16px!important;min-height:3.2em}
 .fg-h3{font-size:17px;font-weight:800;margin:16px 0 6px}
 
@@ -213,7 +222,8 @@ textarea{min-height:110px;resize:vertical}
 @media(min-width:860px){.mm-body{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;align-content:center}}
 .mm-plan{margin:0;display:grid;justify-items:center;gap:8px;background:var(--desk);border-radius:18px;padding:12px}
 .mm-plan canvas{max-width:100%;max-height:58vh;border-radius:3px;box-shadow:0 10px 24px -6px rgba(0,0,0,.35)}
-.mm-plan figcaption{font-size:13px;color:var(--mute)}
+.mm-plan figcaption{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+.act.sm{min-height:32px;padding:0 12px;font-size:13px}
 .mm-text{font-size:clamp(18px,2.3vw,23px);line-height:1.55}
 .mm-text .tag{height:28px;min-width:38px;font-size:15px}
 .mm-text .dot{width:16px;height:16px}

@@ -53,6 +53,11 @@
           <button class="tb" id="t-grid" aria-pressed="false" title="10-cm-Raster (R)"><svg viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Raster</button>
           <button class="tb" id="t-lab" aria-pressed="false" title="Nummern wie in der Anleitung (N)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 9h2v7"/></svg>Nummern</button>
         </div>
+        <div class="seg zoom" aria-label="Zoom">
+          <button class="tb sq" id="zOut" title="Verkleinern (−)" aria-label="Verkleinern" disabled><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6"/></svg></button>
+          <button class="tb zlab" id="zLab" title="Ganze Leinwand (0)" aria-label="Zoom zurücksetzen">100 %</button>
+          <button class="tb sq" id="zIn" title="Vergrößern (+) · Strg+Mausrad oder zwei Finger" aria-label="Vergrößern"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6M10.5 7.5v6"/></svg></button>
+        </div>
         <button class="tb push" id="show" title="Als Bild ansehen und speichern"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>Bild</button>
       </div>
       <div class="wrap" id="wrap"><canvas id="cv" aria-label="Leinwand-Entwurf"></canvas></div>
@@ -145,7 +150,8 @@
       <div class="seg fg-stages" id="fgStages" role="tablist" aria-label="Mal-Stufe">
         <button class="tb" data-st="1">1 Umriss</button><button class="tb" data-st="2">2 Silhouette</button><button class="tb" data-st="3">3 Farbflächen</button><button class="tb" data-st="4">4 Licht &amp; Schatten</button>
       </div>
-      <canvas id="fgCv" class="fg-cv" aria-label="Figur groß"></canvas>
+      <div class="fg-stage"><div class="fg-box" id="fgBox"><canvas id="fgCv" class="fg-cv" aria-label="Figur groß"></canvas></div>
+        <div class="seg fg-zoom" aria-label="Zoom"><button class="tb sq" id="fgZOut" aria-label="Verkleinern" title="Verkleinern">−</button><button class="tb" id="fgZLab" title="Ganz zeigen">100 %</button><button class="tb sq" id="fgZIn" aria-label="Vergrößern" title="Vergrößern (auch Doppelklick)">+</button></div></div>
       <p class="fg-stagetxt" id="fgStageTxt"></p>
       <div class="lab">Farbe</div><div class="row" id="fgCols"></div>
       <div class="row"><button class="act" id="fgFlip">Spiegeln</button><button class="act primary" id="fgUse">Auf die Leinwand setzen</button></div>
@@ -178,7 +184,7 @@
     <button class="icon" id="mmX" aria-label="Mal-Modus schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </header>
   <div class="mm-body">
-    <figure class="mm-plan"><canvas id="mmCv" aria-label="Plan, aktueller Teil markiert"></canvas><figcaption id="mmCap"></figcaption></figure>
+    <figure class="mm-plan"><canvas id="mmCv" aria-label="Plan, aktueller Teil markiert"></canvas><figcaption><span id="mmCap"></span> <button class="act sm" id="mmZoom" aria-pressed="true">Ganzen Plan zeigen</button></figcaption></figure>
     <div class="mm-text"><p class="mm-done" id="mmDone" hidden>✓ schon erledigt</p><div id="mmTxt"></div><div class="mm-timer" id="mmTimer"></div></div>
   </div>
   <footer class="mm-foot"><button class="act" id="mmPrev">← Zurück</button><button class="act" id="mmSkip">Überspringen</button><button class="act primary" id="mmNext">Erledigt – weiter →</button></footer>

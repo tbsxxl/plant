@@ -10,7 +10,8 @@ const TYPES = [['haenger','Maler hängend (Rücken)'],['maler','Maler mit Rolle'
 const HINTS = {
   strich: 'Mit Finger oder Maus über die Leinwand ziehen: So entsteht ein Spachtelstrich.',
   figur: 'Figur wählen, dann auf die Leinwand tippen. Der Tipp-Punkt ist ihr Fuß.',
-  wahl: 'Strich oder Figur antippen und ziehen, um sie zu verschieben. Entf löscht.'
+  wahl: 'Strich oder Figur antippen und ziehen, um sie zu verschieben. Entf löscht. Gezoomt: freie Fläche ziehen verschiebt den Ausschnitt, Doppelklick zoomt.',
+  zoom: 'Zoom: zwei Finger spreizen, Strg + Mausrad oder + / −. Verschieben mit zwei Fingern, Mausrad oder Leertaste + Ziehen. 0 zeigt wieder alles.'
 };
 const W8 = '#f7f4ee';
 

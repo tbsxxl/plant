@@ -31,6 +31,8 @@ Läuft komplett im Browser, ohne Installation, ohne Anmeldung. Entwürfe bleiben
 | ↶ / ↷ | `Strg+Z` / `Strg+Y` | Rückgängig / Wiederholen |
 | **Raster** | `R` | 10-cm-Raster mit Beschriftung einblenden |
 | **Nummern** | `N` | Zeigt S1, S2 … (Striche, mit Pfeil = Zugrichtung) und F1, F2 … (Figuren) – dieselben Nummern wie in der Anleitung |
+| **−  100 %  +** | `+` / `−` / `0` | Zoom bis 800 %. Auch **Strg + Mausrad**, Trackpad oder **zwei Finger spreizen**. Ein Tipp auf „100 %“ (oder `0`) zeigt wieder alles. |
+| – | Mausrad · Leertaste + Ziehen · zwei Finger | Gezoomten Ausschnitt verschieben. Mit **Auswählen** auch einfach freie Fläche ziehen; Doppelklick zoomt hinein/heraus. |
 | **Bild** | – | Großes Bild zum Herunterladen oder Teilen |
 | – | `Entf` | Gewähltes Element löschen |
 
@@ -63,6 +65,7 @@ Alle 25 Figuren groß ansehen, mit Pfeilen durchblättern, umfärben und spiegel
 3. **Farbflächen** – Haut, Hose, Schuhe, Helm, Eimer … flach und deckend
 4. **Licht & Schatten** – helle Kante links oben, dunkle Seite rechts unten, Schlagschatten, Glanzpunkte
 
+Mit **+ / −** (oder Doppelklick, Strg + Mausrad) bis 400 % heranzoomen und mit der Maus verschieben – die Figur wird dabei in voller Auflösung neu gemalt.
 Dazu stehen die Mal-Tipps und die Farbliste. „Auf die Leinwand setzen“ übernimmt Figur und Farbe in den Editor.
 Die beiden Maler sind **gemalt** statt gezeichnet: natürliche Umrisse, Pinselstriche in jeder Fläche, Licht von links oben,
 Innenschatten und feine Konturen, dazu ein gedrehtes Seil mit Karabiner. Alle übrigen Figuren bekommen eine Pinselstruktur.
@@ -122,6 +125,7 @@ Jeder Schritt hat ein Häkchen; der Fortschritt wird pro Entwurf gespeichert.
 In der Anleitung oben auf **▶ Mal-Modus** tippen:
 - Es kommt **immer nur ein Schritt** in großer Schrift – gut lesbar mit Farbe an den Händen.
 - Auf dem Plan ist der Strich oder die Figur, um die es gerade geht, **orange markiert**, der Rest abgedunkelt.
+  Kleine Teile werden automatisch **herangezoomt** (Knopf „Ganzen Plan zeigen“ bzw. Taste `Z` schaltet um).
 - Bei Trockenzeiten: **Timer starten** – die App zeigt, wie lange es noch dauert und ab wann die Schicht trocken ist
   (auch wenn du die Seite zwischendurch schließt).
 - **Erledigt – weiter** hakt den Schritt ab. Zurück und Überspringen gehen auch, mit der Tastatur über ← / →.
@@ -170,7 +174,8 @@ plant/
         ├── figures.js  Gemalte Gegenstände (Schirm, Rakete, Eimer, Pinsel …) und Malwerkzeug brushFill
         ├── rig.js      Personen mit Skelett: anatomische Körperformen, Licht/Schatten, Stoff mit Falten, Hände, Schuhe, Gesicht, Haare
                         (große Figuren werden danach mit Pinselstrichen nachgemalt – „Painterly Rendering“ nach A. Hertzmann, engine.js: repaint)
-    ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern
+        ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern; beim Zoomen nur der sichtbare Ausschnitt
+        ├── paintworker.js  rechnet den scharfen Zoom-Ausschnitt im Hintergrund (Web Worker), damit nichts ruckelt
         ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
         └── app.js      Bedienung, Speichern, Ansichten, Tastatur
 ```

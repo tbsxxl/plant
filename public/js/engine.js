@@ -19,22 +19,23 @@ function swathes(d) {
 }
 
 /* ---------- Farbrelief: Höhenkarte + Licht ---------- */
-function paint(d, M, excl) {
-  const k = M / d.w, W = Math.max(2, Math.round(M)), H = Math.max(2, Math.round(d.h * k)), N = W * H;
+function paint(d, M, excl, vp) {
+  /* vp = [ox, oy, w, h]: nur dieser Ausschnitt (in Pixeln des ganzen Bildes) – für scharfen Zoom */
+  const k = M / d.w, FW = Math.max(2, Math.round(M)), FH = Math.max(2, Math.round(d.h * k)), ox = vp ? vp[0] : 0, oy = vp ? vp[1] : 0, W = vp ? vp[2] : FW, H = vp ? vp[3] : FH, N = W * H;
   const h = new Float32Array(N), R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
   const r = rng(d.seed), bands = [], RI = d.tex === 'rillen' || d.tex === 'schwung' || d.tex === 'zug'; let x0 = -2;
   /* RI = „Feine Rillen“: wenige breite, flache Bahnen mit Kante, dazu feine senkrechte Spachtelrillen */
   while (x0 < d.w + 3) { const bw = RI ? 6 + r()*8 : 2.6 + r()*3.6; bands.push({x0, x1:x0+bw, col:mix(d.bg,(r()-.5)*(RI ? .05 : .1)), fr:[.35+r()*.5,1.1+r()*1.2,2.6+r()*1.6], am:RI ? [.012+r()*.01,.006+r()*.006,.003] : [.05+r()*.05,.02+r()*.02,.008+r()*.008], ph:[r()*6,r()*6,r()*6,r()*6], dome:RI ? .03+r()*.05 : .12+r()*.22}); x0 += bw; }
   const w1 = r()*6, w2 = r()*6, edge = RI ? .17 : .09, wob = RI ? .35 : 1;
-  for (let y = 0; y < H; y++) { const yc = y/k, off = (Math.sin(yc*.21+w1)*.35 + Math.sin(yc*.07+w2)*.6)*wob; let bi = 0;
-    for (let x = 0; x < W; x++) { const xc = x/k + off; while (bi < bands.length-1 && xc > bands[bi].x1) bi++; const b = bands[bi], lx = xc - b.x0, u = lx/(b.x1-b.x0);
+  for (let y = 0; y < H; y++) { const yc = (y + oy)/k, off = (Math.sin(yc*.21+w1)*.35 + Math.sin(yc*.07+w2)*.6)*wob; let bi = 0;
+    for (let x = 0; x < W; x++) { const xc = (x + ox)/k + off; while (bi < bands.length-1 && xc > bands[bi].x1) bi++; const b = bands[bi], lx = xc - b.x0, u = lx/(b.x1-b.x0);
       let hc = .3 + b.dome*Math.sin(Math.PI*Math.min(1,Math.max(0,u))) + edge*gs((1-u)/.1);
       if (d.tex === 'rillen') hc += .013*Math.sin(xc*15.7 + Math.sin(yc*.9+b.ph[3])*1.6) + .006*Math.sin(xc*39 + b.ph[2] + yc*.15);
       hc += b.am[0]*Math.sin(lx*b.fr[0]*6.283+b.ph[0]+yc*.05) + b.am[1]*Math.sin(lx*b.fr[1]*6.283+b.ph[1]) + b.am[2]*Math.sin(lx*b.fr[2]*6.283+b.ph[2]+Math.sin(yc*.8)*.5) + .03*Math.sin(yc*1.7+b.ph[3]);
       const i = y*W + x, v = 1 + (u-.5)*.03; h[i] = hc*k; R[i] = b.col[0]*v; G[i] = b.col[1]*v; B[i] = b.col[2]*v; } }
   const SQ = d.tex === 'schwung', ZG = d.tex === 'zug'; /* bei Spachtel-Schwüngen auch die Motivstriche gerade abgesetzt, wie bei den Originalen */
   const stroke = (st, base) => { if (st.pts.length < 2) return;
-    const P = st.pts.map(p => [p[0]*k, p[1]*k]), hw = st.w*k/2, rim = base ? 0 : Math.max(3, (.35 + st.w*.05)*k), pad = hw*1.25 + rim + 2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
+    const P = st.pts.map(p => [p[0]*k - ox, p[1]*k - oy]), hw = st.w*k/2, rim = base ? 0 : Math.max(3, (.35 + st.w*.05)*k), pad = hw*1.25 + rim + 2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
     const L = cum[cum.length-1] || 1; let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; P.forEach(p => { bx0 = Math.min(bx0,p[0]); by0 = Math.min(by0,p[1]); bx1 = Math.max(bx1,p[0]); by1 = Math.max(by1,p[1]); });
     bx0 = Math.max(0, Math.floor(bx0-pad)); by0 = Math.max(0, Math.floor(by0-pad)); bx1 = Math.min(W-1, Math.ceil(bx1+pad)); by1 = Math.min(H-1, Math.ceil(by1+pad)); if (bx1 < bx0 || by1 < by0) return;
     const bw = bx1-bx0+1, bh = by1-by0+1, dist = new Float32Array(bw*bh).fill(1e9), sA = new Float32Array(bw*bh), uS = new Int8Array(bw*bh), cA = new Uint8Array(bw*bh);
@@ -58,9 +59,9 @@ function paint(d, M, excl) {
   swathes(d).forEach(st => stroke(st, true));
   d.items.forEach((st, si) => { if (st.k === 's' && si !== excl) stroke(st, false); });
   if (ZG) { /* dicker Pastenrand an den Leinwandkanten */ const rb = 1.6*k, rr2 = rng((d.seed|0) + 99), q1 = rr2()*6, q2 = rr2()*6;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = Math.min(x, y, W-1-x, H-1-y); if (e >= rb) { if (x === Math.ceil(rb) && y >= rb && y < H-rb) x = Math.floor(W-1-rb); continue; }
-      const t = 1 - e/rb, along = (x + y)/k, j = .7 + .22*Math.sin(along*.45+q1) + .12*Math.sin(along*1.3+q2); h[y*W + x] += k*.7*t*t*j; } }
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), img = x.createImageData(W, H), o = img.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const gx = x + ox, gy = y + oy, e = Math.min(gx, gy, FW-1-gx, FH-1-gy); if (e >= rb) continue;
+      const t = 1 - e/rb, along = (gx + gy)/k, j = .7 + .22*Math.sin(along*.45+q1) + .12*Math.sin(along*1.3+q2); h[y*W + x] += k*.7*t*t*j; } }
+  const img = new ImageData(W, H), o = img.data;
   const Lx = -.5, Ly = -.62, Lz = .6, ll = Math.hypot(Lx,Ly,Lz), lx = Lx/ll, ly = Ly/ll, lz = Lz/ll, hx = lx, hy = ly, hz = lz+1, hl = Math.hypot(hx,hy,hz), ax = .63, ay = .78, ref = k*.22;
   for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const i = y*W + xx, xl = xx > 0 ? i-1 : i, xr = xx < W-1 ? i+1 : i, yu = y > 0 ? i-W : i, yd = y < H-1 ? i+W : i;
     const dx = (h[xr]-h[xl])*.45, dy = (h[yd]-h[yu])*.45, nl = Math.hypot(dx,dy,1), nx = -dx/nl, ny = -dy/nl, nz = 1/nl;
@@ -68,10 +69,32 @@ function paint(d, M, excl) {
     let occ = 0; for (let s = 2; s <= 14; s += 3) { const xs = xx - Math.round(s*ax), ys = y - Math.round(s*ay); if (xs < 0 || ys < 0) break; const dh = h[ys*W+xs] - h[i] - s*.55; if (dh > occ) occ = dh; }
     const lit = (.5 + .6*diff)*(1 - Math.min(.3, occ/ref*.3)), j = i*4;
     o[j] = R[i]*lit + sp*255; o[j+1] = G[i]*lit + sp*255; o[j+2] = B[i]*lit + sp*255; o[j+3] = 255; }
-  x.putImageData(img, 0, 0); return cv;
+  if (typeof document === 'undefined') return img; /* im Web Worker: nur die Pixel zurückgeben */
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(img, 0, 0); return cv;
 }
 let pc = {key:'', c:null};
-function paintFor(d, W, excl, cache, cap) {
+let pcV = {key:'', c:null};
+/* Scharfer Zoom-Ausschnitt im Hintergrund (Web Worker), damit die Seite beim Zoomen nicht einfriert. Fertig → PAINT_DONE() */
+let PW = null, PWbusy = '', PAINT_DONE = null;
+function paintJob(key, job) {
+  if (typeof Worker === 'undefined' || typeof document === 'undefined' || PW === false) return false;
+  if (PWbusy === key) return true;
+  try {
+    if (PW && PWbusy) { PW.terminate(); PW = null; } /* veralteten Auftrag abbrechen */
+    if (!PW) { PW = new Worker('js/paintworker.js');
+      PW.onmessage = e => { const m = e.data; if (m.key !== PWbusy) return; PWbusy = '';
+        const c = document.createElement('canvas'); c.width = m.w; c.height = m.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(m.buf), m.w, m.h), 0, 0);
+        pcV = {key:m.key, c}; if (PAINT_DONE) PAINT_DONE(); };
+      PW.onerror = () => { PW = false; PWbusy = ''; if (PAINT_DONE) PAINT_DONE(); }; }
+    PWbusy = key; PW.postMessage({key, ...job}); return true;
+  } catch (e) { PW = false; return false; }
+}
+function paintFor(d, W, excl, cache, cap, vp, compute) {
+  if (vp) { /* scharfer Ausschnitt beim Zoomen: nur berechnen, wenn compute (Leerlauf), sonst nur aus dem Speicher */
+    const key = JSON.stringify([d.bg, d.seed, d.tex, d.w, d.h, Math.round(W), vp, excl, d.items.filter(i => i.k === 's')]);
+    if (pcV.key === key) return pcV.c; if (!compute) return null;
+    if (paintJob(key, {d:{w:d.w, h:d.h, bg:d.bg, seed:d.seed, tex:d.tex, items:d.items.filter(i => i.k === 's')}, W, excl, vp})) return null;
+    pcV = {key, c:paint(d, W, excl, vp)}; return pcV.c; }
   const M = Math.min(W, cap || 1000); if (!cache) return paint(d, M, excl);
   const key = JSON.stringify([d.bg, d.seed, d.tex, d.w, d.h, Math.round(M), excl, d.items.filter(i => i.k === 's')]);
   if (pc.key !== key) pc = {key, c:paint(d, M, excl)}; return pc.c;
@@ -205,6 +228,7 @@ function figCanvas(f, s) {
   c.ox = W/2; c.oy = H - (10*s + 3); x.translate(c.ox, c.oy); x.scale(f.flip ? -s : s, s); paintFig(x, f.type, f.color);
   if (!FIGFLAT && s > .12 && !(typeof PAINTED !== 'undefined' && PAINTED[f.type])) texture(x, s, f.type);
   if (!FIGFLAT && PAINTERLY && s >= 1.1) { x.setTransform(1, 0, 0, 1, 0, 0); repaint(c, s, f.type.length*131 + 7); }
+  if (s > 7) return c; /* sehr große Figuren (Zoom) nicht im Speicher halten */
   if (FIGC_CACHE.size > 260) FIGC_CACHE.delete(FIGC_CACHE.keys().next().value); FIGC_CACHE.set(key, c);
   return c;
 }
@@ -245,8 +269,9 @@ function texture(x, s, type) {
   x.restore();
 }
 const ROPE = {maler:[9, .965], haenger:[0, 1.01], kletterer:[0, .54]};
+let FIGMAX = Infinity, FIGQ = false; /* beim Zoomen: höchste Auflösung einer Figur; FIGQ = grobe Stufen während einer Geste (schnell, aus dem Speicher) */
 function drawFig(x, f, k, noShadow) {
-  const s = f.h*k/100;
+  const s = f.h*k/100; let sF = Math.min(s, FIGMAX); if (FIGQ && sF > .5) sF = Math.pow(1.25, Math.floor(Math.log(sF)/Math.log(1.25))); const up = s/sF;
   if (f.rope) { const rp = ROPE[f.type] || [0, .95], ax = (f.x + (f.flip ? -1 : 1)*rp[0]*f.h/100)*k, ay = (f.y - f.h*rp[1])*k, lw = Math.max(1, k*.16, s*2.4); x.save(); x.lineCap = 'round'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = s*3; x.shadowOffsetX = s*4; x.shadowOffsetY = s*3;
     x.strokeStyle = '#c9a46a'; x.lineWidth = lw; x.beginPath(); x.moveTo(ax,0); x.lineTo(ax,ay); x.stroke(); x.shadowColor = 'transparent';
     if (lw > 2.2) { x.lineWidth = Math.max(.6, lw*.28); x.strokeStyle = '#7d5a2c'; x.beginPath(); for (let y = 0; y < ay; y += lw*1.15) { x.moveTo(ax - lw*.45, y); x.lineTo(ax + lw*.45, y + lw*.8); } x.stroke();
@@ -256,8 +281,8 @@ function drawFig(x, f, k, noShadow) {
   if (f.air > 0 && !noShadow) { /* schwebende Figur: abgesetzter, flacher Schatten auf dem Boden */
     const rx = s*(f.type === 'hecht' ? 52 : 20), gy = (f.y + f.air)*k, gx = f.x*k + (f.flip ? -1 : 1)*s*(f.type === 'hecht' ? 4 : 2);
     x.save(); x.filter = `blur(${Math.max(.5, s*1.6)}px)`; x.fillStyle = 'rgba(28,52,82,.55)'; x.beginPath(); x.ellipse(gx, gy, rx, Math.max(.6, s*1.8), 0, 0, 7); x.fill(); x.restore(); }
-  const c = figCanvas(f, s); x.save(); if (!noShadow && f.air > 0) { x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowBlur = Math.max(1, s*3); x.shadowOffsetX = s*3; x.shadowOffsetY = s*3; }
-  else if (!noShadow) { x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = Math.max(1, s*3); x.shadowOffsetX = Math.max(1, s*11); x.shadowOffsetY = Math.max(1, s*9); } x.drawImage(c, f.x*k - c.ox, f.y*k - c.oy); x.restore();
+  const c = figCanvas(f, sF); x.save(); if (!noShadow && f.air > 0) { x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowBlur = Math.max(1, s*3); x.shadowOffsetX = s*3; x.shadowOffsetY = s*3; }
+  else if (!noShadow) { x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = Math.max(1, s*3); x.shadowOffsetX = Math.max(1, s*11); x.shadowOffsetY = Math.max(1, s*9); } x.drawImage(c, f.x*k - c.ox*up, f.y*k - c.oy*up, c.width*up, c.height*up); x.restore();
 }
 function strokePath(x, P, off) { x.beginPath(); P.forEach((p,i) => { const a = P[Math.max(0,i-1)], b = P[Math.min(P.length-1,i+1)], dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy) || 1, X = p[0]-dy/l*off, Y = p[1]+dx/l*off; i ? x.lineTo(X,Y) : x.moveTo(X,Y); }); }
 function quickStroke(x, st, k) {
@@ -297,9 +322,14 @@ function drawGrid(x, d, k, u, step) {
   x.restore();
 }
 function render(x, d, W, o = {}) {
-  const k = W/d.w, P = paintFor(d, W, o.excl, o.cache, o.cap); x.imageSmoothingQuality = 'high'; x.drawImage(P, 0, 0, W, d.h*k);
+  const k = W/d.w, P = paintFor(d, o.vp ? (o.base || Math.max(W, o.cap || 1000)) : W, o.excl, o.cache, o.cap); /* beim Zoomen feste Grundauflösung (base = ungezoomt), damit nicht jedes Bild neu gerechnet wird */ x.imageSmoothingQuality = 'high'; x.drawImage(P, 0, 0, W, d.h*k);
+  if (o.vp && W > Math.min(o.base || 1e9, o.cap || 1000)*1.05) { const R = paintFor(d, W, o.excl, true, o.cap, o.vp, o.hi); if (R) x.drawImage(R, o.vp[0], o.vp[1]); }
+  const vis = it => { if (!o.vp) return true; const b = bbox(it), m = 2 + (it.h || 0)*.15 + (it.air || 0); /* Rand für Schlagschatten und Schwebe-Schatten; Seile reichen bis zur Oberkante */
+    return (b[0] + b[2] + m)*k > o.vp[0] && (b[0] - m)*k < o.vp[0] + o.vp[2] && (b[1] + b[3] + m)*k > o.vp[1] && (it.rope || (b[1] - m)*k < o.vp[1] + o.vp[3]); };
   if (o.excl != null && d.items[o.excl]) quickStroke(x, d.items[o.excl], k);
-  d.items.forEach(it => { if (it.k === 'f') drawFig(x, it, k); });
+  const fm = FIGMAX; if (o.vp) { FIGMAX = 6.5; FIGQ = !o.hi; }
+  d.items.forEach(it => { if (it.k === 'f' && vis(it)) drawFig(x, it, k); });
+  FIGMAX = fm; FIGQ = false;
   if (o.live) quickStroke(x, o.live, k);
   const u = o.u || 1;
   if (o.grid) drawGrid(x, d, k, u, o.gridStep || 10);
