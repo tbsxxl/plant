@@ -275,3 +275,48 @@ Object.assign(PAINTED, {
     x.restore();
   }
 });
+
+/* ---------- Tennis im Flug und Reisende (nach Art von 'Love Is In The Air' / 'High Road') ---------- */
+Object.assign(PAINTED, {
+  /* Hechtsprung nach rechts, waagerecht in der Luft; Figurfarbe = Shirt */
+  hecht(x, c) {
+    const SH = '#6b2230';
+    brushFill(x, 'M-12,-55 L-36,-59 L-36,-53 L-12,-47 Z', SKIN, {box:[-36, -59, -12, -47], seed:351, dir:0}); brushFill(x, 'M-36,-59 L-56,-63 L-56,-58 L-36,-53 Z', hx(SKIN, -.06), {box:[-56, -63, -36, -53], seed:352, dir:0});
+    brushFill(x, ell(-59, -61, 4.4, 3), '#f4f1ea', {box:[-63, -64, -55, -58], seed:353, dir:0});
+    brushFill(x, 'M-10,-48 L-22,-30 L-17,-27 L-4,-44 Z', hx(SKIN, -.12), {box:[-22, -48, -4, -27], seed:354, dir:60}); brushFill(x, 'M-22,-30 L-28,-12 L-23,-11 L-17,-27 Z', hx(SKIN, -.16), {box:[-28, -30, -17, -11], seed:355, dir:75});
+    brushFill(x, ell(-25.5, -9, 3.2, 4.6), '#e9e6df', {box:[-29, -14, -22, -4], seed:356, dir:90});
+    brushFill(x, 'M-17,-57 C-8,-60 2,-58 4,-52 L2,-42 C-6,-40 -14,-43 -18,-47 Z', SH, {box:[-18, -60, 4, -40], seed:357, dir:0, folds:[['M-12,-52 L0,-48', -.35, .8]]});
+    brushFill(x, 'M2,-58 C10,-63 20,-62 26,-56 L24,-46 C16,-43 8,-42 1,-45 Z', c, {box:[1, -63, 26, -42], seed:358, dir:10, folds:[['M6,-55 L20,-50', -.3, .9]]});
+    brushFill(x, 'M8,-46 L14,-36 L18,-37 L13,-47 Z', hx(SKIN, -.1), {box:[8, -47, 18, -36], seed:359, dir:60});
+    brushFill(x, 'M22,-57 L46,-54 L46,-50 L22,-51 Z', SKIN, {box:[22, -57, 46, -50], seed:360, dir:0}); brushFill(x, 'M39,-55 L43,-54.5 L43,-50.5 L39,-51 Z', '#f4f1ea', {box:[39, -55, 43, -50], seed:361, dir:0});
+    brushFill(x, ell(28, -62, 5, 5.6), SKIN, {box:[23, -68, 33, -56], seed:362, dir:0});
+    brushFill(x, 'M23,-63 C23,-70 32,-71 33.5,-65 L38,-64 L37.5,-62 L24,-62 Z', SH, {box:[23, -71, 38, -62], seed:363, dir:0});
+    x.lineCap = 'round'; x.strokeStyle = '#26262c'; x.lineWidth = 2; x.beginPath(); x.moveTo(46, -52); x.lineTo(54, -52.5); x.stroke(); x.lineWidth = 1.5; x.stroke(pth(ell(62, -53, 8, 5.4)));
+    if (!FIGFLAT) { x.lineWidth = .4; x.strokeStyle = 'rgba(40,40,46,.5)'; x.beginPath(); for (let i = -6; i <= 6; i += 3) { x.moveTo(62 + i, -57.5); x.lineTo(62 + i, -48.5); } for (let j = -3; j <= 3; j += 3) { x.moveTo(55, -53 + j); x.lineTo(69, -53 + j); } x.stroke(); }
+    brushFill(x, ell(78, -44, 2.2, 2.2), '#d8d83c', {box:[75, -47, 81, -41], seed:364, dir:0});
+  },
+  /* Aufschlag im Sprung, von hinten; Figurfarbe = Kleid */
+  aufschlag(x, c) {
+    brushFill(x, 'M-5,-42 L-1,-42 L-8,-5 L-11,-6 Z', SKIN, {box:[-11, -42, -1, -5], seed:371, dir:100}); brushFill(x, 'M1,-42 L5,-42 L10,-6 L7,-5 Z', hx(SKIN, -.1), {box:[1, -42, 10, -5], seed:372, dir:80});
+    brushFill(x, ell(-10, -3.5, 2.2, 3), '#eef0f2', {box:[-12, -7, -8, 0], seed:373, dir:90}); brushFill(x, ell(9, -3.5, 2.2, 3), '#eef0f2', {box:[7, -7, 11, 0], seed:374, dir:90});
+    brushFill(x, 'M-8,-51 L8,-51 L11.5,-38 L-11.5,-38 Z', c, {box:[-12, -51, 12, -38], seed:375, dir:90, folds:[['M-3,-50 L-5,-39', -.3, .8], ['M4,-50 L6,-39', -.3, .8]]});
+    brushFill(x, 'M-7,-68 C-3,-70 3,-70 7,-68 L8,-50 L-8,-50 Z', hx(c, .12), {box:[-8, -70, 8, -50], seed:376, dir:95});
+    brushFill(x, 'M-6,-67 L-11,-56 L-8,-55 L-4,-65 Z', SKIN, {box:[-11, -67, -4, -55], seed:377, dir:60});
+    brushFill(x, 'M4,-68 L9,-91 L12,-90 L7,-67 Z', SKIN, {box:[4, -91, 12, -67], seed:378, dir:80});
+    brushFill(x, ell(0, -75, 4.5, 5.2), '#d9b77a', {box:[-5, -80, 5, -70], seed:379, dir:90}); brushFill(x, ell(-1.5, -80.5, 2.6, 2.4), hx('#d9b77a', -.12), {box:[-4, -83, 1, -78], seed:380, dir:0});
+    x.lineCap = 'round'; x.strokeStyle = '#26262c'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(11, -91); x.lineTo(11.6, -97); x.stroke(); x.lineWidth = 1.2; x.stroke(pth(ell(12, -103, 3.8, 6)));
+  },
+  /* Reisende mit Rollkoffer, läuft nach rechts; Figurfarbe = Jacke */
+  koffer(x, c) {
+    const PA = '#2b2f3a';
+    x.lineCap = 'round'; x.strokeStyle = '#3a3d44'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-14.5, -51); x.lineTo(-21, -41); x.stroke();
+    brushFill(x, 'M-31,-41 C-31,-43 -14,-43 -14,-41 L-14,-6 C-14,-4 -31,-4 -31,-6 Z', '#b9bcc2', {box:[-31, -43, -14, -4], seed:381, dir:90, folds:[['M-26,-40 L-26,-7', -.25, .8], ['M-19,-40 L-19,-7', -.25, .8]]});
+    brushFill(x, ell(-28, -2.6, 1.8, 1.8), '#222', {box:[-30, -5, -26, -1], seed:382, dir:0}); brushFill(x, ell(-17, -2.6, 1.8, 1.8), '#222', {box:[-19, -5, -15, -1], seed:383, dir:0});
+    brushFill(x, 'M-3,-45 L2,-45 L-6,-3 L-10,-3 Z', hx(PA, -.1), {box:[-10, -45, 2, -3], seed:384, dir:100}); brushFill(x, 'M-1,-45 L4,-45 L11,-3 L7,-3 Z', PA, {box:[-1, -45, 11, -3], seed:385, dir:80});
+    brushFill(x, 'M-11,-3 L-5,-3 L-5,-.5 L-12,-.5 Z', '#1d1d22', {box:[-12, -3, -5, 0], seed:386, dir:0}); brushFill(x, 'M6,-3 L13,-3 L13,-.5 L6,-.5 Z', '#1d1d22', {box:[6, -3, 13, 0], seed:387, dir:0});
+    brushFill(x, 'M-7,-72 C-2,-75 5,-74 7,-70 L8,-44 L-7,-44 Z', c, {box:[-7, -75, 8, -44], seed:388, dir:95, folds:[['M0,-72 L1,-46', -.3, .8]]});
+    brushFill(x, 'M-4,-69 L-16,-52 L-13,-50 L-1,-64 Z', hx(c, -.1), {box:[-16, -69, -1, -50], seed:389, dir:50});
+    brushFill(x, ell(1, -80, 5, 5.8), SKIN, {box:[-4, -86, 6, -74], seed:390, dir:90});
+    brushFill(x, 'M-4.6,-81 C-4.6,-88 6,-88 6,-82 C3,-84 -1,-84 -4.6,-81 Z', '#2a1d14', {box:[-5, -88, 6, -81], seed:391, dir:0}); brushFill(x, ell(-5.5, -79, 2, 3.2), '#2a1d14', {box:[-8, -83, -3, -76], seed:392, dir:90});
+  }
+});

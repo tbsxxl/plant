@@ -3,6 +3,11 @@
 
 /* ---------- Spachtel-Schwünge: die ganze Leinwand mit breiten, bogenförmigen Spachtelzügen bedecken (wie die Originale) ---------- */
 function swathes(d) {
+  if (d.tex === 'zug') { /* lange, ruhige Züge quer über die ganze Breite, wie bei 'Love Is In The Air' */
+    const r = rng((d.seed|0)*5 + 1), out = [], toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+    for (let y = -1.5; y < d.h + 2; y += 2.6 + r()*1.2) { const x0 = r() < .3 ? .5 + r()*3 : -4, tilt = (r() - .5)*.6, w = 4 + r()*1.8;
+      out.push({k:'s', pts:[[x0, y], [x0 + (d.w - x0)*.5, y + tilt*.5 + (r() - .5)*.4], [d.w + 4, y + tilt]], w, color:toHex(mix(d.bg, (r() - .5)*.035)), seed:(r()*1e9)|0}); }
+    return out; }
   if (d.tex !== 'schwung') return [];
   const r = rng((d.seed|0)*7 + 3), out = [], n = Math.min(150, Math.round(d.w*d.h/28)), toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
   for (let i = 0; i < n; i++) {
@@ -17,7 +22,7 @@ function swathes(d) {
 function paint(d, M, excl) {
   const k = M / d.w, W = Math.max(2, Math.round(M)), H = Math.max(2, Math.round(d.h * k)), N = W * H;
   const h = new Float32Array(N), R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
-  const r = rng(d.seed), bands = [], RI = d.tex === 'rillen' || d.tex === 'schwung'; let x0 = -2;
+  const r = rng(d.seed), bands = [], RI = d.tex === 'rillen' || d.tex === 'schwung' || d.tex === 'zug'; let x0 = -2;
   /* RI = „Feine Rillen“: wenige breite, flache Bahnen mit Kante, dazu feine senkrechte Spachtelrillen */
   while (x0 < d.w + 3) { const bw = RI ? 6 + r()*8 : 2.6 + r()*3.6; bands.push({x0, x1:x0+bw, col:mix(d.bg,(r()-.5)*(RI ? .05 : .1)), fr:[.35+r()*.5,1.1+r()*1.2,2.6+r()*1.6], am:RI ? [.012+r()*.01,.006+r()*.006,.003] : [.05+r()*.05,.02+r()*.02,.008+r()*.008], ph:[r()*6,r()*6,r()*6,r()*6], dome:RI ? .03+r()*.05 : .12+r()*.22}); x0 += bw; }
   const w1 = r()*6, w2 = r()*6, edge = RI ? .17 : .09, wob = RI ? .35 : 1;
@@ -27,7 +32,7 @@ function paint(d, M, excl) {
       if (d.tex === 'rillen') hc += .013*Math.sin(xc*15.7 + Math.sin(yc*.9+b.ph[3])*1.6) + .006*Math.sin(xc*39 + b.ph[2] + yc*.15);
       hc += b.am[0]*Math.sin(lx*b.fr[0]*6.283+b.ph[0]+yc*.05) + b.am[1]*Math.sin(lx*b.fr[1]*6.283+b.ph[1]) + b.am[2]*Math.sin(lx*b.fr[2]*6.283+b.ph[2]+Math.sin(yc*.8)*.5) + .03*Math.sin(yc*1.7+b.ph[3]);
       const i = y*W + x, v = 1 + (u-.5)*.03; h[i] = hc*k; R[i] = b.col[0]*v; G[i] = b.col[1]*v; B[i] = b.col[2]*v; } }
-  const SQ = d.tex === 'schwung'; /* bei Spachtel-Schwüngen auch die Motivstriche gerade abgesetzt, wie bei den Originalen */
+  const SQ = d.tex === 'schwung', ZG = d.tex === 'zug'; /* bei Spachtel-Schwüngen auch die Motivstriche gerade abgesetzt, wie bei den Originalen */
   const stroke = (st, base) => { if (st.pts.length < 2) return;
     const P = st.pts.map(p => [p[0]*k, p[1]*k]), hw = st.w*k/2, rim = base ? 0 : Math.max(3, (.35 + st.w*.05)*k), pad = hw*1.25 + rim + 2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
     const L = cum[cum.length-1] || 1; let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; P.forEach(p => { bx0 = Math.min(bx0,p[0]); by0 = Math.min(by0,p[1]); bx1 = Math.max(bx1,p[0]); by1 = Math.max(by1,p[1]); });
@@ -37,21 +42,24 @@ function paint(d, M, excl) {
       const sx0 = Math.max(bx0, Math.floor(Math.min(a[0],b[0])-pad)), sx1 = Math.min(bx1, Math.ceil(Math.max(a[0],b[0])+pad)), sy0 = Math.max(by0, Math.floor(Math.min(a[1],b[1])-pad)), sy1 = Math.min(by1, Math.ceil(Math.max(a[1],b[1])+pad));
       for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { let t = ((x-a[0])*dx + (y-a[1])*dy)/l2; const cp = (j === 0 && t < 0) || (j === P.length-2 && t > 1); t = t < 0 ? 0 : t > 1 ? 1 : t; const dd = Math.hypot(x-a[0]-t*dx, y-a[1]-t*dy), q = (y-by0)*bw + x-bx0;
         if (dd < dist[q]) { dist[q] = dd; sA[q] = cum[j] + t*sl; cA[q] = cp ? 1 : 0; uS[q] = (dx*(y-a[1]) - dy*(x-a[0])) >= 0 ? 1 : -1; } } }
-    const rr = rng(st.seed || 7), p1 = rr()*6, p2 = rr()*6, p3 = rr()*6, T = (base ? .32 : .42)*k*Math.sqrt(st.w/4), T0 = T, c = rgb(st.color);
+    const rr = rng(st.seed || 7), p1 = rr()*6, p2 = rr()*6, p3 = rr()*6, T = (base ? (ZG ? .2 : .32) : .42)*k*Math.sqrt(st.w/4), T0 = T, c = rgb(st.color);
     for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const q = (y-by0)*bw + x-bx0, dd = dist[q], s = sA[q];
       /* raue Kante: die Breite schwankt entlang des Strichs wie bei echter Paste */
-      const am = Math.min(hw, .9*k), hwL = hw + am*(.09*Math.sin(s/k*1.1+p1) + .06*Math.sin(s/k*2.9+p2) + .035*Math.sin(s/k*7.3+p3) + .02*Math.sin(s/k*17+p1));
+      const am = Math.min(hw, .9*k)*(ZG && base ? .3 : 1), hwL = hw + am*(.09*Math.sin(s/k*1.1+p1) + .06*Math.sin(s/k*2.9+p2) + .035*Math.sin(s/k*7.3+p3) + .02*Math.sin(s/k*17+p1));
       if (dd > hwL+rim) continue;
       /* Grundschwünge: gerade abgesetzte Enden statt runder Kappen, wie beim Abheben der Klinge */
       if (cA[q] && (base || (SQ && L > 3*hw))) continue;
       /* Wulst: beim Ziehen wird die Grundschicht seitlich hochgedrückt */
       if (dd > hwL) { if (rim) h[y*W + x] += .75*T0*gs((dd-hwL-rim*.32)/(rim*.4)); if (dd > hwL+1) continue; }
       const a = Math.min(1, Math.max(0, hwL-dd+.5)), u = uS[q]*Math.min(1, dd/hwL), sn = s/L;
-      const core = Math.pow(Math.max(0, 1-u*u), .3), ridge = .5*gs((Math.abs(u)-.86)/.07), along = .55 + .45*Math.min(1, sn*4), lip = .7*gs((L-s)/(hw*.9));
-      const stri = .05*Math.sin(u*9+p1) + .022*Math.sin(u*19+p2) + .03*Math.sin(s/k*.7+p3), sh = T*(along*(core+ridge) + lip*core + stri);
-      const i = y*W + x, v = .975 + .025*Math.sin(u*9+p2); h[i] = h[i]*(1-.9*a) + (.3*k+sh)*a; R[i] += (c[0]*v-R[i])*a; G[i] += (c[1]*v-G[i])*a; B[i] += (c[2]*v-B[i])*a; } };
+      const zb = ZG && base, core = zb ? .75 + .25*Math.pow(Math.max(0, 1-u*u), .5) : Math.pow(Math.max(0, 1-u*u), .3), ridge = (zb ? .18 : .5)*gs((Math.abs(u)-.86)/(zb ? .12 : .07)), along = .55 + .45*Math.min(1, sn*4), lip = .7*gs((L-s)/(hw*.9));
+      const uc = u*hw/k, stri = .05*Math.sin(u*9+p1) + .022*Math.sin(u*19+p2) + .03*Math.sin(s/k*.7+p3) + (ZG && base ? .022*Math.sin(uc*38+p1+.4*Math.sin(s/k*.9)) + .014*Math.sin(uc*15+p2) - .04*Math.sin(u*9+p1) : 0), sh = T*(along*(core+ridge) + lip*core + stri);
+      const i = y*W + x, v = .975 + .025*Math.sin(u*9+p2); h[i] = h[i]*(1-(zb ? 1 : .9)*a) + (.3*k+sh)*a; R[i] += (c[0]*v-R[i])*a; G[i] += (c[1]*v-G[i])*a; B[i] += (c[2]*v-B[i])*a; } };
   swathes(d).forEach(st => stroke(st, true));
   d.items.forEach((st, si) => { if (st.k === 's' && si !== excl) stroke(st, false); });
+  if (ZG) { /* dicker Pastenrand an den Leinwandkanten */ const rb = 1.6*k, rr2 = rng((d.seed|0) + 99), q1 = rr2()*6, q2 = rr2()*6;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = Math.min(x, y, W-1-x, H-1-y); if (e >= rb) { if (x === Math.ceil(rb) && y >= rb && y < H-rb) x = Math.floor(W-1-rb); continue; }
+      const t = 1 - e/rb, along = (x + y)/k, j = .7 + .22*Math.sin(along*.45+q1) + .12*Math.sin(along*1.3+q2); h[y*W + x] += k*.7*t*t*j; } }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), img = x.createImageData(W, H), o = img.data;
   const Lx = -.5, Ly = -.62, Lz = .6, ll = Math.hypot(Lx,Ly,Lz), lx = Lx/ll, ly = Ly/ll, lz = Lz/ll, hx = lx, hy = ly, hz = lz+1, hl = Math.hypot(hx,hy,hz), ax = .63, ay = .78, ref = k*.22;
   for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const i = y*W + xx, xl = xx > 0 ? i-1 : i, xr = xx < W-1 ? i+1 : i, yu = y > 0 ? i-W : i, yd = y < H-1 ? i+W : i;
@@ -213,7 +221,11 @@ function drawFig(x, f, k, noShadow) {
       x.strokeStyle = 'rgba(255,240,210,.5)'; x.lineWidth = Math.max(.5, lw*.18); x.beginPath(); for (let y = lw*.5; y < ay; y += lw*1.15) { x.moveTo(ax - lw*.4, y); x.lineTo(ax, y + lw*.4); } x.stroke(); }
     else { x.setLineDash([lw*1.2, lw*1.2]); x.strokeStyle = '#7d5a2c'; x.lineWidth = lw*.5; x.stroke(); }
     x.restore(); }
-  const c = figCanvas(f, s); x.save(); if (!noShadow) { x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = Math.max(1, s*3); x.shadowOffsetX = Math.max(1, s*11); x.shadowOffsetY = Math.max(1, s*9); } x.drawImage(c, f.x*k - c.ox, f.y*k - c.oy); x.restore();
+  if (f.air > 0 && !noShadow) { /* schwebende Figur: abgesetzter, flacher Schatten auf dem Boden */
+    const rx = s*(f.type === 'hecht' ? 52 : 20), gy = (f.y + f.air)*k, gx = f.x*k + (f.flip ? -1 : 1)*s*(f.type === 'hecht' ? 4 : 2);
+    x.save(); x.filter = `blur(${Math.max(.5, s*1.6)}px)`; x.fillStyle = 'rgba(28,52,82,.55)'; x.beginPath(); x.ellipse(gx, gy, rx, Math.max(.6, s*1.8), 0, 0, 7); x.fill(); x.restore(); }
+  const c = figCanvas(f, s); x.save(); if (!noShadow && f.air > 0) { x.shadowColor = 'rgba(0,0,0,.12)'; x.shadowBlur = Math.max(1, s*3); x.shadowOffsetX = s*3; x.shadowOffsetY = s*3; }
+  else if (!noShadow) { x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = Math.max(1, s*3); x.shadowOffsetX = Math.max(1, s*11); x.shadowOffsetY = Math.max(1, s*9); } x.drawImage(c, f.x*k - c.ox, f.y*k - c.oy); x.restore();
 }
 function strokePath(x, P, off) { x.beginPath(); P.forEach((p,i) => { const a = P[Math.max(0,i-1)], b = P[Math.min(P.length-1,i+1)], dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx,dy) || 1, X = p[0]-dy/l*off, Y = p[1]+dx/l*off; i ? x.lineTo(X,Y) : x.moveTo(X,Y); }); }
 function quickStroke(x, st, k) {

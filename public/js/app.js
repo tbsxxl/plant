@@ -44,6 +44,7 @@ function panel() {
     h = `<h2>${lab[sel]} · ${nm}</h2><canvas id="fprev" class="fprev" aria-label="Figur in groß"></canvas><p>So groß malst du sie später auf der echten Leinwand. Fuß bei ${f1(half(it.x))} | ${f1(half(it.y))} cm.</p>
     <div class="lab">Höhe <span id="vv">${f1(it.h)} cm</span></div><input type="range" min="1" max="25" step="0.1" value="${it.h}" data-k="h">
     <div class="lab">Farbe</div><div class="row">${sw(FIGC, it.color, 'fc')}</div>
+    <div class="lab">Schweben <span id="va">${f1(it.air || 0)} cm</span></div><input type="range" min="0" max="15" step="0.5" value="${it.air || 0}" data-k="air" aria-label="Wie hoch die Figur über ihrem Schatten schwebt">
     <label class="chk"><input type="checkbox" data-act="rope" ${it.rope ? 'checked' : ''}> Seil bis zur Oberkante</label>
     <div class="row"><button class="act" data-act="flip">Spiegeln</button><button class="act" data-act="detail">Im Detail</button><button class="act" data-act="copy">Kopieren</button><button class="act" data-act="front">Nach vorn</button><button class="act warn" data-act="rm">Entfernen</button></div>`; }
   else if (it) { h = `<h2>${lab[sel]} · Spachtelstrich</h2><div class="stat"><span>Länge <b>${f1(len(it.pts))} cm</b></span><span>Paste <b>ca. ${Math.round(len(it.pts)*it.w*.6)} ml</b></span></div><p>Diesen Strich ziehst du später in einem Zug.</p>
@@ -158,7 +159,7 @@ ctx.addEventListener('input', e => { const t = e.target, k = t.dataset.k, it = s
   if (t.dataset.act === 'pcc') { if (it) { if (!sliding) { pushHist(); sliding = true; } it.color = t.value; } else strokeColor = t.value; changed(false); return; }
   if (!k) return; const v = +t.value;
   if (k === 'sw') strokeW = v; else if (k === 'fs') figSize = v; else if (it) { if (!sliding) { pushHist(); sliding = true; } it[k] = v; }
-  const vv = $('#vv'); if (vv) vv.textContent = f1(v) + ' cm'; changed(false); });
+  const vv = $(k === 'air' ? '#va' : '#vv'); if (vv) vv.textContent = f1(v) + ' cm'; changed(false); });
 ctx.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.act === 'pcc') { sliding = false; panel(); } });
 ctx.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'pcc') return; const a = b.dataset.act, v = b.dataset.v, it = sel != null ? cur.items[sel] : null;
   if (a === 'ft') { figType = v; panel(); return; }

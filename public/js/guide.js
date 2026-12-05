@@ -2,6 +2,9 @@
 'use strict';
 
 const FIG_TIPS = {
+  hecht: 'Waagerecht in der Luft, Blick nach rechts: hinteres Bein lang gestreckt, vorderes angewinkelt nach unten. Dunkelrote Shorts und Kappe, weißes Shirt, Arm weit vorn, Schläger als feiner schwarzer Ring. Ball als gelber Punkt knapp davor.',
+  aufschlag: 'Von hinten: Beine als schmales V, Fußspitzen nach unten gestreckt. Kleid in Figurfarbe, Oberteil etwas heller, blonder Dutt. Ein Arm senkrecht hoch, Schläger als feiner Ring darüber.',
+  koffer: 'Seitlich im Schritt nach rechts, dunkle Hose, Jacke in Figurfarbe, dunkles Haar mit Zopf. Hinter ihr ein silbergrauer Rollkoffer mit zwei Rillen, der Arm zieht am dünnen Griff.',
   kraul: 'Von oben gesehen: schmaler Körper in Hautton, dunkle Badehose, ein Arm weit nach vorn gestreckt, der andere hinten. Kappe in Figurfarbe. Zum Schluss mit fast trockenem Pinsel weiße Spritzer um Kopf, Hand und Füße tupfen.',
   reifen: 'Von oben: erst der Reifen als Kreis in Figurfarbe mit vier weißen Streifen, innen Wasserblau, darin Oberkörper und dunkler Kopf, die Arme liegen auf dem Reifen, Beine hängen nach unten ins Wasser.',
   tennis: 'Ganz in Weiß, Shirt in Figurfarbe, ein Arm hoch mit dünnem schwarzem Schläger (ovaler Ring), daneben ein winziger gelber Ball.',
@@ -33,6 +36,7 @@ const FIG_TIPS = {
   leuchtturm: 'Vier Ringe von unten nach oben, abwechselnd Figurfarbe und Gelb, nach oben schmaler. Darauf dunkles Geländer, hellgelbe Laterne, rotes Dach, dunkle Tür.'
 };
 const FIG_PAINTS = {
+  hecht: ['Hautton','Weiß','Bordeaux','Schwarz','Gelb'], aufschlag: ['Hautton','Rosa','Blond','Weiß','Schwarz'], koffer: ['Hautton','Dunkelblau','Silbergrau','Dunkelbraun'],
   kraul: ['Hautton','Schwarz','Weiß'], reifen: ['Hautton','Weiß','Türkis','Dunkelbraun'], tennis: ['Hautton','Weiß','Schwarz','Gelb'], springer: ['Hautton','Dunkelbraun'],
   mantel: ['Hautton','Dunkelgrau','Braun'], waechter: ['Hautton','Braun','Grau'], koch: ['Hautton','Weiß','Dunkelgrau','Rotbraun'], besen: ['Hautton','Ocker','Braun','Gelb','Dunkelgrau'],
   fallschirm: ['Oliv','Hautton','Dunkelbraun'], rakete: ['Gelb','Orange','Hellblau','Grau'], paintball: ['Hautton','Dunkelgrau','Schwarz','Hellblau','Gelb','Orange'],
@@ -110,6 +114,9 @@ function buildGuide(d) {
   if (d.tex === 'schwung') {
     add(s, 'base-3', `<b>Auftragen (Spachtel-Schwünge):</b> Paste dick, ca. <b>${A.th} mm</b>, auf ein Feld von etwa 20 × 20 cm geben. Dann mit dem breiten Spachtel in großen, leicht gebogenen Zügen schräg darüberziehen – jeder Zug 7–20 cm lang, 3–7 cm breit. Am Ende jedes Zugs die Klinge abheben: so bleibt ein scharfer Grat stehen.`);
     add(s, 'base-3b', '<b>Feld für Feld weiter</b>, die Züge in alle Richtungen leicht drehen und überlappen lassen – nie glattstreichen. Die Grate sind das, was später das Licht fängt. Ränder der Leinwand mitnehmen.');
+  } else if (d.tex === 'zug') {
+    add(s, 'base-3', `<b>Auftragen (lange Züge):</b> Paste dick, ca. <b>${A.th} mm</b>, als Streifen am linken Rand auftragen. Dann mit dem breitesten Spachtel in <b>einem einzigen, langsamen Zug</b> waagerecht bis über den rechten Rand ziehen. Jeder Zug ca. 4–6 cm breit, der nächste überlappt den vorigen um etwa ein Drittel.`);
+    add(s, 'base-3b', '<b>Feine Rillen und dicker Rand:</b> Die Klinge leicht schräg und mit gleichmäßigem Druck führen – kleine Unebenheiten der Kante ziehen von selbst feine Linien. Wo der Zug am linken Rand beginnt, darf ein runder Ansatz stehen bleiben. Zum Schluss rundum an den Kanten Paste dick aufwerfen und nur grob verstreichen.');
   } else if (d.tex === 'rillen') {
     add(s, 'base-3', `<b>Auftragen (feine Rillen):</b> Mit dem breiten Spachtel in wenigen, breiten Bahnen von oben nach unten, jede Bahn ca. 6–14 cm breit. Ziel-Dicke <b>${A.th} mm</b>. Wo zwei Bahnen sich treffen, bleibt eine kleine stehende Kante – die soll man sehen.`);
     add(s, 'base-3b', '<b>Rillen ziehen:</b> Jede Bahn direkt danach noch einmal ganz leicht von oben nach unten abziehen: Spachtel fast senkrecht halten, kaum Druck, nicht absetzen. Die feinen Längsrillen entstehen von selbst. Wer es gleichmäßiger will: eine Gabel oder ein Kleberkamm mit feinen Zähnen, ganz locker.');
@@ -148,6 +155,7 @@ function buildGuide(d) {
     figs.forEach(o => { const f = o.it, nm = (TYPES.find(t => t[0] === f.type) || [0, f.type])[1];
       add(s, 'fg-' + o.n, `<span class="tag f">${o.n}</span> <b>${esc(nm)}</b>, <b>${f1(f.h)} cm</b> hoch, Farbe <b>${esc(colorName(f.color))}</b> <span class="dot" style="--c:${esc(f.color)}"></span>, Fuß bei <b>${pt([f.x, f.y])}</b>${f.flip ? ', <b>gespiegelt</b> (schaut nach links)' : ''}.
         <br>${FIG_TIPS[f.type] || ''}<br>Pinsel: ${brushFor(f.h)}. Kopf ≈ ${f1(Math.max(.2, f.h/7))} cm.
+        ${f.air ? `<br><b>Schwebt ${f1(f.air)} cm über dem Boden:</b> Keinen Schatten direkt an der Figur malen. Stattdessen ${f1(f.air)} cm unter den Füßen einen dünnen, waagerechten Schattenstrich ziehen (Grundfarbe + etwas Ultramarin und Schwarz, verdünnt), etwa so breit wie die Figur, an den Enden auslaufend.` : ''}
         ${f.rope ? `<br><b>Seil:</b> senkrecht vom Kopf bis zur Oberkante bei x = ${f1(half(f.x))} cm – Leinenfaden mit Acrylbinder einkleben oder mit dem Liner in Beige malen.` : ''}`, {ref:o.n}); });
   }
 
