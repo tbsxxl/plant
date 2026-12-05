@@ -27,6 +27,7 @@ function paint(d, M, excl) {
       if (d.tex === 'rillen') hc += .013*Math.sin(xc*15.7 + Math.sin(yc*.9+b.ph[3])*1.6) + .006*Math.sin(xc*39 + b.ph[2] + yc*.15);
       hc += b.am[0]*Math.sin(lx*b.fr[0]*6.283+b.ph[0]+yc*.05) + b.am[1]*Math.sin(lx*b.fr[1]*6.283+b.ph[1]) + b.am[2]*Math.sin(lx*b.fr[2]*6.283+b.ph[2]+Math.sin(yc*.8)*.5) + .03*Math.sin(yc*1.7+b.ph[3]);
       const i = y*W + x, v = 1 + (u-.5)*.03; h[i] = hc*k; R[i] = b.col[0]*v; G[i] = b.col[1]*v; B[i] = b.col[2]*v; } }
+  const SQ = d.tex === 'schwung'; /* bei Spachtel-Schwüngen auch die Motivstriche gerade abgesetzt, wie bei den Originalen */
   const stroke = (st, base) => { if (st.pts.length < 2) return;
     const P = st.pts.map(p => [p[0]*k, p[1]*k]), hw = st.w*k/2, rim = base ? 0 : Math.max(3, (.35 + st.w*.05)*k), pad = hw*1.25 + rim + 2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
     const L = cum[cum.length-1] || 1; let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; P.forEach(p => { bx0 = Math.min(bx0,p[0]); by0 = Math.min(by0,p[1]); bx1 = Math.max(bx1,p[0]); by1 = Math.max(by1,p[1]); });
@@ -42,7 +43,7 @@ function paint(d, M, excl) {
       const am = Math.min(hw, .9*k), hwL = hw + am*(.09*Math.sin(s/k*1.1+p1) + .06*Math.sin(s/k*2.9+p2) + .035*Math.sin(s/k*7.3+p3) + .02*Math.sin(s/k*17+p1));
       if (dd > hwL+rim) continue;
       /* Grundschwünge: gerade abgesetzte Enden statt runder Kappen, wie beim Abheben der Klinge */
-      if (base && cA[q]) continue;
+      if (cA[q] && (base || (SQ && L > 3*hw))) continue;
       /* Wulst: beim Ziehen wird die Grundschicht seitlich hochgedrückt */
       if (dd > hwL) { if (rim) h[y*W + x] += .75*T0*gs((dd-hwL-rim*.32)/(rim*.4)); if (dd > hwL+1) continue; }
       const a = Math.min(1, Math.max(0, hwL-dd+.5)), u = uS[q]*Math.min(1, dd/hwL), sn = s/L;
