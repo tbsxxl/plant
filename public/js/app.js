@@ -9,8 +9,10 @@ function load() {
   try { drafts = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { drafts = []; } if (!Array.isArray(drafts)) drafts = [];
   let v = 0; try { v = +localStorage.getItem(EXKEY) || 0; } catch (e) {}
   let id = null; try { id = localStorage.getItem(KEY + '-cur'); } catch (e) {}
-  if (v < 4) { const ex = examples(), now = Date.now(); ex.forEach((d, i) => { const o = drafts.find(x => x.id === d.id); if (!o) { d.t = now - i*1000; drafts.push(d); } else o.t = now - i*1000; }); id = id || 'ex-union'; try { localStorage.setItem(EXKEY, '5'); } catch (e) {} }
-  if (v < 5) { const sm = drafts.find(x => x.id === 'ex-smiley'); if (sm && !sm.tex) { sm.tex = 'rillen'; sm.thumb = ''; } }
+  if (v < 4) { const ex = examples(), now = Date.now(); ex.forEach((d, i) => { const o = drafts.find(x => x.id === d.id); if (!o) { d.t = now - i*1000; drafts.push(d); } else o.t = now - i*1000; }); id = id || 'ex-union'; try { localStorage.setItem(EXKEY, '6'); } catch (e) {} }
+  if (v < 6) { /* Beispiele auf den Look der Originale umstellen: Spachtel-Schwünge, 4 mm Paste */
+    const ids = examples().map(d => d.id); drafts.forEach(o => { if (ids.includes(o.id)) { o.tex = 'schwung'; if ((o.thick|0) <= 3) o.thick = 4; o.thumb = ''; } });
+    try { localStorage.setItem(EXKEY, '6'); } catch (e) {} }
   if (!drafts.length) drafts = examples();
   drafts.forEach(d => { d.done = d.done || {}; d.items = Array.isArray(d.items) ? d.items : []; });
   cur = drafts.find(d => d.id === id) || drafts[0];
