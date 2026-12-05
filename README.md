@@ -70,9 +70,9 @@ Neu dabei: **Maler hängend (Rücken)** mit Gurtzeug, Werkzeuggürtel und zwei E
 **Eisläufer**, **Wanderer** und **Sonnenschirm**.
 
 ### Vorlagen im Bronkhorst-Stil
-Zwölf fertige Motive – dicke Paste als Landschaft, winzige Figuren darauf. Neu, nah an den Originalen und mit
+Dreizehn fertige Motive – dicke Paste als Landschaft, winzige Figuren darauf. Neu, nah an den Originalen und mit
 Spachtel-Schwüngen: *Weiße Piste* (viele kleine Skifahrer), *Bahnenschwimmen* (rot-weiße Bahnleinen, Kraulschwimmer
-von oben), *Badegäste von oben* (Schwimmreifen), *Tennisplatz*, *Fairway mit Bunker*, *Klippensprung*. Dazu
+von oben), *Badegäste von oben* (Schwimmreifen), *Tennisplatz*, *Fußballplatz*, *Fairway mit Bunker*, *Klippensprung*. Dazu
 *Fassadenmaler*, *Kletterwand*, *Eisbahn*, *Strandtag*, *Gipfelweg*, *Pool in Orange*. Alle Vorlagen – auch die Film-Vorlagen und die Beispiel-Entwürfe – nutzen die Spachtel-Schwünge; die Motivstriche sind dabei wie bei den Originalen gerade abgesetzt statt abgerundet. Antippen legt eine Kopie unter „Meine Entwürfe“ an.
 Es sind eigene Motive im Stil, keine Nachbauten bestimmter Bilder.
 
