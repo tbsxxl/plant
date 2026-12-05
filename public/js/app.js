@@ -39,7 +39,7 @@ function fit() {
   dpr = DPR(); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const nw = Math.round(w*dpr), nh = Math.round(h*dpr); if (cv.width !== nw || cv.height !== nh) { if (cv.width) { OX *= nw/cv.width; OY *= nh/cv.height; } cv.width = nw; cv.height = nh; } draw();
 }
 function draw(hi) { cancelAnimationFrame(raf); raf = 0; const x = cv.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height);
-  const o = {cache:true, excl:drag && drag.excl != null ? drag.excl : null, live, u:dpr, grid, labels:showLab, sel};
+  const o = {cache:true, excl:drag && drag.excl != null ? drag.excl : null, live, u:dpr, grid, labels:showLab, sel, coarse:sliding};
   if (Z > 1.001) { clampV(); x.setTransform(1,0,0,1,-OX,-OY); o.vp = [OX, OY, cv.width, cv.height]; o.base = cv.width; o.hi = hi === true && !drag && !pinch;
     render(x, cur, cv.width*Z, o); x.setTransform(1,0,0,1,0,0);
     clearTimeout(hiT); if (!o.hi) hiT = setTimeout(() => { if (view === 'design') draw(true); }, 240); }
@@ -53,6 +53,10 @@ function changed(p) { drawSoon(); if (p !== false) panel(); mat(); saveSoon(); u
 
 /* ---------- Seitenleiste ---------- */
 function sw(l, active, act) { return l.map(([n, c]) => `<button class="sw ${c === active ? 'on' : ''}" style="--c:${c}" data-act="${act}" data-v="${c}" aria-label="${n}" title="${n}"></button>`).join(''); }
+const PAL = new Map(); /* Vorschaubilder der Figurenauswahl, je Typ und Farbe nur einmal malen */
+function palPrev(t, col) { const key = t + col; let c = PAL.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 112; const x = c.getContext('2d'), sm = t === 'maler' ? .6 : .82; x.translate(t === 'maler' ? 62 : 56, 106); x.scale(sm, sm); paintFig(x, t, col);
+  if (PAL.size > 200) PAL.clear(); PAL.set(key, c); return c; }
 function panel() {
   const it = sel != null ? cur.items[sel] : null, lab = labels(cur); let h = '';
   if (it && it.k === 'f') { const nm = typeName(it.type);
@@ -78,7 +82,7 @@ function panel() {
   const el = $('#ctx'); el.innerHTML = h;
   const fp = $('#fprev'); if (fp && it) { const W = fp.clientWidth || 300, Hh = Math.round(W*.75), r2 = DPR(); fp.width = W*r2; fp.height = Hh*r2; const x = fp.getContext('2d'); x.fillStyle = cur.bg; x.fillRect(0,0,fp.width,fp.height);
     const k2 = Hh*r2*(it.type === 'maler' ? .62 : .78)/1.12, f2 = {...it, x:0, y:0, h:1, rope:false}; x.save(); x.translate(fp.width*(it.type === 'maler' ? (it.flip ? .45 : .55) : .5), Hh*r2*.92); drawFig(x, f2, k2); x.restore(); }
-  el.querySelectorAll('canvas[data-prev]').forEach(c => { const x = c.getContext('2d'); const sm = c.dataset.prev === 'maler' ? .6 : .82; x.translate(c.dataset.prev === 'maler' ? 62 : 56, 106); x.scale(sm, sm); paintFig(x, c.dataset.prev, figColor); });
+  el.querySelectorAll('canvas[data-prev]').forEach(c => c.getContext('2d').drawImage(palPrev(c.dataset.prev, figColor), 0, 0));
 }
 function mat() {
   const A = amounts(cur), figs = cur.items.filter(i => i.k === 'f');
@@ -119,7 +123,7 @@ function setView(v) {
 function guide() {
   const el = $('#guide'); el.innerHTML = guideHTML(cur, cur.done || (cur.done = {}));
   const pc = $('#gplan'), W = Math.min(1100, Math.round((el.clientWidth || 900)*1.4)); pc.width = W; pc.height = Math.round(W*cur.h/cur.w);
-  render(pc.getContext('2d'), cur, W, {grid:true, labels:true, u:W/700, cap:1100});
+  render(pc.getContext('2d'), cur, W, {grid:true, labels:true, u:W/700, cap:1100, cache:true});
   pc.style.width = '100%'; pc.style.maxWidth = Math.round(560*cur.w/Math.max(cur.w, cur.h)) + 'px';
   const figs = cur.items.filter(i => i.k === 'f');
   el.querySelectorAll('canvas[data-life]').forEach(c => { const f = figs[+c.dataset.life], s = 3, fc = figCanvas({...f, x:0, y:0}, s);
@@ -199,9 +203,9 @@ ctx.addEventListener('input', e => { const t = e.target, k = t.dataset.k, it = s
   if (!k) return; const v = +t.value;
   if (k === 'sw') strokeW = v; else if (k === 'fs') figSize = v; else if (it) { if (!sliding) { pushHist(); sliding = true; } it[k] = v; }
   const vv = $(k === 'air' ? '#va' : '#vv'); if (vv) vv.textContent = f1(v) + ' cm'; changed(false); });
-ctx.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.act === 'pcc') { sliding = false; panel(); } });
+ctx.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.act === 'pcc') { sliding = false; panel(); drawSoon(); } });
 ctx.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'pcc') return; const a = b.dataset.act, v = b.dataset.v, it = sel != null ? cur.items[sel] : null;
-  if (a === 'ft') { figType = v; panel(); return; }
+  if (a === 'ft') { figType = v; ctx.querySelectorAll('[data-act=ft]').forEach(f => f.classList.toggle('on', f.dataset.v === v)); return; }
   if (a === 'detail') { fgType = it && it.k === 'f' ? it.type : figType; fgColor = it && it.k === 'f' ? it.color : figColor; fgStage = 4; setView('figs'); return; }
   if (a === 'pc') { if (it) { pushHist(); it.color = v; } else strokeColor = v; }
   else if (a === 'fc') { if (it) { pushHist(); it.color = v; } else { figColor = v; } }
@@ -252,7 +256,10 @@ const TPLS = templates(), FTPLS = filmTemplates(), ALLT = [...TPLS, ...FTPLS];
 function tplList() {
   const card = t => `<button class="di" data-tpl="${t.id}"><span class="th"><img alt="" data-tplimg="${t.id}"></span><b>${esc(t.name)}</b><small>${t.from ? 'inspiriert von ' + esc(t.from) + ' · ' : ''}${t.w} × ${t.h} cm</small><span class="use">Als Entwurf übernehmen →</span></button>`;
   $('#tpls').innerHTML = TPLS.map(card).join(''); $('#ftpls').innerHTML = FTPLS.map(card).join('');
-  let i = 0; const next = () => { const t = ALLT[i++]; if (!t) return; const im = document.querySelector(`[data-tplimg="${t.id}"]`); if (im) im.src = thumb(t); setTimeout(next, 30); }; setTimeout(next, 120);
+  /* Vorschaubilder erst malen, wenn sie ins Bild scrollen – und nur in Leerlaufzeit, damit der Start flüssig bleibt */
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 30)), todo = [], run = () => { const im = todo.shift(); if (!im) return; const t = ALLT.find(x => x.id === im.dataset.tplimg); if (t && !im.src) im.src = thumb(t); if (todo.length) idle(run); };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); if (!todo.length) idle(run); todo.push(e.target); } }), {rootMargin:'300px'}) : null;
+  document.querySelectorAll('[data-tplimg]').forEach(im => io ? io.observe(im) : (todo.push(im), todo.length === 1 && idle(run)));
 }
 document.querySelectorAll('#tpls,#ftpls').forEach(el => el.addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (!b) return; const t = ALLT.find(x => x.id === b.dataset.tpl);
   const d = JSON.parse(JSON.stringify(t)); d.id = uid(); d.t = Date.now(); d.done = {}; delete d.from; drafts.push(d); openDraft(d); saveSoon(); scrollTo({top:0, behavior:'smooth'}); toast('Vorlage „' + t.name + '“ übernommen'); }));
@@ -353,8 +360,8 @@ function mmShow() {
   const vw = b ? Math.min(cur.w, Math.max(14, b[2] + 10, (b[3] + 10)*cur.w/cur.h)) : cur.w, vh = vw*cur.h/cur.w, canZ = vw < cur.w*.85;
   if (canZ && mm.zoom) { v = [Math.max(0, Math.min(cur.w - vw, b[0] + b[2]/2 - vw/2)), Math.max(0, Math.min(cur.h - vh, b[1] + b[3]/2 - vh/2)), vw]; }
   const z = cur.w/v[2], k2 = k*z;
-  if (z > 1) { x.setTransform(1, 0, 0, 1, -v[0]*k2, -v[1]*k2); render(x, cur, W*z, {grid:true, labels:true, u:W/600, cap:1000, vp:[Math.round(v[0]*k2), Math.round(v[1]*k2), W, c.height], hi:true}); x.setTransform(1, 0, 0, 1, 0, 0); }
-  else render(x, cur, W, {grid:true, labels:true, u:W/600, cap:1000});
+  if (z > 1) { x.setTransform(1, 0, 0, 1, -v[0]*k2, -v[1]*k2); render(x, cur, W*z, {grid:true, labels:true, u:W/600, cap:1000, cache:true, vp:[Math.round(v[0]*k2), Math.round(v[1]*k2), W, c.height], hi:true}); x.setTransform(1, 0, 0, 1, 0, 0); }
+  else render(x, cur, W, {grid:true, labels:true, u:W/600, cap:1000, cache:true});
   if (b) { const r = [(b[0]-p-v[0])*k2, (b[1]-p-v[1])*k2, (b[2]+2*p)*k2, (b[3]+2*p)*k2];
     x.save(); x.fillStyle = 'rgba(10,8,6,.55)'; x.beginPath(); x.rect(0, 0, W, c.height); x.rect(r[0], r[1], r[2], r[3]); x.fill('evenodd');
     x.strokeStyle = '#ff4d12'; x.lineWidth = 5; x.setLineDash([16, 10]); x.strokeRect(r[0], r[1], r[2], r[3]); x.restore();

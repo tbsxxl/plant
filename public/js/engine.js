@@ -19,10 +19,14 @@ function swathes(d) {
 }
 
 /* ---------- Farbrelief: Höhenkarte + Licht ---------- */
+const BASE = []; /* zuletzt gerechnete Grundschichten */
 function paint(d, M, excl, vp) {
   /* vp = [ox, oy, w, h]: nur dieser Ausschnitt (in Pixeln des ganzen Bildes) – für scharfen Zoom */
   const k = M / d.w, FW = Math.max(2, Math.round(M)), FH = Math.max(2, Math.round(d.h * k)), ox = vp ? vp[0] : 0, oy = vp ? vp[1] : 0, W = vp ? vp[2] : FW, H = vp ? vp[3] : FH, N = W * H;
   const h = new Float32Array(N), R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
+  /* Grundschicht (Bahnen + Schwünge) hängt nicht von den eigenen Strichen ab – zwischenspeichern, das ist ca. 80 % der Arbeit */
+  const bKey = [d.bg, d.seed, d.tex, d.w, d.h, M, vp ? vp.join() : ''].join('|'), bHit = BASE.find(e => e.key === bKey);
+  if (bHit) { h.set(bHit.h); R.set(bHit.R); G.set(bHit.G); B.set(bHit.B); } else {
   const r = rng(d.seed), bands = [], RI = d.tex === 'rillen' || d.tex === 'schwung' || d.tex === 'zug'; let x0 = -2;
   /* RI = „Feine Rillen“: wenige breite, flache Bahnen mit Kante, dazu feine senkrechte Spachtelrillen */
   while (x0 < d.w + 3) { const bw = RI ? 6 + r()*8 : 2.6 + r()*3.6; bands.push({x0, x1:x0+bw, col:mix(d.bg,(r()-.5)*(RI ? .05 : .1)), fr:[.35+r()*.5,1.1+r()*1.2,2.6+r()*1.6], am:RI ? [.012+r()*.01,.006+r()*.006,.003] : [.05+r()*.05,.02+r()*.02,.008+r()*.008], ph:[r()*6,r()*6,r()*6,r()*6], dome:RI ? .03+r()*.05 : .12+r()*.22}); x0 += bw; }
@@ -33,6 +37,7 @@ function paint(d, M, excl, vp) {
       if (d.tex === 'rillen') hc += .013*Math.sin(xc*15.7 + Math.sin(yc*.9+b.ph[3])*1.6) + .006*Math.sin(xc*39 + b.ph[2] + yc*.15);
       hc += b.am[0]*Math.sin(lx*b.fr[0]*6.283+b.ph[0]+yc*.05) + b.am[1]*Math.sin(lx*b.fr[1]*6.283+b.ph[1]) + b.am[2]*Math.sin(lx*b.fr[2]*6.283+b.ph[2]+Math.sin(yc*.8)*.5) + .03*Math.sin(yc*1.7+b.ph[3]);
       const i = y*W + x, v = 1 + (u-.5)*.03; h[i] = hc*k; R[i] = b.col[0]*v; G[i] = b.col[1]*v; B[i] = b.col[2]*v; } }
+  }
   const SQ = d.tex === 'schwung', ZG = d.tex === 'zug'; /* bei Spachtel-Schwüngen auch die Motivstriche gerade abgesetzt, wie bei den Originalen */
   const stroke = (st, base) => { if (st.pts.length < 2) return;
     const P = st.pts.map(p => [p[0]*k - ox, p[1]*k - oy]), hw = st.w*k/2, rim = base ? 0 : Math.max(3, (.35 + st.w*.05)*k), pad = hw*1.25 + rim + 2, cum = [0]; for (let j = 1; j < P.length; j++) cum.push(cum[j-1] + Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]));
@@ -41,12 +46,13 @@ function paint(d, M, excl, vp) {
     const bw = bx1-bx0+1, bh = by1-by0+1, dist = new Float32Array(bw*bh).fill(1e9), sA = new Float32Array(bw*bh), uS = new Int8Array(bw*bh), cA = new Uint8Array(bw*bh);
     for (let j = 0; j < P.length-1; j++) { const a = P[j], b = P[j+1], dx = b[0]-a[0], dy = b[1]-a[1], l2 = dx*dx + dy*dy || 1e-6, sl = Math.sqrt(l2);
       const sx0 = Math.max(bx0, Math.floor(Math.min(a[0],b[0])-pad)), sx1 = Math.min(bx1, Math.ceil(Math.max(a[0],b[0])+pad)), sy0 = Math.max(by0, Math.floor(Math.min(a[1],b[1])-pad)), sy1 = Math.min(by1, Math.ceil(Math.max(a[1],b[1])+pad));
-      for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { let t = ((x-a[0])*dx + (y-a[1])*dy)/l2; const cp = (j === 0 && t < 0) || (j === P.length-2 && t > 1); t = t < 0 ? 0 : t > 1 ? 1 : t; const dd = Math.hypot(x-a[0]-t*dx, y-a[1]-t*dy), q = (y-by0)*bw + x-bx0;
+      for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) { let t = ((x-a[0])*dx + (y-a[1])*dy)/l2; const cp = (j === 0 && t < 0) || (j === P.length-2 && t > 1); t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = x-a[0]-t*dx, ey = y-a[1]-t*dy, dd = Math.sqrt(ex*ex + ey*ey), q = (y-by0)*bw + x-bx0;
         if (dd < dist[q]) { dist[q] = dd; sA[q] = cum[j] + t*sl; cA[q] = cp ? 1 : 0; uS[q] = (dx*(y-a[1]) - dy*(x-a[0])) >= 0 ? 1 : -1; } } }
     const rr = rng(st.seed || 7), p1 = rr()*6, p2 = rr()*6, p3 = rr()*6, T = (base ? (ZG ? .2 : .32) : .42)*k*Math.sqrt(st.w/4), T0 = T, c = rgb(st.color);
-    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const q = (y-by0)*bw + x-bx0, dd = dist[q], s = sA[q];
+    const am = Math.min(hw, .9*k)*(ZG && base ? .3 : 1), far = hw + am*.205 + rim; /* .205 = Summe der Sinus-Ausschläge: weiter weg kann kein Pixel getroffen werden */
+    for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const q = (y-by0)*bw + x-bx0, dd = dist[q]; if (dd > far) continue; const s = sA[q];
       /* raue Kante: die Breite schwankt entlang des Strichs wie bei echter Paste */
-      const am = Math.min(hw, .9*k)*(ZG && base ? .3 : 1), hwL = hw + am*(.09*Math.sin(s/k*1.1+p1) + .06*Math.sin(s/k*2.9+p2) + .035*Math.sin(s/k*7.3+p3) + .02*Math.sin(s/k*17+p1));
+      const hwL = hw + am*(.09*Math.sin(s/k*1.1+p1) + .06*Math.sin(s/k*2.9+p2) + .035*Math.sin(s/k*7.3+p3) + .02*Math.sin(s/k*17+p1));
       if (dd > hwL+rim) continue;
       /* Grundschwünge: gerade abgesetzte Enden statt runder Kappen, wie beim Abheben der Klinge */
       if (cA[q] && (base || (SQ && L > 3*hw))) continue;
@@ -56,7 +62,8 @@ function paint(d, M, excl, vp) {
       const zb = ZG && base, core = zb ? .75 + .25*Math.pow(Math.max(0, 1-u*u), .5) : Math.pow(Math.max(0, 1-u*u), .3), ridge = (zb ? .18 : .5)*gs((Math.abs(u)-.86)/(zb ? .12 : .07)), along = .55 + .45*Math.min(1, sn*4), lip = .7*gs((L-s)/(hw*.9));
       const uc = u*hw/k, stri = .05*Math.sin(u*9+p1) + .022*Math.sin(u*19+p2) + .03*Math.sin(s/k*.7+p3) + (ZG && base ? .022*Math.sin(uc*38+p1+.4*Math.sin(s/k*.9)) + .014*Math.sin(uc*15+p2) - .04*Math.sin(u*9+p1) : 0), sh = T*(along*(core+ridge) + lip*core + stri);
       const i = y*W + x, v = .975 + .025*Math.sin(u*9+p2); h[i] = h[i]*(1-(zb ? 1 : .9)*a) + (.3*k+sh)*a; R[i] += (c[0]*v-R[i])*a; G[i] += (c[1]*v-G[i])*a; B[i] += (c[2]*v-B[i])*a; } };
-  swathes(d).forEach(st => stroke(st, true));
+  if (!bHit) { swathes(d).forEach(st => stroke(st, true));
+    BASE.unshift({key:bKey, h:h.slice(), R:R.slice(), G:G.slice(), B:B.slice()}); BASE.length = Math.min(BASE.length, 2); }
   d.items.forEach((st, si) => { if (st.k === 's' && si !== excl) stroke(st, false); });
   if (ZG) { /* dicker Pastenrand an den Leinwandkanten */ const rb = 1.6*k, rr2 = rng((d.seed|0) + 99), q1 = rr2()*6, q2 = rr2()*6;
     const xa = Math.max(0, Math.min(W, Math.ceil(rb - ox))), xb = Math.max(0, Math.min(W, Math.floor(FW - 1 - rb - ox)));
@@ -66,7 +73,7 @@ function paint(d, M, excl, vp) {
   const img = new ImageData(W, H), o = img.data;
   const Lx = -.5, Ly = -.62, Lz = .6, ll = Math.hypot(Lx,Ly,Lz), lx = Lx/ll, ly = Ly/ll, lz = Lz/ll, hx = lx, hy = ly, hz = lz+1, hl = Math.hypot(hx,hy,hz), ax = .63, ay = .78, ref = k*.22;
   for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const i = y*W + xx, xl = xx > 0 ? i-1 : i, xr = xx < W-1 ? i+1 : i, yu = y > 0 ? i-W : i, yd = y < H-1 ? i+W : i;
-    const dx = (h[xr]-h[xl])*.45, dy = (h[yd]-h[yu])*.45, nl = Math.hypot(dx,dy,1), nx = -dx/nl, ny = -dy/nl, nz = 1/nl;
+    const dx = (h[xr]-h[xl])*.45, dy = (h[yd]-h[yu])*.45, nl = Math.sqrt(dx*dx + dy*dy + 1), nx = -dx/nl, ny = -dy/nl, nz = 1/nl;
     const diff = Math.max(0, nx*lx + ny*ly + nz*lz), sp = Math.pow(Math.max(0, (nx*hx + ny*hy + nz*hz)/hl), 48)*.5;
     let occ = 0; for (let s = 2; s <= 14; s += 3) { const xs = xx - Math.round(s*ax), ys = y - Math.round(s*ay); if (xs < 0 || ys < 0) break; const dh = h[ys*W+xs] - h[i] - s*.55; if (dh > occ) occ = dh; }
     const lit = (.5 + .6*diff)*(1 - Math.min(.3, occ/ref*.3)), j = i*4;
@@ -74,7 +81,7 @@ function paint(d, M, excl, vp) {
   if (typeof document === 'undefined') return img; /* im Web Worker: nur die Pixel zurückgeben */
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(img, 0, 0); return cv;
 }
-let pc = {key:'', c:null};
+let pc = []; /* fertige Reliefs, zuletzt benutzte zuerst */
 let pcV = {key:'', c:null};
 /* Scharfer Zoom-Ausschnitt im Hintergrund (Web Worker), damit die Seite beim Zoomen nicht einfriert. Fertig → PAINT_DONE() */
 let PW = null, PWbusy = '', PAINT_DONE = null;
@@ -99,7 +106,8 @@ function paintFor(d, W, excl, cache, cap, vp, compute) {
     pcV = {key, c:paint(d, W, excl, vp)}; return pcV.c; }
   const M = Math.min(W, cap || 1000); if (!cache) return paint(d, M, excl);
   const key = JSON.stringify([d.bg, d.seed, d.tex, d.w, d.h, Math.round(M), excl, d.items.filter(i => i.k === 's')]);
-  if (pc.key !== key) pc = {key, c:paint(d, M, excl)}; return pc.c;
+  let e = pc.find(e => e.key === key); if (!e) { e = {key, c:paint(d, M, excl)}; pc.unshift(e); pc.length = Math.min(pc.length, 3); } /* Editor, Anleitung und Mal-Modus haben je eigene Größen */
+  return e.c;
 }
 
 /* ---------- Figuren (Koordinaten: Fuß bei 0/0, 100 Einheiten = Figurhöhe) ---------- */
@@ -240,7 +248,7 @@ function render(x, d, W, o = {}) {
   const vis = it => { if (!o.vp) return true; const b = bbox(it), m = 2 + (it.h || 0)*.15 + (it.air || 0); /* Rand für Schlagschatten und Schwebe-Schatten; Seile reichen bis zur Oberkante */
     return (b[0] + b[2] + m)*k > o.vp[0] && (b[0] - m)*k < o.vp[0] + o.vp[2] && (b[1] + b[3] + m)*k > o.vp[1] && (it.rope || (b[1] - m)*k < o.vp[1] + o.vp[3]); };
   if (o.excl != null && d.items[o.excl]) quickStroke(x, d.items[o.excl], k);
-  const fo = o.vp ? {maxS:6.5, coarse:!o.hi} : {};
+  const fo = o.vp ? {maxS:6.5, coarse:!o.hi} : {coarse:!!o.coarse}; /* coarse: während Gesten/Schieberegler aus dem Speicher */
   d.items.forEach(it => { if (it.k === 'f' && vis(it)) drawFig(x, it, k, fo); });
   if (o.live) quickStroke(x, o.live, k);
   const u = o.u || 1;
