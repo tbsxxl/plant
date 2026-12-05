@@ -59,8 +59,10 @@ function paint(d, M, excl, vp) {
   swathes(d).forEach(st => stroke(st, true));
   d.items.forEach((st, si) => { if (st.k === 's' && si !== excl) stroke(st, false); });
   if (ZG) { /* dicker Pastenrand an den Leinwandkanten */ const rb = 1.6*k, rr2 = rng((d.seed|0) + 99), q1 = rr2()*6, q2 = rr2()*6;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const gx = x + ox, gy = y + oy, e = Math.min(gx, gy, FW-1-gx, FH-1-gy); if (e >= rb) continue;
-      const t = 1 - e/rb, along = (gx + gy)/k, j = .7 + .22*Math.sin(along*.45+q1) + .12*Math.sin(along*1.3+q2); h[y*W + x] += k*.7*t*t*j; } }
+    const xa = Math.max(0, Math.min(W, Math.ceil(rb - ox))), xb = Math.max(0, Math.min(W, Math.floor(FW - 1 - rb - ox)));
+    for (let y = 0; y < H; y++) { const gy = y + oy, mid = gy >= rb && gy < FH - rb; /* in der Bildmitte nur die Randstreifen links und rechts */
+      for (let x = 0; x < W; x++) { if (mid && x === xa && xb > xa) x = xb; const gx = x + ox, e = Math.min(gx, gy, FW-1-gx, FH-1-gy); if (e >= rb) continue;
+      const t = 1 - e/rb, along = (gx + gy)/k, j = .7 + .22*Math.sin(along*.45+q1) + .12*Math.sin(along*1.3+q2); h[y*W + x] += k*.7*t*t*j; } } }
   const img = new ImageData(W, H), o = img.data;
   const Lx = -.5, Ly = -.62, Lz = .6, ll = Math.hypot(Lx,Ly,Lz), lx = Lx/ll, ly = Ly/ll, lz = Lz/ll, hx = lx, hy = ly, hz = lz+1, hl = Math.hypot(hx,hy,hz), ax = .63, ay = .78, ref = k*.22;
   for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const i = y*W + xx, xl = xx > 0 ? i-1 : i, xr = xx < W-1 ? i+1 : i, yu = y > 0 ? i-W : i, yd = y < H-1 ? i+W : i;
@@ -93,7 +95,7 @@ function paintFor(d, W, excl, cache, cap, vp, compute) {
   if (vp) { /* scharfer Ausschnitt beim Zoomen: nur berechnen, wenn compute (Leerlauf), sonst nur aus dem Speicher */
     const key = JSON.stringify([d.bg, d.seed, d.tex, d.w, d.h, Math.round(W), vp, excl, d.items.filter(i => i.k === 's')]);
     if (pcV.key === key) return pcV.c; if (!compute) return null;
-    if (paintJob(key, {d:{w:d.w, h:d.h, bg:d.bg, seed:d.seed, tex:d.tex, items:d.items.filter(i => i.k === 's')}, W, excl, vp})) return null;
+    if (paintJob(key, {d:{w:d.w, h:d.h, bg:d.bg, seed:d.seed, tex:d.tex, items:d.items.map(i => i.k === 's' ? i : {k:'f'})}, W, excl, vp})) return null;
     pcV = {key, c:paint(d, W, excl, vp)}; return pcV.c; }
   const M = Math.min(W, cap || 1000); if (!cache) return paint(d, M, excl);
   const key = JSON.stringify([d.bg, d.seed, d.tex, d.w, d.h, Math.round(M), excl, d.items.filter(i => i.k === 's')]);
@@ -221,7 +223,7 @@ function paintFig(x, type, c) {
   else { L(8,pants,[[-4,-40],[-8,-4]]); L(8,pants,[[4,-40],[9,-4]]); R(-12,-74,24,36,c,6); L(6,c,[[-8,-68],[14,-50]]); L(6,c,[[8,-68],[14,-50]]);
     x.lineWidth = 2; x.strokeStyle = dark; path([[14,-50],[30,-3]],0,0); x.stroke(); L(4,dark,[[27,-2],[37,-2]]); C(43,-2.5,2.4,white); head(0,-84,white); }
 }
-const FIGC_CACHE = new Map();
+const FIGC_CACHE = new Map(); let FIGC_PX = 0;
 function figCanvas(f, s) {
   const key = [f.type, f.color, !!f.flip, Math.round(s*200)/200, FIGFLAT, PAINTERLY].join('|'); if (FIGC_CACHE.has(key)) return FIGC_CACHE.get(key);
   const W = Math.ceil(200*s) + 6, H = Math.ceil(145*s) + 6, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
@@ -229,7 +231,8 @@ function figCanvas(f, s) {
   if (!FIGFLAT && s > .12 && !(typeof PAINTED !== 'undefined' && PAINTED[f.type])) texture(x, s, f.type);
   if (!FIGFLAT && PAINTERLY && s >= 1.1) { x.setTransform(1, 0, 0, 1, 0, 0); repaint(c, s, f.type.length*131 + 7); }
   if (s > 7) return c; /* sehr große Figuren (Zoom) nicht im Speicher halten */
-  if (FIGC_CACHE.size > 260) FIGC_CACHE.delete(FIGC_CACHE.keys().next().value); FIGC_CACHE.set(key, c);
+  FIGC_PX += W*H; while (FIGC_CACHE.size && (FIGC_CACHE.size > 260 || FIGC_PX > 4e7)) { const k0 = FIGC_CACHE.keys().next().value, c0 = FIGC_CACHE.get(k0); FIGC_PX -= c0.width*c0.height; FIGC_CACHE.delete(k0); } /* höchstens ca. 160 MB */
+  FIGC_CACHE.set(key, c);
   return c;
 }
 /* Nachmalen mit Pinselstrichen (Painterly Rendering nach A. Hertzmann, 1998):
