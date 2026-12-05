@@ -196,7 +196,7 @@ function head(x, P) {
   if (hs && hs !== 'none' && hs !== 'bald' && !(hat.type && hat.full)) { const shape = HAIRS.short[lk] || HAIRS.short.f;
     paintBlob(x, smooth(shape), hc, {R:1.15, c:lk === 'r' ? [-.3, -.4] : [0, -.4], strands:crown, seed:seed + 9, castA:.28, off:.9/r, blur:1.2/r});
     if (hs === 'bun') { const bc = lk === 'r' ? [-.8, -.72] : lk === 'top' ? [0, .55] : [0, -1.08]; paintBlob(x, ellP(bc[0], bc[1], .38, .34), hx(hc, -.04), {R:.4, c:bc, strands:bc, seed:seed + 10, castA:.3, off:.7/r}); }
-    if (hs === 'pony' && lk === 'r') paintBlob(x, ellP(-.88, -.32, .17, .15), shadeA(hc, -.3, 1), {R:.2, c:[-.88, -.32], cast:false, dabs:false});
+    if (hs === 'pony' && lk === 'r') paintBlob(x, ellP(-.88, -.32, .17, .15), hx(hc, -.3), {R:.2, c:[-.88, -.32], cast:false, dabs:false});
     if (hs === 'beard' && lk !== 'b') { const bp = lk === 'r' ? smooth([[.15, .2], [.5, .45], [.82, .62], [.7, .92], [.25, .9], [-.1, .7], [-.15, .35]]) : smooth([[-.72, .3], [-.5, .8], [0, 1.05], [.5, .8], [.72, .3], [.4, .62], [0, .7], [-.4, .62]]);
       paintBlob(x, bp, hx(hc, .05), {R:.6, c:[0, .7], strands:[0, .2], seed:seed + 12, cast:false}); } }
   /* Kopfbedeckung */

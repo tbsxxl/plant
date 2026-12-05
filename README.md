@@ -169,6 +169,7 @@ plant/
         ├── data.js     Farben, Formate, Figurtypen, Beispiele, Hilfsfunktionen
         ├── figures.js  Gemalte Gegenstände (Schirm, Rakete, Eimer, Pinsel …) und Malwerkzeug brushFill
         ├── rig.js      Personen mit Skelett: anatomische Körperformen, Licht/Schatten, Stoff mit Falten, Hände, Schuhe, Gesicht, Haare
+                        (große Figuren werden danach mit Pinselstrichen nachgemalt – „Painterly Rendering“ nach A. Hertzmann, engine.js: repaint)
     ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern
         ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
         └── app.js      Bedienung, Speichern, Ansichten, Tastatur

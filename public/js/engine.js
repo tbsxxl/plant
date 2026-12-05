@@ -198,11 +198,43 @@ function paintFig(x, type, c) {
   else { L(8,pants,[[-4,-40],[-8,-4]]); L(8,pants,[[4,-40],[9,-4]]); R(-12,-74,24,36,c,6); L(6,c,[[-8,-68],[14,-50]]); L(6,c,[[8,-68],[14,-50]]);
     x.lineWidth = 2; x.strokeStyle = dark; path([[14,-50],[30,-3]],0,0); x.stroke(); L(4,dark,[[27,-2],[37,-2]]); C(43,-2.5,2.4,white); head(0,-84,white); }
 }
+const FIGC_CACHE = new Map();
 function figCanvas(f, s) {
+  const key = [f.type, f.color, !!f.flip, Math.round(s*200)/200, FIGFLAT, PAINTERLY].join('|'); if (FIGC_CACHE.has(key)) return FIGC_CACHE.get(key);
   const W = Math.ceil(200*s) + 6, H = Math.ceil(145*s) + 6, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   c.ox = W/2; c.oy = H - (10*s + 3); x.translate(c.ox, c.oy); x.scale(f.flip ? -s : s, s); paintFig(x, f.type, f.color);
   if (!FIGFLAT && s > .12 && !(typeof PAINTED !== 'undefined' && PAINTED[f.type])) texture(x, s, f.type);
+  if (!FIGFLAT && PAINTERLY && s >= 1.1) { x.setTransform(1, 0, 0, 1, 0, 0); repaint(c, s, f.type.length*131 + 7); }
+  if (FIGC_CACHE.size > 260) FIGC_CACHE.delete(FIGC_CACHE.keys().next().value); FIGC_CACHE.set(key, c);
   return c;
+}
+/* Nachmalen mit Pinselstrichen (Painterly Rendering nach A. Hertzmann, 1998):
+   das fertig schattierte Bild wird in mehreren Lagen mit gebogenen Strichen übermalt – erst grob, dann fein.
+   Jeder Strich nimmt die Farbe am Startpunkt, läuft quer zum Helligkeitsgefälle (also entlang der Form)
+   und endet, sobald die Farbe darunter zu stark abweicht. Feine Details (Augen, Schläger) bleiben so erhalten. */
+let PAINTERLY = true;
+function repaint(c, s, seed) {
+  const W = c.width, H = c.height, x = c.getContext('2d'), d = x.getImageData(0, 0, W, H).data, L = new Float32Array(W*H);
+  for (let i = 0, j = 0; i < W*H; i++, j += 4) L[i] = (d[j]*.3 + d[j+1]*.59 + d[j+2]*.11)*d[j+3]/255;
+  const grad = (px, py) => { const X = Math.max(1, Math.min(W - 2, px|0)), Y = Math.max(1, Math.min(H - 2, py|0)), i = Y*W + X;
+    const gx = L[i-W+1] + 2*L[i+1] + L[i+W+1] - L[i-W-1] - 2*L[i-1] - L[i+W-1], gy = L[i+W-1] + 2*L[i+W] + L[i+W+1] - L[i-W-1] - 2*L[i-W] - L[i-W+1]; return [gx, gy]; };
+  const col = (px, py) => { const j = ((py|0)*W + (px|0))*4; return [d[j], d[j+1], d[j+2], d[j+3]]; };
+  const r = rng(seed); x.save(); x.globalCompositeOperation = 'source-atop'; x.lineCap = 'round'; x.lineJoin = 'round';
+  [[1.5, 70, 5, .55], [.85, 140, 4, .6], [.48, 1e9, 3, .5]].forEach(([u, gmax, maxL, al]) => { const R = u*s; if (R < 1.1) return;
+    const step = Math.max(1.6, R*1.15), st = [];
+    for (let gy = 0; gy < H; gy += step) for (let gx = 0; gx < W; gx += step) { const px = Math.min(W - 2, gx + r()*step), py = Math.min(H - 2, gy + r()*step), cc = col(px, py); if (cc[3] < 230) continue;
+      const g = grad(px, py); if (Math.hypot(g[0], g[1]) > gmax) continue; st.push([px, py, cc]); }
+    for (let i = st.length - 1; i > 0; i--) { const k = (r()*(i + 1))|0; [st[i], st[k]] = [st[k], st[i]]; }
+    st.forEach(([px, py, cc]) => { const pts = [[px, py]]; let dx = 0, dy = 0, X = px, Y = py;
+      for (let k = 0; k < maxL; k++) { const g = grad(X, Y), m = Math.hypot(g[0], g[1]); let nx, ny; if (m < 6) { if (!k) { const a = r()*6.28; nx = Math.cos(a); ny = Math.sin(a); } else { nx = dx; ny = dy; } } else { nx = -g[1]/m; ny = g[0]/m; }
+        if (k && nx*dx + ny*dy < 0) { nx = -nx; ny = -ny; } if (k) { nx = nx*.6 + dx*.4; ny = ny*.6 + dy*.4; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; }
+        X += nx*R; Y += ny*R; if (X < 1 || Y < 1 || X > W - 2 || Y > H - 2) break; const c2 = col(X, Y); if (c2[3] < 200 || Math.abs(c2[0] - cc[0]) + Math.abs(c2[1] - cc[1]) + Math.abs(c2[2] - cc[2]) > 46) break;
+        pts.push([X, Y]); dx = nx; dy = ny; }
+      const j = (r() - .5)*14, cs = `rgba(${Math.max(0, Math.min(255, cc[0] + j))|0},${Math.max(0, Math.min(255, cc[1] + j))|0},${Math.max(0, Math.min(255, cc[2] + j))|0},${al})`;
+      x.strokeStyle = cs; x.lineWidth = R*(.8 + r()*.5); x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
+      if (pts.length === 1) x.lineTo(pts[0][0] + .3, pts[0][1] + .3); else for (let k = 1; k < pts.length; k++) { const m0 = pts[k - 1], m1 = pts[k]; x.quadraticCurveTo(m0[0], m0[1], (m0[0] + m1[0])/2, (m0[1] + m1[1])/2); }
+      x.stroke(); }); });
+  x.restore();
 }
 /* Pinselstruktur über eine fertige Figur legen (nur auf den Figurflächen) */
 function texture(x, s, type) {
