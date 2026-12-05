@@ -199,7 +199,7 @@ function paintFig(x, type, c) {
     x.lineWidth = 2; x.strokeStyle = dark; path([[14,-50],[30,-3]],0,0); x.stroke(); L(4,dark,[[27,-2],[37,-2]]); C(43,-2.5,2.4,white); head(0,-84,white); }
 }
 function figCanvas(f, s) {
-  const W = Math.ceil(170*s) + 6, H = Math.ceil(120*s) + 6, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const W = Math.ceil(200*s) + 6, H = Math.ceil(145*s) + 6, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   c.ox = W/2; c.oy = H - (10*s + 3); x.translate(c.ox, c.oy); x.scale(f.flip ? -s : s, s); paintFig(x, f.type, f.color);
   if (!FIGFLAT && s > .12 && !(typeof PAINTED !== 'undefined' && PAINTED[f.type])) texture(x, s, f.type);
   return c;
@@ -212,7 +212,7 @@ function texture(x, s, type) {
     x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a)*L, py + Math.sin(a)*L); x.stroke(); }
   x.restore();
 }
-const ROPE = {maler:[0, 1.12], haenger:[6.5, 1.146], kletterer:[0, 1.0]};
+const ROPE = {maler:[9, .965], haenger:[0, 1.01], kletterer:[0, .54]};
 function drawFig(x, f, k, noShadow) {
   const s = f.h*k/100;
   if (f.rope) { const rp = ROPE[f.type] || [0, .95], ax = (f.x + (f.flip ? -1 : 1)*rp[0]*f.h/100)*k, ay = (f.y - f.h*rp[1])*k, lw = Math.max(1, k*.16, s*2.4); x.save(); x.lineCap = 'round'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = s*3; x.shadowOffsetX = s*4; x.shadowOffsetY = s*3;
