@@ -147,23 +147,24 @@ $('#show').addEventListener('click', () => { const c = document.createElement('c
   try { const url = c.toDataURL('image/jpeg', .92); $('#ovimg').src = url; $('#ovdl').href = url; $('#ovdl').download = (cur.name || 'impasto-entwurf').replace(/[^\wäöüÄÖÜß -]+/g, '').trim().replace(/\s+/g, '-') + '.jpg'; } catch (e) {}
   $('#ov').classList.add('open'); $('#ovx').focus(); });
 $('#ovx').addEventListener('click', () => $('#ov').classList.remove('open'));
-/* 3D-Ansicht: Bündel (React Three Fiber + Rapier, ca. 1 MB gepackt) erst beim ersten Öffnen laden */
+/* 3D-Ansicht: Bündel (React Three Fiber, ca. 1 MB) erst beim ersten Öffnen laden */
 let r3d = null;
 const load3d = () => window.Relief3D ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/vendor/relief3d.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
 function close3d() { if (r3d) { r3d.unmount(); r3d = null; } $('#ov3d').classList.remove('open'); }
 $('#show3d').addEventListener('click', async () => {
   $('#ov3d').classList.add('open'); $('#r3dX').focus(); $('#r3dMsg').textContent = '3D wird vorbereitet …'; $('#r3dMsg').hidden = false;
   await new Promise(r => setTimeout(r, 30));
-  const W = 1400, c = document.createElement('canvas'); c.width = W; c.height = Math.round(W*cur.h/cur.w); render(c.getContext('2d'), cur, W, {cap:W});
+  const W = 1400, c = document.createElement('canvas'); c.width = W; c.height = Math.round(W*cur.h/cur.w); paint.flat = true; try { render(c.getContext('2d'), cur, W, {cap:W}); } finally { paint.flat = false; }
   paint.keepH = true; let p; try { p = paint(cur, W); } finally { paint.keepH = false; }
   try { await load3d(); } catch (e) { $('#r3dMsg').textContent = '3D konnte nicht geladen werden – bist du offline?'; return; }
   if (!$('#ov3d').classList.contains('open')) return;
   if (r3d) r3d.unmount();
-  r3d = Relief3D.mount($('#r3d'), {color:c, height:p.hmap, W:p.width, H:p.height, k:p.width/cur.w, wcm:cur.w, hcm:cur.h, lift:1.6, bg:'#1b1714'});
+  r3d = Relief3D.mount($('#r3d'), {color:c, height:p.hmap, W:p.width, H:p.height, k:p.width/cur.w, wcm:cur.w, hcm:cur.h, lift:1.6, bg:'#1b1714', light:{az:+$('#r3dAz').value, el:+$('#r3dEl').value}});
   $('#r3dMsg').hidden = true;
 });
-$('#r3dDrop').addEventListener('click', () => r3d && r3d.drop());
-$('#r3dClear').addEventListener('click', () => r3d && r3d.clear());
+const light3d = () => r3d && r3d.light({az:+$('#r3dAz').value, el:+$('#r3dEl').value});
+$('#r3dAz').addEventListener('input', light3d); $('#r3dEl').addEventListener('input', light3d);
+$('#r3dGraze').addEventListener('click', () => { $('#r3dEl').value = 8; light3d(); });
 $('#r3dX').addEventListener('click', close3d);
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') $('#ov').classList.remove('open'); });
 $('#theme').addEventListener('click', () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;

@@ -34,7 +34,7 @@ Läuft komplett im Browser, ohne Installation, ohne Anmeldung. Entwürfe bleiben
 | **−  100 %  +** | `+` / `−` / `0` | Zoom bis 800 %. Auch **Strg + Mausrad**, Trackpad oder **zwei Finger spreizen**. Ein Tipp auf „100 %“ (oder `0`) zeigt wieder alles. |
 | – | Mausrad · Leertaste + Ziehen · zwei Finger | Gezoomten Ausschnitt verschieben. Mit **Auswählen** auch einfach freie Fläche ziehen; Doppelklick zoomt hinein/heraus. |
 | **Bild** | – | Großes Bild zum Herunterladen oder Teilen |
-| **3D** | – | Dein Bild als Relief zum Drehen und Zoomen – so siehst du, wie dick die Paste wirkt. **Murmeln fallen lassen** wirft kleine Kugeln aufs Bild, die über die Paste rollen (Physik mit Rapier). |
+| **3D** | – | Dein Bild als Relief zum Drehen und Zoomen – so siehst du, wie dick die Paste wirkt. Mit **Licht von** und **Lichthöhe** drehst du die Lampe um das Bild; **Streiflicht** legt sie ganz flach – dann wirft jede Spachtelkante einen Schatten, wie neben einem Fenster. |
 | – | `Entf` | Gewähltes Element löschen |
 
 ### Ausgewählter Strich
@@ -180,7 +180,7 @@ plant/
         ├── paintworker.js  rechnet den scharfen Zoom-Ausschnitt im Hintergrund (Web Worker), damit nichts ruckelt
         ├── fx.js          kleine Pixel-Effekte: Staubwolke beim Setzen/Löschen, Konfetti wenn das Bild fertig ist
         ├── vendor/pixelfx.js  Auszug aus pixelfx (github.com/patch-gg/pixelfx, MIT-Lizenz, siehe pixelfx-LICENSE.txt)
-        ├── vendor/relief3d.js  3D-Ansicht (React Three Fiber + Rapier), wird erst beim Öffnen geladen; Quelle: tools/relief3d
+        ├── vendor/relief3d.js  3D-Ansicht mit verstellbarem Licht (React Three Fiber), wird erst beim Öffnen geladen; Quelle: tools/relief3d
         ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
         └── app.js      Bedienung, Speichern, Ansichten, Tastatur
 ```

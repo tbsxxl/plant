@@ -261,4 +261,5 @@ textarea{min-height:110px;resize:vertical}
 .r3d-box{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;background:#1b1714}
 #r3d{position:absolute;inset:0;touch-action:none}
 .r3d-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#f3ece2;font-weight:600}
+.r3d-ctl{flex-wrap:wrap;gap:10px 16px;align-items:center}.r3d-ctl label{display:flex;align-items:center;gap:8px;color:#f3ece2;font-size:14px}.r3d-ctl input{width:140px;accent-color:#e9b44c}
 .r3d-hint{margin:0;text-align:center;color:#bdb2a4;font-size:13px}

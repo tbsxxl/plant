@@ -71,14 +71,14 @@ function paint(d, M, excl, vp) {
     for (let y = 0; y < H; y++) { const gy = y + oy, mid = gy >= rb && gy < FH - rb; /* in der Bildmitte nur die Randstreifen links und rechts */
       for (let x = 0; x < W; x++) { if (mid && x === xa && xb > xa) x = xb; const gx = x + ox, e = Math.min(gx, gy, FW-1-gx, FH-1-gy); if (e >= rb) continue;
       const t = 1 - e/rb, along = (gx + gy)/k, j = .7 + .22*Math.sin(along*.45+q1) + .12*Math.sin(along*1.3+q2); h[y*W + x] += k*.7*t*t*j; } } }
-  const img = new ImageData(W, H), o = img.data;
+  const img = new ImageData(W, H), o = img.data, flat = !!paint.flat; /* paint.flat: nur die Farbe, ohne Licht (für die 3D-Ansicht, dort kommt das Licht aus der Szene) */
   const Lx = -.5, Ly = -.62, Lz = .6, ll = Math.hypot(Lx,Ly,Lz), lx = Lx/ll, ly = Ly/ll, lz = Lz/ll, hx = lx, hy = ly, hz = lz+1, hl = Math.hypot(hx,hy,hz), ax = .63, ay = .78, ref = k*.22;
   for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const i = y*W + xx, xl = xx > 0 ? i-1 : i, xr = xx < W-1 ? i+1 : i, yu = y > 0 ? i-W : i, yd = y < H-1 ? i+W : i;
     const dx = (h[xr]-h[xl])*.45, dy = (h[yd]-h[yu])*.45, nl = Math.sqrt(dx*dx + dy*dy + 1), nx = -dx/nl, ny = -dy/nl, nz = 1/nl;
     const diff = Math.max(0, nx*lx + ny*ly + nz*lz), sp = Math.pow(Math.max(0, (nx*hx + ny*hy + nz*hz)/hl), 48)*.5;
     let occ = 0; for (let s = 2; s <= 14; s += 3) { const xs = xx - Math.round(s*ax), ys = y - Math.round(s*ay); if (xs < 0 || ys < 0) break; const dh = h[ys*W+xs] - h[i] - s*.55; if (dh > occ) occ = dh; }
-    const lit = (.5 + .6*diff)*(1 - Math.min(.3, occ/ref*.3)), j = i*4;
-    o[j] = R[i]*lit + sp*255; o[j+1] = G[i]*lit + sp*255; o[j+2] = B[i]*lit + sp*255; o[j+3] = 255; }
+    const lit = flat ? 1 : (.5 + .6*diff)*(1 - Math.min(.3, occ/ref*.3)), j = i*4, spc = flat ? 0 : sp*255;
+    o[j] = R[i]*lit + spc; o[j+1] = G[i]*lit + spc; o[j+2] = B[i]*lit + spc; o[j+3] = 255; }
   if (typeof document === 'undefined') return img; /* im Web Worker: nur die Pixel zurückgeben */
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(img, 0, 0);
   if (paint.keepH) cv.hmap = h; /* für die 3D-Ansicht: die Höhenkarte mitgeben */
@@ -104,12 +104,12 @@ function paintJob(key, job) {
 }
 function paintFor(d, W, excl, cache, cap, vp, compute) {
   if (vp) { /* scharfer Ausschnitt beim Zoomen: nur berechnen, wenn compute (Leerlauf), sonst nur aus dem Speicher */
-    const key = JSON.stringify([d.bg, d.seed, d.tex, d.w, d.h, Math.round(W), vp, excl, d.items.filter(i => i.k === 's')]);
+    const key = JSON.stringify([!!paint.flat, d.bg, d.seed, d.tex, d.w, d.h, Math.round(W), vp, excl, d.items.filter(i => i.k === 's')]);
     if (pcV.key === key) return pcV.c; if (!compute) return null;
     if (paintJob(key, {d:{w:d.w, h:d.h, bg:d.bg, seed:d.seed, tex:d.tex, items:d.items.map(i => i.k === 's' ? i : {k:'f'})}, W, excl, vp})) return null;
     pcV = {key, c:paint(d, W, excl, vp)}; return pcV.c; }
   const M = Math.min(W, cap || 1000); if (!cache) return paint(d, M, excl);
-  const key = JSON.stringify([d.bg, d.seed, d.tex, d.w, d.h, Math.round(M), excl, d.items.filter(i => i.k === 's')]);
+  const key = JSON.stringify([!!paint.flat, d.bg, d.seed, d.tex, d.w, d.h, Math.round(M), excl, d.items.filter(i => i.k === 's')]);
   let e = pc.find(e => e.key === key); if (!e) { e = {key, c:paint(d, M, excl)}; pc.unshift(e); pc.length = Math.min(pc.length, 3); } /* Editor, Anleitung und Mal-Modus haben je eigene Größen */
   return e.c;
 }

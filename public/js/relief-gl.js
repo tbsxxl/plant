@@ -60,7 +60,7 @@ void main(){ vec2 p = px(); float gx = p.x + uOx, gy = p.y + uOy, e = min(min(gx
   oH = vec4(uK*.7*t*t*j, 0., 0., 0.); oC = vec4(0.); }`;
   /* 4 · Licht: Normale aus der Höhenkarte, Streiflicht von links oben, Glanz, Schatten hinter hohen Graten */
   const FS_LIGHT = HEAD + `
-out vec4 o; uniform sampler2D uH, uC; uniform float uRef;
+out vec4 o; uniform sampler2D uH, uC; uniform float uRef; uniform int uFlat;
 float H(int x, int y){ return texelFetch(uH, ivec2(x, int(uRes.y) - 1 - y), 0).r; }
 void main(){ vec2 p = px(); int x = int(p.x), y = int(p.y), W = int(uRes.x), Hh = int(uRes.y);
   float h0 = H(x, y), dx = (H(min(W-1, x+1), y) - H(max(0, x-1), y))*.45, dy = (H(x, min(Hh-1, y+1)) - H(x, max(0, y-1)))*.45;
@@ -70,6 +70,7 @@ void main(){ vec2 p = px(); int x = int(p.x), y = int(p.y), W = int(uRes.x), Hh 
   float occ = 0.; ivec2 S[5] = ivec2[5](ivec2(1,2), ivec2(3,4), ivec2(5,6), ivec2(7,9), ivec2(9,11)); float SS[5] = float[5](2., 5., 8., 11., 14.);
   for (int i = 0; i < 5; i++) { int xs = x - S[i].x, ys = y - S[i].y; if (xs < 0 || ys < 0) break; float dh = H(xs, ys) - h0 - SS[i]*.55; if (dh > occ) occ = dh; }
   float lit = (.5 + .6*diff)*(1. - min(.3, occ/uRef*.3)); vec3 c = texelFetch(uC, ivec2(x, Hh - 1 - y), 0).rgb;
+  if (uFlat == 1) { lit = 1.; sp = 0.; }
   o = vec4(clamp(c*lit + sp*255., 0., 255.)/255., 1.); }`;
 
   function prog(fs) {
@@ -178,7 +179,7 @@ void main(){ vec2 p = px(); int x = int(p.x), y = int(p.y), W = int(uRes.x), Hh 
       /* Licht auf die sichtbare Leinwand */
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); u = P.light.u; gl.useProgram(P.light.p);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tH); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tC);
-      gl.uniform1i(u.uH, 0); gl.uniform1i(u.uC, 1); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uRef, k*.22);
+      gl.uniform1i(u.uH, 0); gl.uniform1i(u.uC, 1); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uRef, k*.22); gl.uniform1i(u.uFlat, paint.flat ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
       if (gl.getError() !== gl.NO_ERROR) throw new Error('WebGL-Fehler');
       const out = document.createElement('canvas'); out.width = W; out.height = H; out.getContext('2d').drawImage(cv, 0, 0);
