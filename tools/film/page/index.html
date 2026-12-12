@@ -1,0 +1,25 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#15120f;font-family:Inter,system-ui,sans-serif}
+canvas,#tour{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+#tour{perspective:1100px;perspective-origin:30% 58%;overflow:hidden;background:#15120f}
+.strip{position:absolute;left:330px;top:250px;display:flex;gap:80px;transform-origin:left top;will-change:transform}
+.strip img{width:1600px;height:1000px;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55);display:block}
+#dim{position:absolute;inset:0;background:#15120f;pointer-events:none}
+.cap{position:absolute;opacity:0;color:#1c1712;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.pill{background:rgba(28,23,18,.88);color:#f3ece2;padding:20px 30px;border-radius:18px;font-size:46px;font-weight:700;letter-spacing:-.01em}
+.acc{color:#ff4d12}
+</style></head>
+<body>
+<canvas id="c"></canvas><canvas id="v"></canvas>
+<div id="tour"><div id="tourIn"></div><div id="dim"></div></div>
+<div class="cap" id="sub" style="left:0;right:0;top:668px;text-align:center;font-size:44px;font-weight:600;color:#fff4e6;text-shadow:0 3px 14px rgba(0,0,0,.45)">Plane dein Spachtelbild – Strich für Strich</div>
+<div class="cap" id="draw" style="left:150px;top:330px;font-size:104px">Striche ziehen,<br><span class="acc">Figuren setzen.</span><div style="font-size:34px;font-weight:500;color:#6b5f52;margin-top:34px;letter-spacing:0;line-height:1.4">Alles in Zentimetern –<br>passend zu deiner echten Leinwand.</div></div>
+<div class="cap" id="expl" style="left:0;right:0;bottom:96px;text-align:center;font-size:58px">Aus jedem Strich wird <span class="acc">Relief</span></div>
+<div class="cap pill" id="b1" style="left:90px;bottom:90px">So dick wirkt die Paste</div>
+<div class="cap pill" id="b2" style="left:90px;bottom:90px"><span class="acc">Neu:</span> dein Bild in 3D – zum Drehen</div>
+<div class="cap" id="tcap" style="left:96px;top:70px;font-size:64px;color:#f3ece2">Einkaufsliste, Zeitplan, <span class="acc">Mal-Modus</span></div>
+<div class="cap" id="url" style="left:0;right:0;top:672px;text-align:center;font-size:52px;font-weight:700;color:#fff4e6;text-shadow:0 3px 14px rgba(0,0,0,.45)">plant.tobis.workers.dev</div>
+<div class="cap" id="cred" style="left:0;right:0;bottom:46px;text-align:center;font-size:21px;font-weight:500;color:#f1dcc8;letter-spacing:.01em;text-shadow:0 2px 8px rgba(0,0,0,.5)">Film komplett in Code: Lemo-Opuscar (Impasto-Stil) · ShotCraft-Kamera · Manim · Blender · librosa · Musik-Samples: VSCO 2 CE &amp; VCSL (CC0)</div>
+<script type="module" src="film.js"></script>
+</body></html>
