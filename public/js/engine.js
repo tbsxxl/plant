@@ -79,7 +79,9 @@ function paint(d, M, excl, vp) {
     const lit = (.5 + .6*diff)*(1 - Math.min(.3, occ/ref*.3)), j = i*4;
     o[j] = R[i]*lit + sp*255; o[j+1] = G[i]*lit + sp*255; o[j+2] = B[i]*lit + sp*255; o[j+3] = 255; }
   if (typeof document === 'undefined') return img; /* im Web Worker: nur die Pixel zurückgeben */
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(img, 0, 0); return cv;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(img, 0, 0);
+  if (paint.keepH) cv.hmap = h; /* für die 3D-Ansicht: die Höhenkarte mitgeben */
+  return cv;
 }
 let pc = []; /* fertige Reliefs, zuletzt benutzte zuerst */
 let pcV = {key:'', c:null};

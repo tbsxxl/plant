@@ -59,6 +59,7 @@
           <button class="tb sq" id="zIn" title="Vergrößern (+) · Strg+Mausrad oder zwei Finger" aria-label="Vergrößern"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6M10.5 7.5v6"/></svg></button>
         </div>
         <button class="tb push" id="show" title="Als Bild ansehen und speichern"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>Bild</button>
+        <button class="tb" id="show3d" title="Als 3D-Relief ansehen – mit Murmeln, die über die Paste rollen"><svg viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>3D</button>
       </div>
       <div class="wrap" id="wrap"><canvas id="cv" aria-label="Leinwand-Entwurf"></canvas></div>
       <p class="hint" id="hint"></p>
@@ -176,6 +177,11 @@
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Entwurf als Bild">
   <figure><img id="ovimg" alt="Entwurf als Bild"><figcaption>Am Handy: lange auf das Bild drücken, um es zu sichern oder zu teilen.</figcaption>
     <div class="row center"><a class="act primary" id="ovdl" download="impasto-entwurf.jpg">Herunterladen</a><button class="act" id="ovx">Schließen</button></div></figure>
+</div>
+<div class="ov ov3d" id="ov3d" role="dialog" aria-modal="true" aria-label="Entwurf in 3D">
+  <div class="r3d-box"><div id="r3d"></div><p class="r3d-msg" id="r3dMsg"></p></div>
+  <div class="row center"><button class="act primary" id="r3dDrop">Murmeln fallen lassen</button><button class="act" id="r3dClear">Murmeln weg</button><button class="act" id="r3dX">Schließen</button></div>
+  <p class="r3d-hint">Ziehen dreht das Bild · Mausrad oder zwei Finger zoomen · Rechtsklick verschiebt</p>
 </div>
 <div class="mm" id="mm" role="dialog" aria-modal="true" aria-label="Mal-Modus" hidden>
   <header class="mm-top">

@@ -1,0 +1,17 @@
+{
+  "name": "relief3d",
+  "private": true,
+  "description": "3D-Ansicht des Skizzenbuchs (React Three Fiber + Rapier). Baut public/js/vendor/relief3d.js.",
+  "scripts": {
+    "build": "esbuild relief3d.jsx --bundle --format=iife --global-name=Relief3D --minify --jsx=automatic --target=es2020 --define:process.env.NODE_ENV='\"production\"' --legal-comments=eof --outfile=../../public/js/vendor/relief3d.js"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@react-three/rapier": "2.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
