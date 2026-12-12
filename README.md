@@ -170,6 +170,7 @@ plant/
 └── public/
     ├── index.html      Seitenaufbau
     ├── css/app.css     Gestaltung, Hell/Dunkel, Druckansicht
+    ├── media/guide/    kurze Erklär-Schleifen für die Anleitung (mit Manim gebaut, Quelle: tools/guide-anim)
     └── js/
         ├── data.js     Farben, Formate, Figurtypen, Beispiele, Hilfsfunktionen
         ├── figures.js  Gemalte Gegenstände (Schirm, Rakete, Eimer, Pinsel …) und Malwerkzeug brushFill
@@ -181,7 +182,7 @@ plant/
         ├── fx.js          kleine Pixel-Effekte: Staubwolke beim Setzen/Löschen, Konfetti wenn das Bild fertig ist
         ├── vendor/pixelfx.js  Auszug aus pixelfx (github.com/patch-gg/pixelfx, MIT-Lizenz, siehe pixelfx-LICENSE.txt)
         ├── vendor/relief3d.js  3D-Ansicht mit verstellbarem Licht (React Three Fiber), wird erst beim Öffnen geladen; Quelle: tools/relief3d
-        ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
+        ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf; zeigt unter vier Schritten eine Erklär-Schleife
         └── app.js      Bedienung, Speichern, Ansichten, Tastatur
 ```
 

@@ -113,7 +113,7 @@ function buildGuide(d) {
   add(s, 'base-1', `<b>${ml(A.base)} Strukturpaste</b> in einen Becher geben und mit Acrylfarbe <b>${esc(bgName)}</b> <span class="dot" style="--c:${esc(d.bg)}"></span> einfärben: ca. <b>${ml(Math.max(10, A.base*.12))}</b> Farbe (1 Teil Farbe auf 8 Teile Paste). Gründlich rühren, bis keine Schlieren mehr da sind.`);
   add(s, 'base-2', '<b>Farbprobe:</b> Ein Klecks auf Papier trocknen lassen – Paste wird beim Trocknen etwas dunkler. Bei Bedarf nachtönen. Etwas Rest im Glas mit Deckel aufheben (für Ausbesserungen).');
   if (d.tex === 'schwung') {
-    add(s, 'base-3', `<b>Auftragen (Spachtel-Schwünge):</b> Paste dick, ca. <b>${A.th} mm</b>, auf ein Feld von etwa 20 × 20 cm geben. Dann mit dem breiten Spachtel in großen, leicht gebogenen Zügen schräg darüberziehen – jeder Zug 7–20 cm lang, 3–7 cm breit. Am Ende jedes Zugs die Klinge abheben: so bleibt ein scharfer Grat stehen.`);
+    add(s, 'base-3', `<b>Auftragen (Spachtel-Schwünge):</b> Paste dick, ca. <b>${A.th} mm</b>, auf ein Feld von etwa 20 × 20 cm geben. Dann mit dem breiten Spachtel in großen, leicht gebogenen Zügen schräg darüberziehen – jeder Zug 7–20 cm lang, 3–7 cm breit. Am Ende jedes Zugs die Klinge abheben: so bleibt ein scharfer Grat stehen.`, {vid:'grat'});
     add(s, 'base-3b', '<b>Feld für Feld weiter</b>, die Züge in alle Richtungen leicht drehen und überlappen lassen – nie glattstreichen. Die Grate sind das, was später das Licht fängt. Ränder der Leinwand mitnehmen.');
   } else if (d.tex === 'zug') {
     add(s, 'base-3', `<b>Auftragen (lange Züge):</b> Paste dick, ca. <b>${A.th} mm</b>, als Streifen am linken Rand auftragen. Dann mit dem breitesten Spachtel in <b>einem einzigen, langsamen Zug</b> waagerecht bis über den rechten Rand ziehen. Jeder Zug ca. 4–6 cm breit, der nächste überlappt den vorigen um etwa ein Drittel.`);
@@ -136,9 +136,9 @@ function buildGuide(d) {
   /* 4 Striche */
   if (strokes.length) {
     s = sec('strokes', 'Spachtelstriche', `Tag ${dayStrokes} · ca. ${10 + strokes.length*10} Min. + ${strokeH} h trocknen`);
-    add(s, 'st-0', '<b>Technik für jeden Strich:</b> Paste großzügig auf die <i>Unterseite</i> der Klinge laden (mehr als man denkt). Am Startpunkt mit Druck aufsetzen, in <b>einem Zug</b> ohne Absetzen ziehen, am Ende die Klinge langsam anheben – so entsteht die dicke „Lippe“ am Strichende. Nicht nachbessern.');
+    add(s, 'st-0', '<b>Technik für jeden Strich:</b> Paste großzügig auf die <i>Unterseite</i> der Klinge laden (mehr als man denkt). Am Startpunkt mit Druck aufsetzen, in <b>einem Zug</b> ohne Absetzen ziehen, am Ende die Klinge langsam anheben – so entsteht die dicke „Lippe“ am Strichende. Nicht nachbessern.', {vid:'klinge'});
     add(s, 'st-00', '<b>Erst üben:</b> zwei, drei Probestriche auf Pappe in gleicher Breite und Länge.');
-    add(s, 'st-000', '<b>Wulst aus Grundfarbe</b> (der farbige Rand um jeden Strich, wie in der Vorschau): Am schönsten, wenn du den Strich in eine <i>frisch</i> aufgetragene Stelle der Grundfarbe drückst – die Paste quillt seitlich hoch. Ist die Grundschicht schon trocken: vorher mit dem kleinen Malmesser eine dünne „Wurst“ Grundfarben-Paste entlang der angezeichneten Linie legen und den Strich hineinziehen. Ohne Wulst sieht es auch gut aus – nur flacher.');
+    add(s, 'st-000', '<b>Wulst aus Grundfarbe</b> (der farbige Rand um jeden Strich, wie in der Vorschau): Am schönsten, wenn du den Strich in eine <i>frisch</i> aufgetragene Stelle der Grundfarbe drückst – die Paste quillt seitlich hoch. Ist die Grundschicht schon trocken: vorher mit dem kleinen Malmesser eine dünne „Wurst“ Grundfarben-Paste entlang der angezeichneten Linie legen und den Strich hineinziehen. Ohne Wulst sieht es auch gut aus – nur flacher.', {vid:'wulst'});
     strokes.forEach((o, j) => { const st = o.it, p = st.pts, L = len(p), am = A.strokes[j].ml;
       const prev = strokes.slice(0, j).filter(q => minDist(q.it.pts, p) < (q.it.w + st.w)/2);
       const wait = prev.filter(q => q.it.color !== st.color).map(q => q.n);
@@ -151,7 +151,7 @@ function buildGuide(d) {
   /* 5 Figuren */
   if (figs.length) {
     s = sec('figs', 'Figuren malen', `Tag ${dayFigs} · ca. ${15 + figs.length*15} Min.`);
-    add(s, 'fg-0', '<b>Licht kommt von links oben.</b> Jede Figur bekommt deshalb rechts unten einen kleinen, dunklen Schatten (Farbe der Grundschicht + etwas Schwarz, leicht verdünnt) und links oben eine helle Kante.');
+    add(s, 'fg-0', '<b>Licht kommt von links oben.</b> Jede Figur bekommt deshalb rechts unten einen kleinen, dunklen Schatten (Farbe der Grundschicht + etwas Schwarz, leicht verdünnt) und links oben eine helle Kante.', {vid:'licht'});
     add(s, 'fg-00', '<b>Reihenfolge je Figur:</b> 1. Silhouette in der Hauptfarbe · 2. Haut, Hose, Schuhe · 3. Details (Helm, Gurte, Werkzeug) · 4. Schatten · 5. Lichtpunkte in Weiß. Farbe immer gut deckend, aber nicht pastos. Hand auf einer Brücke (Lineal über zwei Bücher) abstützen.');
     figs.forEach(o => { const f = o.it, nm = typeName(f.type);
       add(s, 'fg-' + o.n, `<span class="tag f">${o.n}</span> <b>${esc(nm)}</b>, <b>${f1(f.h)} cm</b> hoch, Farbe <b>${esc(colorName(f.color))}</b> <span class="dot" style="--c:${esc(f.color)}"></span>, Fuß bei <b>${pt([f.x, f.y])}</b>${f.flip ? ', <b>gespiegelt</b> (schaut nach links)' : ''}.
@@ -182,6 +182,20 @@ function buildGuide(d) {
   return {A, steps, matRows, figs, strokes, days:{dayStrokes, dayFigs, dayVarnish}, baseH, strokeH};
 }
 
+/* kurze Erklär-Schleifen (mit Manim gebaut, Quelle: tools/guide-anim) – bei „Bewegung reduzieren“ nur auf Knopfdruck */
+const VID_ALT = {klinge:'Spachtel aufsetzen, in einem Zug ziehen, am Ende langsam abheben – so entsteht die Lippe', grat:'Klinge am Ende abheben: die Grate fangen das Licht', wulst:'Strich in frische Grundfarbe drücken: sie quillt seitlich zum Wulst hoch', licht:'Licht von links oben: Schatten rechts unten, helle Kante links oben'};
+function vidHTML(n) {
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return `<video class="g-vid no-print" src="media/guide/${n}.mp4" poster="media/guide/${n}.jpg" muted loop playsinline preload="${still ? 'none' : 'metadata'}" ${still ? 'controls' : 'data-auto'} aria-label="${VID_ALT[n]}" title="${VID_ALT[n]}"></video>`;
+}
+/* nur abspielen, solange die Schleife sichtbar ist */
+let VID_IO = null;
+function vidWatch(root) {
+  const vs = root.querySelectorAll('.g-vid[data-auto]'); if (!vs.length) return;
+  if (typeof IntersectionObserver === 'undefined') { vs.forEach(v => v.play().catch(() => {})); return; }
+  VID_IO = VID_IO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), {threshold:.4});
+  vs.forEach(v => VID_IO.observe(v));
+}
 function guideHTML(d, done) {
   const G = buildGuide(d); let total = 0, ok = 0;
   G.steps.forEach(s => s.items.forEach(i => { total++; if (done[i.id]) ok++; }));
@@ -205,7 +219,7 @@ function guideHTML(d, done) {
     </div>
   </section>
   ${G.steps.map((s, si) => `<section class="g-step"><h3><span class="g-num">${si + 1}</span>${s.title}<small>${s.meta}</small></h3>
-    <ul>${s.items.map(i => `<li><label><input type="checkbox" data-step="${i.id}" ${done[i.id] ? 'checked' : ''}><span>${i.html}</span></label></li>`).join('')}</ul></section>`).join('')}
+    <ul>${s.items.map(i => `<li><label><input type="checkbox" data-step="${i.id}" ${done[i.id] ? 'checked' : ''}><span>${i.html}</span></label>${i.vid ? vidHTML(i.vid) : ''}</li>`).join('')}</ul></section>`).join('')}
   ${G.figs.length ? `<section class="g-step g-life"><h3><span class="g-num">✂</span>Figuren in Originalgröße<small>zum Abpausen</small></h3>
     <p class="g-small">Beim Drucken <b>Skalierung 100 % / „Tatsächliche Größe“</b> wählen. Prüfe mit dem Lineal: der Balken unten muss genau 5 cm lang sein. Rückseite mit Bleistift schraffieren, auflegen, Umriss nachfahren – fertig ist die Pause.</p>
     <div class="g-ruler"><i></i><span>5 cm</span></div>

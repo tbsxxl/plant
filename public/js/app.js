@@ -121,7 +121,7 @@ function setView(v) {
   try { history.replaceState(null, '', v === 'guide' ? '#anleitung' : v === 'figs' ? '#figuren' : '#'); } catch (e) {}
 }
 function guide() {
-  const el = $('#guide'); el.innerHTML = guideHTML(cur, cur.done || (cur.done = {}));
+  const el = $('#guide'); el.innerHTML = guideHTML(cur, cur.done || (cur.done = {})); vidWatch(el);
   const pc = $('#gplan'), W = Math.min(1100, Math.round((el.clientWidth || 900)*1.4)); pc.width = W; pc.height = Math.round(W*cur.h/cur.w);
   render(pc.getContext('2d'), cur, W, {grid:true, labels:true, u:W/700, cap:1100, cache:true});
   pc.style.width = '100%'; pc.style.maxWidth = Math.round(560*cur.w/Math.max(cur.w, cur.h)) + 'px';
@@ -370,7 +370,7 @@ function mmClose() { $('#mm').hidden = true; document.body.style.overflow = ''; 
 function mmShow() {
   const st = mm.list[mm.i], n = mm.list.length, ok = mm.list.filter(x => cur.done[x.id]).length;
   $('#mmSec').textContent = `${st.secN}. ${st.sec} · ${st.meta}`; $('#mmCount').textContent = `Schritt ${mm.i + 1} von ${n}`;
-  $('#mmBar').style.width = Math.round(ok/n*100) + '%'; $('#mmTxt').innerHTML = st.html; $('#mmDone').hidden = !cur.done[st.id];
+  $('#mmBar').style.width = Math.round(ok/n*100) + '%'; $('#mmTxt').innerHTML = st.html + (st.vid ? vidHTML(st.vid) : ''); vidWatch($('#mmTxt')); $('#mmDone').hidden = !cur.done[st.id];
   $('#mmPrev').disabled = mm.i === 0; $('#mmNext').textContent = mm.i === n - 1 ? 'Fertig 🎉' : 'Erledigt – weiter →';
   /* Plan mit Markierung; mit Zoom wird der aktuelle Teil herangeholt */
   const c = $('#mmCv'), W = 1000, k = W/cur.w; c.width = W; c.height = Math.round(cur.h*k); const x = c.getContext('2d');
