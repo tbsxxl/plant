@@ -22,6 +22,7 @@ function swathes(d) {
 const BASE = []; /* zuletzt gerechnete Grundschichten */
 function paint(d, M, excl, vp) {
   /* vp = [ox, oy, w, h]: nur dieser Ausschnitt (in Pixeln des ganzen Bildes) – für scharfen Zoom */
+  if (typeof RGL !== 'undefined' && !paint.cpu) { const g = RGL.paint(d, M, excl, vp); if (g) return g; } /* zuerst auf der Grafikkarte (relief-gl.js) */
   const k = M / d.w, FW = Math.max(2, Math.round(M)), FH = Math.max(2, Math.round(d.h * k)), ox = vp ? vp[0] : 0, oy = vp ? vp[1] : 0, W = vp ? vp[2] : FW, H = vp ? vp[3] : FH, N = W * H;
   const h = new Float32Array(N), R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
   /* Grundschicht (Bahnen + Schwünge) hängt nicht von den eigenen Strichen ab – zwischenspeichern, das ist ca. 80 % der Arbeit */
@@ -89,6 +90,7 @@ let pcV = {key:'', c:null};
 let PW = null, PWbusy = '', PAINT_DONE = null;
 function paintJob(key, job) {
   if (typeof Worker === 'undefined' || typeof document === 'undefined' || PW === false) return false;
+  if (typeof RGL !== 'undefined' && !paint.cpu && RGL.ok()) return false; /* die Grafikkarte ist schnell genug, kein Worker nötig */
   if (PWbusy === key) return true;
   try {
     if (PW && PWbusy) { PW.terminate(); PW = null; } /* veralteten Auftrag abbrechen */
