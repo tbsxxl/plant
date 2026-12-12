@@ -254,3 +254,5 @@ textarea{min-height:110px;resize:vertical}
 @media(max-width:520px){.mm-top{flex-wrap:wrap;gap:8px 12px}.mm-bar{order:3;flex-basis:100%}.mm-plan canvas{max-height:40vh}}
 @media(max-width:560px){.brand>span:last-child{display:none}.appbar{gap:8px}.tabs{margin-left:0;flex:1;justify-content:space-between}.tabs button{padding:0 10px;font-size:14px;flex:1}
   .fg-stages{display:grid;grid-template-columns:1fr 1fr}}
+/* pixelfx-Effekte: scharfe Pixel, über allem, nie im Weg */
+.pfx{position:fixed;z-index:9999;pointer-events:none;image-rendering:pixelated}

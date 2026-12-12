@@ -176,6 +176,8 @@ plant/
                         (große Figuren werden danach mit Pinselstrichen nachgemalt – „Painterly Rendering“ nach A. Hertzmann, engine.js: repaint)
         ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern; beim Zoomen nur der sichtbare Ausschnitt
         ├── paintworker.js  rechnet den scharfen Zoom-Ausschnitt im Hintergrund (Web Worker), damit nichts ruckelt
+        ├── fx.js          kleine Pixel-Effekte: Staubwolke beim Setzen/Löschen, Konfetti wenn das Bild fertig ist
+        ├── vendor/pixelfx.js  Auszug aus pixelfx (github.com/patch-gg/pixelfx, MIT-Lizenz, siehe pixelfx-LICENSE.txt)
         ├── guide.js    Berechnet Einkaufsliste, Zeitplan und Schritte aus einem Entwurf
         └── app.js      Bedienung, Speichern, Ansichten, Tastatur
 ```

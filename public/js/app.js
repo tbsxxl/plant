@@ -133,7 +133,7 @@ function guide() {
 function progress() {
   const boxes = [...document.querySelectorAll('#guide [data-step]')], ok = boxes.filter(b => b.checked).length;
   $('#gpct').textContent = `${ok} von ${boxes.length} Schritten erledigt`; $('.g-bar i').style.width = (boxes.length ? Math.round(ok/boxes.length*100) : 0) + '%';
-  if (ok === boxes.length && boxes.length) toast('Fertig! Glückwunsch zum Bild 🎉');
+  if (ok === boxes.length && boxes.length) { toast('Fertig! Glückwunsch zum Bild 🎉'); FX.party(); }
 }
 
 /* ---------- Ereignisse: Werkzeugleiste ---------- */
@@ -152,7 +152,7 @@ $('#theme').addEventListener('click', () => { const r = document.documentElement
   r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('impasto-theme', r.dataset.theme); } catch (e) {} });
 
 /* ---------- Ereignisse: Zeichnen ---------- */
-function placeFig(p) { pushHist(); cur.items.push(F(figType, p[0], p[1], figSize, figColor, ['maler','haenger'].includes(figType))); setTool('wahl'); sel = cur.items.length - 1; changed(); }
+function placeFig(p) { pushHist(); cur.items.push(F(figType, p[0], p[1], figSize, figColor, ['maler','haenger'].includes(figType))); setTool('wahl'); sel = cur.items.length - 1; changed(); FX.place(); }
 const moveItem = (it, dx, dy) => { if (it.k === 'f') { it.x += dx; it.y += dy; } else it.pts = it.pts.map(q => [q[0]+dx, q[1]+dy]); };
 const toCm = e => { const p = devPt(e); return [(p[0] + OX)/(cv.width*Z)*cur.w, (p[1] + OY)/(cv.height*Z)*cur.h]; };
 function hit(p) {
@@ -215,7 +215,7 @@ ctx.addEventListener('click', e => { const b = e.target.closest('[data-act]'); i
   else if (a === 'rev') { pushHist(); it.pts = it.pts.slice().reverse(); toast('Zugrichtung umgekehrt'); }
   else if (a === 'copy') { pushHist(); const c = JSON.parse(JSON.stringify(it)); moveItem(c, 2, 2); if (c.k === 's') c.seed = rnd(); cur.items.push(c); sel = cur.items.length - 1; }
   else if (a === 'front') { pushHist(); cur.items.splice(sel, 1); cur.items.push(it); sel = cur.items.length - 1; }
-  else if (a === 'rm') { pushHist(); cur.items.splice(sel, 1); sel = null; }
+  else if (a === 'rm') { pushHist(); cur.items.splice(sel, 1); sel = null; FX.remove(); }
   changed(); });
 
 /* ---------- Ereignisse: Leinwand, Material, Notizen ---------- */
@@ -383,7 +383,7 @@ $('#mmX').addEventListener('click', mmClose);
 $('#mmPrev').addEventListener('click', () => { if (mm.i > 0) { mm.i--; mmShow(); } });
 $('#mmSkip').addEventListener('click', () => { if (mm.i < mm.list.length - 1) { mm.i++; mmShow(); } });
 $('#mmNext').addEventListener('click', () => { const st = mm.list[mm.i]; cur.done[st.id] = true; persist();
-  if (mm.i >= mm.list.length - 1) { mmClose(); toast('Fertig! Glückwunsch zum Bild 🎉'); return; } mm.i++; mmShow(); $('#mm .mm-body').scrollTop = 0; });
+  if (mm.i >= mm.list.length - 1) { mmClose(); toast('Fertig! Glückwunsch zum Bild 🎉'); FX.party(); return; } mm.i++; mmShow(); $('#mm .mm-body').scrollTop = 0; });
 $('#mmTimer').addEventListener('click', e => { const b = e.target.closest('[data-tm]'); if (!b) return; const st = mm.list[mm.i]; cur.timers = cur.timers || {};
   if (b.dataset.tm === 'start') { cur.timers[st.id] = Date.now() + st.timer*3600000; toast('Timer läuft – du kannst die Seite schließen'); } else delete cur.timers[st.id];
   persist(); mmTimer(); });
@@ -401,7 +401,7 @@ addEventListener('keydown', e => {
   if (mod) return;
   if (e.key === '+' || e.key === '=') { zoomAt(Z*1.5); return; } if (e.key === '-') { zoomAt(Z/1.5); return; } if (e.key === '0') { zoomReset(); drawSoon(); return; }
   if (e.key === ' ' && Z > 1 && !e.target.closest('button,a,select,[tabindex]')) { e.preventDefault(); space = true; cv.classList.add('space'); return; }
-  if ((e.key === 'Delete' || e.key === 'Backspace') && sel != null) { e.preventDefault(); pushHist(); cur.items.splice(sel, 1); sel = null; changed(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && sel != null) { e.preventDefault(); pushHist(); cur.items.splice(sel, 1); sel = null; changed(); FX.remove(); return; }
   if (sel != null && e.key.startsWith('Arrow')) { e.preventDefault(); const st = e.shiftKey ? 2 : .5, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0, it = cur.items[sel];
     pushHist(); moveItem(it, dx, dy); changed(); return; }
   if (k === 's') setTool('strich'); else if (k === 'f') setTool('figur'); else if (k === 'v') setTool('wahl');
