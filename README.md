@@ -179,6 +179,7 @@ plant/
         ├── engine.js   Relief-Renderer (Höhenkarte + Licht), Figuren, Raster, Nummern; beim Zoomen nur der sichtbare Ausschnitt
         ├── relief-gl.js  dasselbe Relief auf der Grafikkarte (WebGL2, Float-Puffer, Idee aus Lemo-Opuscar); ohne echte Grafikkarte rechnet engine.js
         ├── paintworker.js  rechnet den scharfen Zoom-Ausschnitt im Hintergrund (Web Worker), damit nichts ruckelt
+        ├── shots.js       Kamera-Übergänge nach Video ShotCraft: Whip-Pan beim Tabwechsel, Portal-Wipe in den Mal-Modus
         ├── fx.js          kleine Pixel-Effekte: Staubwolke beim Setzen/Löschen, Konfetti wenn das Bild fertig ist
         ├── vendor/pixelfx.js  Auszug aus pixelfx (github.com/patch-gg/pixelfx, MIT-Lizenz, siehe pixelfx-LICENSE.txt)
         ├── vendor/relief3d.js  3D-Ansicht mit verstellbarem Licht (React Three Fiber), wird erst beim Öffnen geladen; Quelle: tools/relief3d

@@ -113,11 +113,13 @@ function resize(w, h) {
 }
 
 /* ---------- Ansichten ---------- */
+const VIEWS = ['design', 'guide', 'figs'];
 function setView(v) {
-  view = v; $('#view-design').hidden = v !== 'design'; $('#view-guide').hidden = v !== 'guide'; $('#view-figs').hidden = v !== 'figs';
+  const was = view; view = v; $('#view-design').hidden = v !== 'design'; $('#view-guide').hidden = v !== 'guide'; $('#view-figs').hidden = v !== 'figs';
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
   if (v === 'guide') guide(); else if (v === 'figs') figsView(); else fit();
   scrollTo({top:0});
+  if (was !== v && typeof SHOT !== 'undefined') SHOT.whip($('#view-' + v), VIEWS.indexOf(v) > VIEWS.indexOf(was) ? 1 : -1); /* Kamera schwenkt zur neuen Ansicht */
   try { history.replaceState(null, '', v === 'guide' ? '#anleitung' : v === 'figs' ? '#figuren' : '#'); } catch (e) {}
 }
 function guide() {
@@ -363,6 +365,7 @@ function mmOpen() {
   G.steps.forEach((s, si) => s.items.forEach(it => mm.list.push({...it, sec:s.title, secN:si + 1, meta:s.meta})));
   mm.i = Math.max(0, mm.list.findIndex(x => !cur.done[x.id]));
   $('#mm').hidden = false; document.body.style.overflow = 'hidden';
+  if (typeof SHOT !== 'undefined') SHOT.portal(view === 'guide' ? $('#gplan') : $('#cv'), $('#mm'), $('#mm').children); /* der Plan geht zum Mal-Modus auf */
   try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { mm.lock = l; }).catch(() => {}); } catch (e) {}
   clearInterval(mm.tick); mm.tick = setInterval(mmTimer, 15000); mmShow(); $('#mmNext').focus();
 }
