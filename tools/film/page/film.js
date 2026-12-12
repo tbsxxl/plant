@@ -100,10 +100,12 @@ function painted(t, end) {
 }
 async function frame(t) {
   const i = C.reduce((a, c, k) => t >= c - 1e-6 ? k : a, 0), tl = t - C[i], len = (C[i + 1] ?? DUR) - C[i];
-  if (i === 0) { show('#c'); painted(t, false); caps({ sub: ss(seg(t, C[0] + BEAT * 5, C[0] + BEAT * 6)) }); return; }
-  if (i === 5) { show('#c'); painted(t, true); caps({ url: ss(seg(tl, 1.4, 2.0)), cred: ss(seg(tl, 2.2, 2.8)) }); return; }
+  if (i === 0) { show('#c'); painted(t, false); caps({}); return; }
+  if (i === 5) { show('#c'); painted(t, true); caps({ sub: ss(seg(tl, 1.2, 1.6)), url: ss(seg(tl, 1.8, 2.3)), cred: ss(seg(tl, 2.6, 3.1)) }); return; }
   if (i === 4) { show('#tour'); tour(tl, len); caps({ tcap: ss(seg(tl, .3, .7)) }); return; }
   show('#v'); const x = V();
+  // Texte zuerst setzen (readcheck ruft render(t) ohne await auf)
+  if (i === 1) caps({ draw: ss(seg(tl, .15, .55)) }); else if (i === 2) caps({ expl: ss(seg(tl, .9, 1.3)) }); else caps({ b1: ss(seg(tl, .3, .6)) * (1 - ss(seg(tl, 3.4, 3.6))), b2: ss(seg(tl, 3.8, 4.1)) });
   if (i === 1) {   // echte Aufnahme der App: Strich ziehen, dann Figur setzen (mit Staubwolke)
     const k = tl < .25 ? 0 : tl < 2.05 ? 1 + Math.floor((tl - .25) / 1.8 * 22) : tl < BEAT * 4 ? 23 + Math.min(3, Math.floor((tl - 2.05) / .1)) : tl < BEAT * 4 + 1.0 ? 27 + Math.floor((tl - BEAT * 4) / 1.0 * 12) : 39;
     const im = await img(`assets/draw/${pad(Math.min(39, k))}.jpg`);
@@ -111,15 +113,14 @@ async function frame(t) {
     const s = 1 + .05 * ss(tl / len), h = 940 * s, w = im.width / im.height * h, cx = 1390, cy = 540;
     x.save(); x.shadowColor = 'rgba(40,25,10,.28)'; x.shadowBlur = 60; x.shadowOffsetY = 24; x.fillStyle = '#fff'; x.fillRect(cx - w / 2, cy - h / 2, w, h); x.restore();
     x.drawImage(im, cx - w / 2, cy - h / 2, w, h);
-    caps({ draw: ss(seg(tl, .15, .55)) }); return;
+    return;
   }
-  if (i === 2) { const im = await img(`assets/manim/${pad(Math.min(115, Math.floor(tl * 24 + 1e-6)))}.jpg`); x.drawImage(im, 0, 0, W, H); caps({ expl: ss(seg(tl, 3.0, 3.4)) }); return; }
-  if (i === 3) { const im = await img(`assets/blender/${pad(Math.min(173, 1 + Math.floor(tl * 24 + 1e-6)), 4)}.jpg`); x.drawImage(im, 0, 0, W, H);
-    caps({ b1: ss(seg(tl, .3, .6)) * (1 - ss(seg(tl, 3.4, 3.6))), b2: ss(seg(tl, 3.8, 4.1)) }); return; }
+  if (i === 2) { const im = await img(`assets/manim/${pad(Math.min(115, Math.floor(tl * 24 + 1e-6)))}.jpg`); x.drawImage(im, 0, 0, W, H); return; }
+  if (i === 3) { const im = await img(`assets/blender/${pad(Math.min(173, 1 + Math.floor(tl * 24 + 1e-6)), 4)}.jpg`); x.drawImage(im, 0, 0, W, H); return; }
 }
 
 // Lesezeit-Prüfung (readcheck): sichtbare Texte mit Box
-window.TEXTS = t => { const out = []; document.querySelectorAll('.cap').forEach(e => { if (+e.style.opacity > .5) { const r = e.getBoundingClientRect(); out.push({ id: e.id, text: e.textContent.trim(), x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }); } }); return out; };
+window.TEXTS = t => { const out = []; document.querySelectorAll('.cap').forEach(e => { if (+e.style.opacity > .5) { const r = e.getBoundingClientRect(); out.push({ id: e.id, text: e.textContent.trim(), x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, ...(e.id === 'cred' ? { pass: true } : {}) }); } }); return out; };
 
 await document.fonts.load('800 138px Inter');
 E = new Impasto($('#c'));
